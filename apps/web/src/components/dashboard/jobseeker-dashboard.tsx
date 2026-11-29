@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ResponsivenessBadge } from "@/components/companies/responsiveness-badge";
 import { authClient } from "@/lib/auth-client";
-import { showComingSoon } from "@/lib/coming-soon";
 import {
   APPLICATION_STATUS_COLOR,
   formatSalary,
@@ -23,9 +23,9 @@ export const DASHBOARD_APPLICATION_PREVIEW_COUNT = 3;
  * the company's usual reply time and a save heart).
  *
  * Data: application.myApplications, job.list, job.bookmark.listSavedJobs and
- * jobseeker.myResume (v1's application, job and saved_job tables).
- * Not in v3 yet: My Applications (View all) and the job pages the cards
- * open — those show "coming soon".
+ * jobseeker.myResume (v1's application, job and saved_job tables). "View all"
+ * opens My Applications; each job opens its own page (/jobseeker/jobs/<slug>,
+ * or the id for v1's older jobs without a slug — job.get accepts either).
  */
 export function JobseekerDashboard() {
   const { t } = useTranslation("common");
@@ -64,10 +64,9 @@ export function JobseekerDashboard() {
                   </span>
                 </div>
                 {applications.length > 0 && (
-                  // TODO(route): /jobseeker/applications (My Applications page).
-                  <button type="button" onClick={showComingSoon} className="text-sm text-brand-gold-dark hover:underline">
+                  <Link to="/jobseeker/applications" className="text-sm text-brand-gold-dark hover:underline">
                     {t("dashboard.viewAll")}
-                  </button>
+                  </Link>
                 )}
               </div>
 
@@ -127,14 +126,10 @@ export function JobseekerDashboard() {
               ) : (
                 <div className="mt-[14px] flex flex-col gap-[10px]">
                   {activePostings.map((posting) => (
-                    // TODO(route): /jobseeker/jobs/<id> (the job's own page).
-                    <a
+                    <Link
                       key={posting.id}
-                      href={`/jobseeker/jobs/${posting.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        showComingSoon();
-                      }}
+                      to="/jobseeker/jobs/$slug"
+                      params={{ slug: posting.slug || posting.id }}
                       className="flex flex-col gap-[8px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px] transition-colors hover:bg-[#F1F4F8] sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 flex-1">
@@ -164,7 +159,7 @@ export function JobseekerDashboard() {
                         )}
                       </div>
                       <SaveJobButton jobId={posting.id} initialSaved={savedIds.has(posting.id)} className="self-start sm:self-center" />
-                    </a>
+                    </Link>
                   ))}
                 </div>
               )}

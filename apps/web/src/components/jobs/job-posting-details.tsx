@@ -146,8 +146,8 @@ export function PostingCard({
       <div className="flex h-full flex-col gap-[12px] rounded-[19px] bg-white p-[16px]">
         <div className="flex items-start justify-between gap-[10px]">
           <div className="min-w-0">
-            <p className="truncate text-sm text-[#141B2E]">{posting.title}</p>
-            <p className="mt-[2px] truncate text-xs text-[#4B5468]">{posting.company}</p>
+            <p data-db="job.title" className="truncate text-sm text-[#141B2E]">{posting.title}</p>
+            <p data-db="organization.legalName" className="mt-[2px] truncate text-xs text-[#4B5468]">{posting.company}</p>
             <span className="mt-[8px] inline-flex items-center rounded-full bg-[#E3F9E5] px-[10px] py-[3px] text-xs text-[#1F7A3F]">
               {t("landing.jobs.newToYou")}
             </span>
@@ -160,13 +160,13 @@ export function PostingCard({
         <div className="flex flex-col gap-[2px] text-xs text-[#141B2E]">
           <div className="flex items-center justify-between gap-[8px]">
             <span>{posting.location === REMOTE_LOCATION ? t("landing.jobs.workArrangement.remote") : posting.location}</span>
-            <span>{posting.jobType}</span>
+            <span data-db="job.employmentType">{posting.jobType}</span>
           </div>
-          <span>{posting.salary}</span>
+          <span data-db="job.salary">{posting.salary}</span>
         </div>
 
         <div className="mt-auto flex items-center justify-between border-t border-black/[0.06] pt-[10px]">
-          <span className="text-xs text-[#9AA3B2]">{posting.postedAgo}</span>
+          <span data-db="job.createdAt" className="text-xs text-[#9AA3B2]">{posting.postedAgo}</span>
           <div className="flex items-center gap-[10px] text-[#9AA3B2]">
             <EyeOffIcon className="h-[15px] w-[15px]" />
             <BookmarkIcon className="h-[15px] w-[15px]" />
@@ -193,8 +193,8 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
     <>
       <div className="flex items-start justify-between gap-[16px]">
         <div>
-          <p className="text-lg text-[#141B2E]">{posting.title}</p>
-          <p className="mt-[4px] text-sm text-[#4B5468]">{posting.company}</p>
+          <p data-db="job.title" className="text-lg text-[#141B2E]">{posting.title}</p>
+          <p data-db="organization.legalName" className="mt-[4px] text-sm text-[#4B5468]">{posting.company}</p>
         </div>
         <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center">
           <CompanyLogo url={posting.logoUrl} className="h-[44px] w-[56px]" />
@@ -202,11 +202,11 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
       </div>
 
       <div className="mt-[16px] flex flex-wrap items-center gap-[8px] text-xs">
-        <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.industry}</span>
+        <span data-db="job.industryId" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.industry}</span>
         {!isRemoteOnly && <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.location}</span>}
         <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.jobType}</span>
-        <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.workArrangement}</span>
-        <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.salary}</span>
+        <span data-db="job.work_arrangement" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.workArrangement}</span>
+        <span data-db="job.salary" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.salary}</span>
         <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">
           {t("landing.jobs.openings", { count: posting.openings })}
         </span>

@@ -53,8 +53,21 @@ export async function createContext({ context, db, ai, auth, storage, phone }: C
 			.limit(1);
 		activeOrganizationId = (row?.activeOrganizationId as string | null) ?? null;
 	}
+	// Work that may finish after the response (the redesign's next/server
+	// `after`): Cloudflare's waitUntil keeps the Worker alive for it; on Bun
+	// the promise simply runs on.
+	let waitUntil = (promise: Promise<unknown>) => {
+		void promise.catch((err) => console.error("Background task failed:", err));
+	};
+	try {
+		const executionCtx = context.executionCtx;
+		waitUntil = (promise) => executionCtx.waitUntil(promise.catch((err) => console.error("Background task failed:", err)));
+	} catch {
+		// No ExecutionContext outside Workers (Hono throws when it's read).
+	}
 	return {
 		headers: context.req.raw.headers,
+		waitUntil,
 		// This API's own origin (e.g. http://localhost:4401) — for building
 		// the browser-facing URLs of stored files (see lib/uploads.ts).
 		origin: new URL(context.req.url).origin,

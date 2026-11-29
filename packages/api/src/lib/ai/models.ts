@@ -8,6 +8,8 @@ export const PERPLEXITY_ENDPOINT = "https://api.perplexity.ai/search";
 
 /** MiMo's fast, low-cost chat model — every text task (v3 uses MiMo only; the user removed DeepSeek on 2026-11-28). */
 export const MIMO_CHAT_MODEL = "mimo-v2.6-flash";
+/** MiMo's speech-to-text model — AI interview answers (the redesign's voice input uses it too). */
+export const MIMO_ASR_MODEL = "mimo-v2.5-asr";
 
 /**
  * Extra request fields for a chat completion on this endpoint. MiMo's chat

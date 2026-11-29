@@ -316,6 +316,22 @@ export const application = sqliteTable(
 		rejectionRemarks: text("rejection_remarks"),
 		rejectedBy: text("rejected_by"),
 		rejectedAt: text("rejected_at"),
+		// v3: the redesign's screening answers, given when applying to a
+		// posting with screening on. v1's own prescreening tables
+		// (jobseeker_preanswers) only take its fixed lookup questions, so the
+		// redesign's per-posting questions are kept here as JSON, with the
+		// result worked out at apply time (null when screening wasn't asked).
+		screeningAnswers: text("screening_answers", { mode: "json" }).$type<{
+			yearsExperience: number | null;
+			qualificationTier: string | null;
+			drivingLicense: string | null;
+			languages: { language: string; dialect?: string | null; level: string }[];
+			workAuthorization: string | null;
+			customAnswers: { questionId: string; answer?: boolean; choice?: string; number?: number | null; text?: string }[];
+		} | null>(),
+		screeningEligible: integer("screening_eligible", { mode: "boolean" }),
+		screeningPreferredMet: integer("screening_preferred_met"),
+		screeningPreferredTotal: integer("screening_preferred_total"),
 		dateApplied: text("date_applied")
 			.default(sql`(datetime('now'))`)
 			.notNull(),
@@ -353,6 +369,10 @@ export const jobEventLog = sqliteTable(
 			.notNull()
 			.references(() => job.id, { onDelete: "cascade" }),
 		eventType: text("event_type").notNull(),
+		// v3: who viewed — the redesign counts each jobseeker's view of a
+		// posting once (job_posting_views), so job.views only goes up on a
+		// jobseeker's first view. Null for v1's anonymous events.
+		userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
 		createdAt: text("created_at")
 			.default(sql`(datetime('now'))`)
 			.notNull(),
@@ -361,6 +381,7 @@ export const jobEventLog = sqliteTable(
 		index("job_event_log_jobId_idx").on(table.jobId),
 		index("job_event_log_eventType_idx").on(table.eventType),
 		index("job_event_log_createdAt_idx").on(table.createdAt),
+		index("job_event_log_job_user_idx").on(table.jobId, table.userId),
 	],
 );
 
@@ -668,3 +689,36 @@ export const jobHiringManagers = sqliteTable(
 	],
 );
 
+
+// v3: the redesign's job_posting_reports — a jobseeker's report on a live
+// posting, for the superadmin Reports queue. v1 has no reports table, so
+// it's added in v1's style. One per jobseeker per posting (reporting again
+// replaces the reason); a report never flags the posting by itself.
+export const JOB_REPORT_REASONS = ["spam", "scam", "discriminatory", "misleading", "inappropriate", "other"] as const;
+
+export const jobReport = sqliteTable(
+	"job_report",
+	{
+		id: text("id").primaryKey(),
+		jobId: text("job_id")
+			.notNull()
+			.references(() => job.id, { onDelete: "cascade" }),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		reason: text("reason").notNull(), // one of JOB_REPORT_REASONS
+		details: text("details"),
+		createdAt: text("created_at")
+			.default(sql`(datetime('now'))`)
+			.notNull(),
+		updatedAt: text("updated_at")
+			.default(sql`(datetime('now'))`)
+			.$onUpdate(() => sql`datetime('now')`)
+			.notNull(),
+	},
+	(table) => [
+		index("jobReport_jobId_idx").on(table.jobId),
+		index("jobReport_createdAt_idx").on(table.createdAt),
+		unique("jobReport_unique").on(table.jobId, table.userId),
+	],
+);

@@ -9,9 +9,12 @@ import {
 /** "Usually replies within a day". Shows nothing until there's enough history to say. */
 export function ResponsivenessBadge({
 	responsiveness,
+	showRate = false,
 	className = "",
 }: {
 	responsiveness: EmployerResponsiveness | null;
+	// Also show "· responds to 85% of applicants" (detail views, not compact lists).
+	showRate?: boolean;
 	className?: string;
 }) {
   const { t } = useTranslation("common");
@@ -24,6 +27,11 @@ export function ResponsivenessBadge({
     >
       <ClockIcon className="h-[11px] w-[11px] shrink-0" />
       {t(`companies.responsiveness.${badge.labelKey}`)}
+      {showRate && (
+        <span className="opacity-75">
+          {t("companies.responsiveness.respondsTo", { rate: Math.round(responsiveness.responseRate * 100) })}
+        </span>
+      )}
     </span>
   );
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `jobseeker_profile` ADD `job_alerts_enabled` integer DEFAULT true NOT NULL;

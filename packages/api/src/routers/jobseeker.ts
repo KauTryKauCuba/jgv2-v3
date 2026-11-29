@@ -15,9 +15,11 @@ import { protectedProcedure } from "../index";
 import type { ProviderRaceAttempt } from "../lib/ai/provider-race";
 import { raceChatProviders } from "../lib/ai/provider-race";
 import { logAiUsage } from "../lib/ai/usage";
+import { loadApplicantProfile } from "../lib/applicants/rows";
 import { listMalaysianTowns } from "../lib/geo/postcodes";
 import { isSupportedResumeFileName, parseResumeBytes, RESUME_MAX_BYTES } from "../lib/resume/parser";
 import { sanitizeDescriptionHtml } from "../lib/sanitize-html";
+import type { JobseekerProfile } from "../shared/jobseeker-profile";
 import { plainTextToHtml } from "../shared/rich-text";
 import { fileUrl, resolveUpload, saveBufferUpload } from "../lib/uploads";
 import { ageFromDate, birthYearFromAge, MAX_AGE, MIN_AGE, parseAge } from "../shared/age";
@@ -875,5 +877,51 @@ export const jobseekerRouter = {
 		logAttempts(context.db, context.session.user.id, "skill_suggestion", attempts, startedAt);
 
 		return { suggestions: validateSuggestions(parsed), usage: result.usage, durationMs };
+	}),
+
+	// The redesign's getJobseekerProfile, for My Profile (the onboarding form
+	// in edit mode): the saved profile and its child tables, in the shape the
+	// form reads. null until onboarding is done.
+	getProfile: protectedProcedure.handler(async ({ context }) => {
+		const p = await loadApplicantProfile(context.db as AnyDb, context.origin, context.session.user.id);
+		if (!p) return { profile: null };
+		const profile: JobseekerProfile = {
+			...p,
+			avatarUrl: p.avatarUrl ?? null,
+			targetRole: p.targetRole ?? "",
+			preferredIndustry: p.preferredIndustry ?? "",
+			yearsExperience: p.yearsExperience ?? 0,
+			employmentType: p.employmentType ?? "",
+			expectedSalaryMin: p.expectedSalaryMin ?? 0,
+			expectedSalaryMax: p.expectedSalaryMax ?? 0,
+			noticePeriod: p.noticePeriod ?? "",
+			workArrangement: p.workArrangement ?? "",
+			workAuthorization: p.workAuthorization ?? "",
+		};
+		return { profile };
+	}),
+
+	// The "New job alerts" switch on Saved Jobs (the redesign's
+	// /api/jobseeker/job-alerts). v3 doesn't send the alerts yet — it has no
+	// notifications — so this only keeps the choice.
+	jobAlerts: protectedProcedure.handler(async ({ context }) => {
+		const db = context.db as AnyDb;
+		const [row] = await db
+			.select({ enabled: jobseekerProfile.jobAlertsEnabled })
+			.from(jobseekerProfile)
+			.where(eq(jobseekerProfile.userId, context.session.user.id))
+			.limit(1);
+		return { enabled: row ? Boolean(row.enabled) : true };
+	}),
+
+	setJobAlerts: protectedProcedure.input(z.object({ enabled: z.boolean() })).handler(async ({ input, context }) => {
+		const db = context.db as AnyDb;
+		const [row] = await db
+			.update(jobseekerProfile)
+			.set({ jobAlertsEnabled: input.enabled })
+			.where(eq(jobseekerProfile.userId, context.session.user.id))
+			.returning({ enabled: jobseekerProfile.jobAlertsEnabled });
+		if (!row) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+		return { enabled: Boolean(row.enabled) };
 	}),
 };

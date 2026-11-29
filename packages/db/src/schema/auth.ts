@@ -466,6 +466,9 @@ export const jobseekerProfile = sqliteTable(
 			.default(sql`'[]'`),
 		// citizen | permanent_resident | work_pass_holder | needs_sponsorship
 		workEligibility: text("work_eligibility"),
+		// The redesign's jobAlertsEnabled: the "New job alerts" switch on
+		// Saved Jobs. On by default, as in the redesign.
+		jobAlertsEnabled: integer("job_alerts_enabled", { mode: "boolean" }).notNull().default(true),
 		createdAt: text("created_at")
 			.default(sql`(datetime('now'))`)
 			.notNull(),

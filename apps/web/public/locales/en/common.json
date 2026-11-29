@@ -311,7 +311,11 @@
         "remove": "Remove resume",
         "continue": "Continue",
         "tooLarge": "File is too large — max 10 MB.",
-        "wrongType": "Please choose a PDF, DOC or DOCX file."
+        "wrongType": "Please choose a PDF, DOC or DOCX file.",
+        "writeCoverLetter": "Write my cover letter",
+        "redesignResume": "Redesign my resume",
+        "glowUp": "Give my resume a glow-up",
+        "comingSoon": "Coming soon"
       },
       "howItWorks": {
         "eyebrow": "How it works",
@@ -348,7 +352,46 @@
         "allJobs": "All jobs",
         "sampleListing": "Sample listing — real roles open up for applications as employers post them.",
         "signInToApply": "Sign in as a jobseeker",
-        "toApply": "to apply for this role."
+        "toApply": "to apply for this role.",
+        "noJobsYet": "No jobs are live yet — check back soon.",
+        "applyNow": "Apply now",
+        "applied": "Applied",
+        "applying": "Applying…",
+        "reportPosting": "Report this posting",
+        "reported": "Reported — thanks for the heads up.",
+        "reportHint": "Let us know what’s wrong — a superadmin will review it.",
+        "reportReason": "Report reason",
+        "reportDetailsPlaceholder": "Any extra details (optional)",
+        "submitReport": "Submit report",
+        "submitting": "Submitting…",
+        "cancel": "Cancel",
+        "errors": {
+          "applyFailed": "Couldn't submit your application.",
+          "reportFailed": "Couldn't submit your report.",
+          "finishProfile": "Finish your profile before applying.",
+          "finishProfileReport": "Finish your profile before reporting a posting.",
+          "notAccepting": "This posting isn't accepting applications.",
+          "postingGone": "This posting no longer exists.",
+          "chooseReason": "Choose a reason for reporting this posting."
+        },
+        "screening": {
+          "ariaLabel": "Screening questions",
+          "title": "Before you apply",
+          "intro": "{{company}} set a few requirements for this role — answer them and we’ll let you know how you match.",
+          "years": "Years of experience (requires {{count}}+)",
+          "education": "Your highest education level (requires {{tier}}+)",
+          "educationLabel": "Highest education level",
+          "license": "Driving license (requires {{license}})",
+          "licenseLabel": "Driving license",
+          "language": "{{language}} (requires {{level}}+)",
+          "languageLabel": "{{language}} level",
+          "workAuthorization": "Work authorization (accepts {{list}})",
+          "workAuthorizationLabel": "Work authorization",
+          "select": "Select",
+          "yes": "Yes",
+          "no": "No",
+          "submit": "Submit and apply"
+        }
       },
       "featured": {
         "eyebrow": "Featured jobs",
@@ -831,7 +874,8 @@
       "withinWeek": "Usually replies within a week",
       "slow": "Usually slow to reply",
       "basedOn_one": "Based on {{count}} recent application",
-      "basedOn_other": "Based on {{count}} recent applications"
+      "basedOn_other": "Based on {{count}} recent applications",
+      "respondsTo": "· responds to {{rate}}% of applicants"
     },
     "badges": {
       "profile_completed": {
@@ -1856,7 +1900,9 @@
       "error": "Couldn't delete your account.",
       "deletedToast": "Your account has been deleted.",
       "requestedToast": "Request sent. We'll delete your account once it's approved.",
-      "canceledToast": "Request canceled. Your account stays."
+      "canceledToast": "Request canceled. Your account stays.",
+      "jobseekerBody": "Delete your account. You'll be signed out and can't sign in with this email again. If your account also belongs to a company, the request needs approval first.",
+      "jobseekerModalBody": "Your account will be closed and you won't be able to sign in with this email again. If your account also belongs to a company, this sends a request that has to be approved first."
     }
   },
   "employerJobs": {
@@ -2285,7 +2331,9 @@
         "waitingLong": "Applicants waiting 3+ days",
         "savedJobs": "Saved jobs",
         "aiCost": "AI cost · last 30 days (est.)",
-        "deletionRequests": "Account deletion requests"
+        "deletionRequests": "Account deletion requests",
+        "coverLetters": "Cover letters written",
+        "videoPitches": "Video pitches"
       }
     },
     "jobPostings": {
@@ -3324,5 +3372,714 @@
     "switchLabel": "Switch company — currently {{company}}",
     "addCompany": "Add a company",
     "atLimit": "You’ve reached your limit of {{limit}} companies. Contact JobGiga to add more."
+  },
+  "myApplications": {
+    "heading": "My Applications",
+    "subheading": "Every job you've applied to, and where things stand.",
+    "atAGlance": "Applications at a glance",
+    "total": "Total applications",
+    "all": "All applications",
+    "responseError": "Couldn't send your response.",
+    "attendanceError": "Couldn't confirm your attendance.",
+    "tracker": {
+      "waiting": "Waiting on {{company}} for {{wait}}.",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "usually": {
+        "withinDay": "They usually reply within a day.",
+        "withinTwoDays": "They usually reply within 2 days.",
+        "withinWeek": "They usually reply within a week.",
+        "slow": "They're usually slow to reply."
+      },
+      "overdue": "This is taking longer than usual — it may be worth applying elsewhere in the meantime.",
+      "lastUpdate": "Last update {{when}} — {{status}}.",
+      "viewHistory": "View full history",
+      "hideHistory": "Hide history"
+    },
+    "interview": {
+      "round": "Round {{round}} · {{mode}}",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "accept": "Accept invite",
+      "reschedule": "Request reschedule",
+      "decline": "Decline",
+      "unlocksLater": "This unlocks once your interview time arrives — come back and confirm you made it so the employer knows you showed up.",
+      "attended": "I attended this interview",
+      "confirmed": "You confirmed attendance"
+    }
+  },
+  "savedJobs": {
+    "heading": "Saved Jobs",
+    "subheading": "Jobs you've hearted, and alerts for new ones that fit you.",
+    "alertsTitle": "New job alerts",
+    "alertsBody": "Get a notification when a new job is posted that's a strong match for your profile (70% or higher). Keep your profile up to date for better matches.",
+    "alertsError": "Couldn't update your alerts — try again.",
+    "listTitle": "Saved jobs",
+    "empty": "Nothing saved yet — tap the heart on any job to keep it here for later.",
+    "browse": "Browse jobs",
+    "applied": "Applied",
+    "closed": "No longer accepting applications",
+    "savedAgo": "Saved {{when}}"
+  },
+  "jobseekerProfile": {
+    "heading": "My Profile",
+    "subheading": "Everything employers see about you, straight from onboarding."
+  },
+  "jobPage": {
+    "backToDashboard": "← Back to dashboard",
+    "yourMatch": "Your match for this role",
+    "matchScore": "{{score}}% · {{band}}",
+    "noRequirement": "No requirement",
+    "notFoundTitle": "Posting not available",
+    "notFound": "This posting isn't available any more — it may have closed or been taken down.",
+    "ineligible": {
+      "workAuthorization": "Work authorization doesn't match what this posting accepts",
+      "drivingLicense": "Doesn't hold the required driving license"
+    }
+  },
+  "coverLetters": {
+    "heading": "Cover Letters",
+    "subheading": "Pick a job on JobGiga or paste any job posting, and get a cover letter drafted from your profile — nothing here is tied to an application on this platform.",
+    "pickJob": {
+      "label": "Write for a job on JobGiga (optional)",
+      "none": "None — I'll paste the job myself",
+      "hint": "Fills in the company, job title and description for you. You can still edit them.",
+      "responsibilities": "Responsibilities:",
+      "skills": "Skills:"
+    },
+    "companyName": "Company name",
+    "companyPlaceholder": "e.g. Maju Jaya Sdn Bhd",
+    "jobTitle": "Job title",
+    "jobTitlePlaceholder": "e.g. Marketing Executive",
+    "postingText": "Job posting description",
+    "postingPlaceholder": "Paste the job description here",
+    "company": "Company",
+    "toneLabel": "Tone",
+    "lengthLabel": "Length",
+    "languageLabel": "Language",
+    "tone": {
+      "professional": "Professional",
+      "friendly": "Friendly",
+      "confident": "Confident"
+    },
+    "toneLower": {
+      "professional": "professional",
+      "friendly": "friendly",
+      "confident": "confident"
+    },
+    "length": {
+      "standard": "Standard",
+      "short": "Short"
+    },
+    "lengthLower": {
+      "standard": "standard",
+      "short": "short"
+    },
+    "language": {
+      "en": "English",
+      "ms": "Bahasa Malaysia"
+    },
+    "fillAll": "Fill in the company name, job title, and job posting description.",
+    "generate": "Generate cover letter",
+    "generating": "Generating…",
+    "couldntGenerate": "Couldn't generate a cover letter.",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteLabel": "Delete cover letter",
+    "couldntDelete": "Couldn't delete that letter — try again.",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "couldntCopy": "Couldn't copy — select the text and copy it manually.",
+    "downloadPdf": "Download PDF",
+    "downloadWord": "Download Word",
+    "allowPopups": "Allow pop-ups for this site to download as PDF.",
+    "fileName": "Cover letter - {{company}} - {{title}}",
+    "fileFallback": "Cover letter",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "couldntSave": "Couldn't save this letter.",
+    "rewriteTitle": "Rewrite this letter",
+    "rewriteBody": "Same job posting, a fresh draft in the style you pick. Replaces the current text.",
+    "regenerate": "Regenerate",
+    "rewriting": "Rewriting…",
+    "rewritten": "Rewritten and saved.",
+    "couldntRegenerate": "Couldn't regenerate this letter.",
+    "regenerateTitle": "Regenerate this letter?",
+    "regenerateBody": "A new {{length}}, {{tone}} draft in {{language}} will replace the current text.",
+    "regenerateBodyUnsaved": "A new {{length}}, {{tone}} draft in {{language}} will replace the current text, including your unsaved edits.",
+    "empty": "Generate a cover letter to see it here.",
+    "leaveTitle": "Leave without saving?",
+    "leaveBody": "You've edited this cover letter but haven't saved it yet. Save it before you go, or discard your changes.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing"
+  },
+  "resumeReview": {
+    "heading": "Resume Review",
+    "subheading": "Friendly feedback on your resume — what's already working, and simple ways to make it stronger.",
+    "reviewMine": "Review my resume",
+    "reviewAgain": "Review again",
+    "reviewing": "Reviewing…",
+    "genericError": "Something went wrong. Please try again.",
+    "uploadAgainTitle": "Please upload your resume again",
+    "uploadAgainBody": "We have the name of your resume (“{{fileName}}”) but not the file itself, so there's nothing for us to review yet. Upload it again using the “Upload your resume” card and we'll take a look.",
+    "uploadTitle": "Upload your resume to get started",
+    "uploadBody": "Add your resume using the “Upload your resume” card, and we'll give you friendly, practical tips to help it stand out to employers.",
+    "fileTypes": "PDF or Word (.docx), up to 10 MB.",
+    "tabReview": "Review",
+    "tabResume": "My resume",
+    "steps": {
+      "reading": "Reading your resume…",
+      "recruiter": "Looking at it the way a recruiter would…",
+      "comparing": "Comparing it with jobs on JobGiga…",
+      "writing": "Writing your suggestions…"
+    },
+    "usuallyTakes": "This usually takes 10–30 seconds.",
+    "yourResume": "Your resume: {{fileName}}",
+    "pageN": "Page {{n}}",
+    "suggestionN": "Suggestion {{n}}",
+    "loadingResume": "Loading your resume…",
+    "openInNewTab": "Open in new tab",
+    "wordNote": "Word files can't be shown here as they look, so this is the text we read from it — the same text employers' hiring software sees.",
+    "noText": "We couldn't read any text from this file.",
+    "outdated": "You've uploaded a new resume since your last review — review it again to get fresh feedback.",
+    "introTitle": "Get friendly feedback on your resume",
+    "introBody": "We'll read your resume the way a recruiter would and suggest simple changes — with example wording you can use.",
+    "introPoints": {
+      "score": {
+        "title": "A score with what's behind it",
+        "detail": "How clear it is, how well it shows your impact, your skills, and more."
+      },
+      "working": {
+        "title": "What's already working",
+        "detail": "So you know what to keep."
+      },
+      "wins": {
+        "title": "Easy wins, most important first",
+        "detail": "Each with a suggested rewrite you can copy."
+      },
+      "skills": {
+        "title": "Skills employers are asking for",
+        "detail": "Compared with live jobs on JobGiga that suit you."
+      }
+    },
+    "leftToday": "{{left}} of {{limit}} reviews left today",
+    "usedAll": "You've used today's reviews — come back tomorrow.",
+    "noneLeft": "no reviews left today",
+    "private": "Only you can see your review — employers never do.",
+    "outOf100": "out of 100",
+    "band": {
+      "great": "Looking strong",
+      "good": "A good start",
+      "work": "Worth some polishing"
+    },
+    "scores": {
+      "clarity": "Clear & well organised",
+      "impact": "Shows your impact",
+      "skills": "Skills & keywords",
+      "ats": "Easy for hiring software to read",
+      "completeness": "Complete details"
+    },
+    "reviewedAt": "Reviewed {{date}}",
+    "strengthsTitle": "What's already working",
+    "strengthsSubtitle": "Keep these — they're helping you.",
+    "improvementsTitle": "Ways to make it stronger",
+    "improvementsSubtitle": "Most important first. Swap anything in [brackets] for your real details.",
+    "checksTitle": "Quick checks",
+    "checksSubtitle": "{{passed}} of {{total}} looking good",
+    "checks": {
+      "length": {
+        "label": "Length",
+        "pages_ok_one": "{{count}} page — a comfortable length to read.",
+        "pages_ok_other": "{{count}} pages — a comfortable length to read.",
+        "pages_notOk_one": "{{count}} page — most recruiters skim, so aim for 1–2 pages.",
+        "pages_notOk_other": "{{count}} pages — most recruiters skim, so aim for 1–2 pages.",
+        "words_one": "About {{count}} word — aim for 1–2 pages so recruiters can skim it.",
+        "words_other": "About {{count}} words — aim for 1–2 pages so recruiters can skim it."
+      },
+      "email": {
+        "label": "Email address",
+        "ok": "Easy for employers to reach you.",
+        "notOk": "We couldn't find one — add it near the top."
+      },
+      "phone": {
+        "label": "Phone number",
+        "ok": "Included — good.",
+        "notOk": "We couldn't find one — add a number employers can call."
+      },
+      "privacy": {
+        "label": "Personal details",
+        "ok": "No IC number spotted — nicely kept private.",
+        "notOk": "It looks like your IC number is on your resume. Leave it off to keep it safe — employers only need it once you're hired."
+      }
+    },
+    "skillGapsTitle": "Skills employers are asking for",
+    "skillGapsSubtitle_one": "From {{count}} live job on JobGiga that suits you",
+    "skillGapsSubtitle_other": "From {{count}} live jobs on JobGiga that suit you",
+    "skillGapsNoJobs": "We'll show this once there are live jobs on JobGiga that match your profile.",
+    "skillGapsNone": "Nice — your resume already mentions the skills these jobs ask for.",
+    "jobsCount_one": "{{count}} job",
+    "jobsCount_other": "{{count}} jobs",
+    "skillGapsHint": "If you have any of these skills, mention them — only add what's true for you.",
+    "profileNotesTitle": "Your profile and your resume",
+    "profileNotesSubtitle": "Small differences between the two",
+    "profileNotes": {
+      "years_one": "Your profile says {{count}} year of experience, but your resume reads more like about {{resumeYears}}. Making them match helps employers trust both.",
+      "years_other": "Your profile says {{count}} years of experience, but your resume reads more like about {{resumeYears}}. Making them match helps employers trust both.",
+      "skills_one": "Your profile lists {{skills}}, but your resume doesn't mention it. If it's true, add it to your resume too.",
+      "skills_other": "Your profile lists {{skills}}, but your resume doesn't mention them. If they're true, add them to your resume too."
+    },
+    "priority": {
+      "high": "Start here",
+      "medium": "Worth doing",
+      "low": "Nice to have"
+    },
+    "showOnResume": "Show on resume",
+    "try": "Try:",
+    "copySuggestion": "Copy suggestion",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "resumeDesigner": {
+    "heading": "Resume Designer",
+    "subheading": "Pick a template and edit live — what you see is exactly what you download.",
+    "downloadPdf": "Download PDF",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "savedButton": "Saved",
+    "saved": "Saved — your profile is updated too.",
+    "errors": {
+      "name": "Enter your full name.",
+      "headline": "Enter your headline (the role you're targeting).",
+      "skill": "Add at least one skill.",
+      "incompleteJob": "Add the job title, company and start date for “{{job}}” — or remove it.",
+      "aJob": "a job",
+      "incompleteEducation": "Add the institution name for each education entry — or remove it.",
+      "couldntSave": "Couldn't save your resume.",
+      "allowPopups": "Allow pop-ups for this site to download your resume."
+    },
+    "printTitle": "{{name}} - Resume",
+    "resumeFallback": "Resume",
+    "nudges": {
+      "summary": "Add a 2–3 line summary at the top — it's the first thing recruiters read.",
+      "achievements": "Add 2–3 achievements under each job — numbers stand out (e.g. “served 80+ customers a day”).",
+      "education": "Add your education — even SPM or STPM counts.",
+      "phone": "Add a phone number so employers can reach you."
+    },
+    "sections": {
+      "basics": "Basics",
+      "summary": "Summary",
+      "experience": "Work experience",
+      "education": "Education",
+      "skills": "Skills",
+      "certifications": "Certifications",
+      "languages": "Languages"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "headline": "Headline",
+      "headlinePlaceholder": "e.g. Marketing Executive",
+      "phone": "Phone",
+      "email": "Email",
+      "linkedin": "LinkedIn (optional)",
+      "portfolio": "Portfolio (optional)",
+      "qualification": "Qualification",
+      "level": "Level"
+    },
+    "locationNote": "Your location ({{location}}) comes from My Profile. Your IC number, age and marital status are never shown — employers don't need them.",
+    "hints": {
+      "summary": "2–3 lines on who you are and what you're great at.",
+      "skills": "Press Enter after each one."
+    },
+    "placeholders": {
+      "summary": "e.g. Marketing executive with 4 years in FMCG…",
+      "jobTitle": "Job title",
+      "company": "Company",
+      "achievements": "Key achievements — use a bullet list",
+      "institution": "Institution",
+      "fieldOfStudy": "Field of study (optional)",
+      "cgpa": "CGPA",
+      "year": "Year",
+      "skill": "Add a skill, e.g. Canva",
+      "softSkill": "Add a soft skill, e.g. Teamwork",
+      "certificate": "Certificate",
+      "issuer": "Issuer",
+      "language": "Language"
+    },
+    "remove": {
+      "job": "Remove job",
+      "education": "Remove education",
+      "certification": "Remove certification",
+      "language": "Remove language"
+    },
+    "removeChip": "Remove {{value}}",
+    "add": {
+      "job": "Add a job",
+      "education": "Add education",
+      "certification": "Add certification",
+      "language": "Add language"
+    },
+    "currentlyWorkHere": "I currently work here",
+    "softSkills": "Soft skills",
+    "qualifications": {
+      "SPM": "SPM",
+      "STPM": "STPM",
+      "Diploma": "Diploma",
+      "Degree": "Degree",
+      "Master": "Master",
+      "PhD": "PhD",
+      "Other": "Other"
+    },
+    "levels": {
+      "basic": "Basic",
+      "conversational": "Conversational",
+      "fluent": "Fluent",
+      "native": "Native"
+    },
+    "templates": {
+      "clean": {
+        "label": "Clean",
+        "description": "Simple single column — reads well everywhere."
+      },
+      "modern": {
+        "label": "Modern",
+        "description": "Coloured side panel for contact & skills."
+      },
+      "executive": {
+        "label": "Executive",
+        "description": "Classic serif look for senior roles."
+      }
+    },
+    "headingsLanguage": "Section headings language",
+    "showPhoto": "Show my photo",
+    "fitsOnePage": "✓ Fits on 1 page",
+    "runsTo_one": "Runs to {{count}} page",
+    "runsTo_other": "Runs to {{count}} pages",
+    "pageN": "Page {{n}}",
+    "tabEdit": "Edit",
+    "tabPreview": "Preview",
+    "leaveTitle": "Leave without saving?",
+    "leaveBody": "You've edited your resume but haven't saved it yet. Save it before you go, or discard your changes.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing"
+  },
+  "videoPitch": {
+    "errors": {
+      "tooLarge": "That video is too large (max 100 MB). Try a shorter clip."
+    },
+    "card": {
+      "addTitle": "Add a 60-second video pitch",
+      "addSubtitle": "Let employers meet you before the interview.",
+      "benefits": {
+        "0": "Shown first when employers view your application",
+        "1": "Get notified when an employer watches it",
+        "2": "Guided questions — you'll know exactly what to say",
+        "3": "Record once — used on every application"
+      },
+      "record": "Record my pitch",
+      "viewGuide": "View guide",
+      "optionalNote": "Optional · only shown to employers you apply to.",
+      "yourPitch": "Your video pitch",
+      "watchedBy_one": "Watched by {{count}} employer",
+      "watchedBy_other": "Watched by {{count}} employers",
+      "notWatched": "Not watched yet — employers see it when they view your applications.",
+      "showToEmployers": "Show to employers",
+      "hidden": "Hidden from employers.",
+      "visible": "Visible to employers.",
+      "introLabel": "One-line intro (optional) — employers read this first",
+      "introPlaceholder": "e.g. 5 years in retail, fluent in BM & English, can start immediately.",
+      "strengthsLabel": "Your top strengths (up to {{max}})",
+      "done": "Done",
+      "change": "Change",
+      "choose": "Choose",
+      "noSkills": "Add skills to your profile below to pick strengths here.",
+      "nonePicked": "None picked yet.",
+      "saveChanges": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveError": "Couldn't save.",
+      "replace": "Replace video",
+      "delete": "Delete",
+      "deleteVideo": "Delete video",
+      "cancel": "Cancel",
+      "deleteError": "Couldn't delete your video — try again.",
+      "pitchSaved": "Your video pitch is saved.",
+      "loadError": "Couldn't load your video pitch. Refresh to try again."
+    },
+    "recorder": {
+      "title": "Video pitch",
+      "startingCamera": "Starting camera…",
+      "record": "Record",
+      "uploadInstead": "Upload a video instead",
+      "nextQuestion": "Next question →",
+      "stop": "Stop · {{time}}",
+      "uploading": "Uploading your video…",
+      "useVideo": "Use this video",
+      "recordAgain": "Record again",
+      "uploadDifferent": "Upload a different video",
+      "errors": {
+        "cantRecord": "This browser can't record video. If you opened JobGiga from WhatsApp, Instagram or Facebook, open it in Chrome or Safari instead — or upload a video from your gallery.",
+        "cameraBlocked": "Camera access was blocked. Allow camera and microphone for this site in your browser settings, or upload a video instead.",
+        "cameraFailed": "We couldn't start your camera. Check no other app is using it, or upload a video instead.",
+        "recordingUnsupported": "Recording isn't supported here — please upload a video instead.",
+        "notVideo": "Please choose a video file.",
+        "videoFormat": "Upload the video as an MP4 or WebM file.",
+        "tooLong": "That video is {{seconds}} seconds — please keep it to one minute.",
+        "uploadFailed": "Upload failed — please try again."
+      }
+    },
+    "guide": {
+      "heading": "Introduce yourself in 60 seconds",
+      "intro": "Answer these questions — they'll appear on screen while you record.",
+      "questions": {
+        "0": {
+          "question": "Who are you?",
+          "hint": "Your name, current or last role, years of experience"
+        },
+        "1": {
+          "question": "What are you good at?",
+          "hint": "Your 2–3 strongest skills"
+        },
+        "2": {
+          "question": "Share one thing you're proud of at work.",
+          "hint": "One real example — this is what employers remember"
+        },
+        "3": {
+          "question": "What kind of job are you looking for?",
+          "hint": "Role, full/part-time, area or shift"
+        },
+        "4": {
+          "question": "Why should an employer pick you?",
+          "hint": "A confident closing — and when you can start"
+        }
+      },
+      "exampleLabel": "Example",
+      "example": "“Hi, I'm Aisyah. I've worked 4 years as a cashier and supervisor at Mydin. I'm good with customers, handling cash, and training new staff. Last year I trained 6 new cashiers and our counter had the fewest errors in the store. I'm looking for a full-time retail supervisor role around Shah Alam. I'm reliable, friendly, and I can start immediately. Thank you!”",
+      "tips": {
+        "0": "💡 Face a window or lamp — not with the light behind you.",
+        "1": "📱 Hold your phone at eye level, or prop it up steady.",
+        "2": "🤫 Find a quiet spot so employers can hear you clearly.",
+        "3": "🙂 Smile and talk naturally — it doesn't need to be perfect.",
+        "4": "🔁 You can re-record as many times as you like."
+      },
+      "skipNextTime": "Don't show this guide next time",
+      "startRecording": "Start recording",
+      "uploadInstead": "Upload a video instead"
+    },
+    "badge": {
+      "videoPitch": "Video pitch",
+      "watched": "Watched",
+      "recordedTitle": "This applicant recorded a video pitch",
+      "watchedTitle": "Your team has watched this video pitch"
+    },
+    "panel": {
+      "title": "In their own words",
+      "watchedByTeam": "Watched by your team",
+      "watch": "Watch video ({{duration}})"
+    },
+    "nudge": {
+      "text": "Want to stand out? Add a 60-second video pitch — employers see it first.",
+      "link": "Record it now"
+    }
+  },
+  "aiInterview": {
+    "status": {
+      "invited": "Invited",
+      "in_progress": "In progress",
+      "processing": "Analysing answers",
+      "completed": "Report ready",
+      "failed": "Analysis failed",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "level": {
+      "strong": "Strong job knowledge",
+      "partial": "Partial job knowledge",
+      "weak": "Weak job knowledge"
+    },
+    "recommendation": {
+      "interview": "Worth interviewing",
+      "maybe": "Maybe",
+      "pass": "Pass for now"
+    },
+    "applicationCard": {
+      "title": "AI interview",
+      "open": "{{company}} sent you 5 short questions about the job. Finish by {{date}}.",
+      "expired": "The deadline passed. Ask the employer if they can give you more time.",
+      "finished": "You've finished it. {{company}} will review your answers.",
+      "continue": "Continue",
+      "start": "Start interview"
+    },
+    "composer": {
+      "ariaLabel": "Send AI interview",
+      "title": "Send AI interview to {{name}}",
+      "intro": "Five questions about the <strong>{{job}}</strong> job, answered by a short recording. AI scores each answer against the key points you approve here — so edit anything that isn't right.",
+      "writing": "Writing questions for {{job}}…",
+      "draftError": "Couldn't draft the questions.",
+      "questionsKept": "Your current questions are still below.",
+      "tryAgain": "Try again",
+      "questionLabel": "Question {{n}}",
+      "goodAnswerCovers": "A good answer covers",
+      "keyPointLabel": "Question {{n}}, key point {{p}}",
+      "removeKeyPoint": "Remove key point {{p}} from question {{n}}",
+      "addKeyPoint": "Add a key point",
+      "problems": {
+        "writeQuestion": "Write the question.",
+        "tooLong": "Keep the question under {{max}} characters.",
+        "addKeyPoint": "Add at least one key point."
+      },
+      "confirmRedraft": "Write five new questions? This replaces your edits.",
+      "redraft": "Write five new questions",
+      "timePerAnswer": "Time for each answer",
+      "finishWithin": "Finish within",
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "fineprint": "{{name}} sees it on their applications. They answer by video or audio, can record each answer up to {{max}} times, and agree to AI-assisted evaluation first. The AI only reads what they say — never how they look or sound — and you decide what happens next.",
+      "sendError": "Couldn't send the AI interview.",
+      "sending": "Sending…",
+      "sendTo": "Send to {{name}}",
+      "sendToApplicant": "Send to applicant",
+      "cancel": "Cancel"
+    },
+    "panel": {
+      "title": "AI interview",
+      "pitch": "See whether {{name}} knows the job before you schedule an interview. AI writes five questions about the role; they answer by a short recording; AI scores the answers for you.",
+      "thisApplicant": "this applicant",
+      "theApplicant": "The applicant",
+      "they": "They",
+      "send": "Send AI interview",
+      "loadError": "Couldn't load the AI interview for this applicant.",
+      "tryAgain": "Try again",
+      "updateError": "Couldn't update the AI interview.",
+      "confirmCancel": "Cancel this AI interview? {{name}} won't be able to answer it.",
+      "newDeadline": "New deadline",
+      "sentUntil": "Sent {{sent}}. {{name}} can answer until {{deadline}}",
+      "answeredSoFar": "{{answered}} of {{total}} answered so far.",
+      "notStarted": "They haven't started yet.",
+      "extendBy_one": "Extend by {{count}} day",
+      "extendBy_other": "Extend by {{count}} days",
+      "cancelInterview": "Cancel interview",
+      "processing": "{{name}} finished. AI is writing the answers down and scoring them — this takes about a minute.",
+      "failedSpeech": "We couldn't reach the speech-to-text service, so the analysis didn't finish.",
+      "failedAi": "We couldn't reach the AI service, so the analysis didn't finish.",
+      "answersSafeNamed": "{{name}}’s answers are safe — try again in a moment.",
+      "answersSafe": "Their answers are safe — try again in a moment.",
+      "starting": "Starting…",
+      "expiredAfter": "The deadline passed on {{date}} after {{answered}} of {{total}} answers.",
+      "expiredNone": "The deadline passed on {{date}} without any answers.",
+      "youCancelled": "You cancelled this AI interview.",
+      "giveMoreDays_one": "Give {{count}} more day",
+      "giveMoreDays_other": "Give {{count}} more days",
+      "sendNew": "Send a new one",
+      "average": "Average {{score}} / 5",
+      "aiSuggests": "AI suggests: {{recommendation}}",
+      "biggestGaps": "Biggest gaps",
+      "worthAsking": "Worth asking in the live interview",
+      "answerByAnswer": "Answer by answer",
+      "advice": "This is advice from AI, based only on what {{name}} said — you decide. Scored by {{model}} from the transcripts.",
+      "recordingsDeleted": "The recordings have been deleted.",
+      "recordingsDeletedOn": "Recordings are deleted on {{date}}.",
+      "hide": "Hide",
+      "details": "Details",
+      "covered": "Covered",
+      "nothingCovered": "Nothing from the key points.",
+      "notMentioned": "Not mentioned",
+      "nothingMissed": "Nothing missed.",
+      "recordingDeleted": "The recording has been deleted. The transcript and scores are kept.",
+      "showTranscript": "Show transcript",
+      "hideTranscript": "Hide transcript",
+      "noSpeech": "No speech was detected."
+    },
+    "recorder": {
+      "howToAnswer": "How to answer",
+      "video": "Video",
+      "audioOnly": "Audio only",
+      "start": "Start recording ({{seconds}}s)",
+      "triesLeft_one": "{{count}} try left for this question — record as often as you like, a try is used when you save.",
+      "triesLeft_other": "{{count}} tries left for this question — record as often as you like, a try is used when you save.",
+      "noTriesLeft": "You've used all your tries for this question.",
+      "gettingReady": "Getting your camera and microphone ready…",
+      "listening": "Listening…",
+      "recording": "Recording",
+      "stop": "Stop",
+      "listenBack": "Listen back. Happy with it?",
+      "saving": "Saving…",
+      "recordAgain": "Record again",
+      "errors": {
+        "noCamera": "We couldn't use your camera, so this answer is audio only.",
+        "noMicrophone": "We couldn't use your microphone. Allow microphone access in your browser, then try again.",
+        "cantRecord": "Your browser can't record here. Try Chrome, Edge, Firefox or Safari.",
+        "nothingRecorded": "Nothing was recorded. Try again."
+      }
+    },
+    "room": {
+      "heading": "AI interview",
+      "thisRole": "this role",
+      "theCompany": "the company",
+      "notFound": "This AI interview couldn't be found.",
+      "backToApplications": "Back to my applications",
+      "genericError": "Something went wrong. Try again.",
+      "noSound": "We couldn't hear any sound in that recording. Try again.",
+      "expired": {
+        "title": "The deadline has passed",
+        "body": "This AI interview closed on {{date}}. If you’re still interested in the role, contact {{company}} and ask whether they can give you more time."
+      },
+      "cancelled": {
+        "title": "This AI interview was cancelled",
+        "body": "{{company}} cancelled it, so there’s nothing you need to do."
+      },
+      "done": {
+        "title": "Thank you — your answers are in",
+        "body": "{{company}} will look at your interview and get back to you about the next step. You don’t need to do anything else."
+      },
+      "intro": {
+        "title": "{{company}} would like to see how well you know the {{job}} job",
+        "finishBy": "Please finish by {{date}}.",
+        "tileQuestions": "questions about the job",
+        "tilePerAnswer": "per answer, video or audio",
+        "tileTotalValue": "~10 min",
+        "tileTotal": "in total",
+        "point1": "One question at a time, with a practice question first.",
+        "point2": "Record each answer up to {{max}} times and keep the best one.",
+        "point3": "You can stop and come back later before the deadline — your answers are saved.",
+        "howUsed": "How your answers are used",
+        "use1": "Your recordings are shared only with {{company}}’s hiring team for this job.",
+        "use2": "AI turns your speech into text and scores what you say about the job. It does not judge how you look, sound or speak.",
+        "use3": "A person at {{company}} decides what happens next — the AI only helps.",
+        "use4": "Recordings are deleted {{days}} days after your interview is reviewed.",
+        "use5": "The AI services we use may process your recording and its text on servers outside Malaysia.",
+        "consent": "I understand, and I agree to be recorded and to AI helping evaluate my answers.",
+        "starting": "Starting…",
+        "agree": "I agree — start",
+        "notNow": "Not now"
+      },
+      "practice": {
+        "label": "Practice — this one isn’t saved or scored",
+        "question": "Tell us your name and which job you applied for.",
+        "looksGood": "Looks good — start question 1",
+        "skip": "Skip practice"
+      },
+      "review": {
+        "title": "Review your answers",
+        "allRecorded": "All five are recorded. Once you submit, you can't change them.",
+        "answerEvery": "Answer every question before you submit.",
+        "recordAgain": "Record again",
+        "answer": "Answer",
+        "submitting": "Submitting…",
+        "submit": "Submit my interview"
+      },
+      "question": {
+        "progress": "Question {{n}} of {{total}}",
+        "alreadyAnswered": "You’ve already answered this one. Recording again replaces your answer.",
+        "useAnswer": "Use this answer",
+        "useAnswerNext": "Use this answer — next question",
+        "previous": "Previous",
+        "reviewAll": "Review all answers"
+      }
+    }
   }
 }

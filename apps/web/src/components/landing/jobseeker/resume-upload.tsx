@@ -1,8 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { gradientFrameClass } from "@/lib/landing/form-styles";
+import { gradientFrameClass, inputClass, textareaClass } from "@/lib/landing/form-styles";
+import { orpc } from "@/utils/orpc";
 import { AuthModal } from "../auth-modal";
-import { FileIcon, UploadIcon, XIcon } from "../icons";
+import { DraftIcon, FileIcon, PencilIcon, UploadIcon, XIcon } from "../icons";
+import { SiriOrb } from "../siri-orb";
 
 const ACCEPT = ".pdf,.doc,.docx";
 const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
@@ -25,9 +29,41 @@ function formatSize(bytes: number) {
  * onboarding form (see PENDING_RESUME_KEY) and opens "Get started"; after
  * sign-up the visitor lands on onboarding, where it's parsed — the
  * redesign's flow.
+ *
+ * `existingResume`: a signed-in jobseeker who already has one on file sees
+ * it as an "attached" chip instead, with the redesign's shortcuts — "Write
+ * my cover letter" (an inline form, coverLetters.create, then Cover Letters),
+ * "Redesign my resume" (Resume Designer) and the "glow-up" that's still
+ * coming soon in the redesign too.
  */
-export function ResumeUpload() {
+export function ResumeUpload({
+  existingResume = null,
+}: {
+  existingResume?: { fileName: string; fileSize: number | null } | null;
+}) {
   const { t } = useTranslation("common");
+  const navigate = useNavigate();
+  const createLetter = useMutation({ ...orpc.coverLetters.create.mutationOptions(), meta: { suppressErrorToast: true } });
+  const [showCoverLetterForm, setShowCoverLetterForm] = useState(false);
+  const [companyName, setCompanyName] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [jobPostingText, setJobPostingText] = useState("");
+  const [generateError, setGenerateError] = useState<string | null>(null);
+  const generating = createLetter.isPending;
+
+  async function handleGenerate() {
+    if (!companyName.trim() || !jobTitle.trim() || !jobPostingText.trim()) {
+      setGenerateError(t("coverLetters.fillAll"));
+      return;
+    }
+    setGenerateError(null);
+    try {
+      await createLetter.mutateAsync({ companyName, jobTitle, jobPostingText });
+      navigate({ to: "/jobseeker/cover-letters" });
+    } catch (err) {
+      setGenerateError(err instanceof Error && err.message ? err.message : t("coverLetters.couldntGenerate"));
+    }
+  }
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +127,100 @@ export function ResumeUpload() {
           <p className="mt-[3px] text-xs leading-[19px] text-[#4B5468]">{t("landing.jobseeker.upload.subtitle")}</p>
         </div>
 
+        {existingResume ? (
+          <>
+            <div className="mt-[16px] flex items-center gap-[10px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[10px]">
+              <span className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-white text-brand-gold-dark shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                <FileIcon className="h-[17px] w-[17px]" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs text-[#141B2E]">{existingResume.fileName}</p>
+                {existingResume.fileSize != null && (
+                  <p className="text-xs text-[#9AA3B2]">{formatSize(existingResume.fileSize)}</p>
+                )}
+              </div>
+            </div>
+
+            <div
+              className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                showCoverLetterForm ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="mt-[16px] flex flex-col gap-[12px] border-t border-[#EAEDF2] pt-[16px]">
+                  <div>
+                    <label className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.companyName")}</label>
+                    <input
+                      className={inputClass("gold")}
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      placeholder={t("coverLetters.companyPlaceholder")}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.jobTitle")}</label>
+                    <input
+                      className={inputClass("gold")}
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      placeholder={t("coverLetters.jobTitlePlaceholder")}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.postingText")}</label>
+                    <textarea
+                      className={`${textareaClass("gold")} min-h-[120px]`}
+                      value={jobPostingText}
+                      onChange={(e) => setJobPostingText(e.target.value)}
+                      placeholder={t("coverLetters.postingPlaceholder")}
+                    />
+                  </div>
+                  {generateError && <p className="text-xs text-red-500">{generateError}</p>}
+                  <button
+                    type="button"
+                    onClick={handleGenerate}
+                    disabled={generating}
+                    className="flex h-[38px] items-center justify-center rounded-full bg-brand-gold-dark text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                  >
+                    {generating ? t("coverLetters.generating") : t("coverLetters.generate")}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-[10px] flex flex-col gap-[8px]">
+              <button
+                type="button"
+                onClick={() => setShowCoverLetterForm((v) => !v)}
+                className="flex h-[42px] items-center justify-center gap-[7px] rounded-[12px] bg-brand-gold text-sm text-[#141B2E] transition-opacity hover:opacity-90"
+              >
+                <PencilIcon className="h-[14px] w-[14px]" />
+                {t("landing.jobseeker.upload.writeCoverLetter")}
+              </button>
+              <Link
+                to="/jobseeker/resume-designer"
+                className="flex h-[42px] items-center justify-center gap-[7px] rounded-[12px] border border-black/[0.1] bg-white text-sm text-[#141B2E] transition-colors hover:bg-black/[0.03]"
+              >
+                <DraftIcon className="h-[14px] w-[14px]" />
+                {t("landing.jobseeker.upload.redesignResume")}
+              </Link>
+              {/* The AI glow-up isn't built yet (not in the redesign either) — shown so jobseekers know it's coming. */}
+              <button
+                type="button"
+                disabled
+                aria-disabled
+                className="flex h-[42px] cursor-not-allowed items-center justify-center gap-[7px] rounded-[12px] bg-[linear-gradient(45deg,var(--color-brand-teal-dark),var(--color-brand-gold))] text-sm text-white opacity-60"
+              >
+                <SiriOrb className="h-[14px] w-[14px]" active />
+                {t("landing.jobseeker.upload.glowUp")}
+                <span className="rounded-full bg-white/90 px-[8px] py-[1px] text-[11px] text-brand-teal-dark">
+                  {t("landing.jobseeker.upload.comingSoon")}
+                </span>
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
         <input
           ref={inputRef}
           type="file"
@@ -155,6 +285,8 @@ export function ResumeUpload() {
         >
           {t("landing.jobseeker.upload.continue")}
         </button>
+          </>
+        )}
 
         {showSignup && (
           <AuthModal

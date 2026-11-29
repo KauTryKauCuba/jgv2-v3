@@ -17,11 +17,13 @@ import {
 	summarizeEvaluations,
 } from "../../shared/interview-evaluation";
 import { toInterviewMode, toIso, toPipelineStatus, type PipelineStatus } from "../../shared/application-status";
+import type { ScreeningAnswers } from "../../shared/matching";
 import { toMalaysianMobileE164 } from "../../shared/phone";
 import { toTeamRole } from "../../shared/team-roles";
 import { canManageApplication, canViewApplication, type HiringScope, loadJobHiringManagers } from "../employer/scope";
 import { inChunks } from "../jobs/queries";
 import { fileUrl } from "../uploads";
+import { getPitchSummariesForEmployer } from "../video-interviews/video-pitch";
 
 // The redesign's applicant rows (lib/job-applications.ts
 // getApplicationsForEmployer / getApplicationsForJobPosting) built from v1's
@@ -32,8 +34,9 @@ import { fileUrl } from "../uploads";
 // - interview_panel        → the panel (interviewerUserIds / interviewers)
 // - application_feedback   → each panelist's scorecard for the current round
 // - application_stages     → hiredAt (v1's "passed" stage row)
-// Things v3 doesn't have yet are sent empty: screening answers and the terms
-// snapshot (jobseekers can't apply in v3 yet), video pitches, hiring managers.
+// - application.screening_* → the screening answers given when applying
+// - video_pitches          → videoPitch (lib/video-interviews/video-pitch.ts)
+// Things v3 doesn't have yet are sent empty: the terms snapshot.
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -217,6 +220,10 @@ export async function loadApplicantRows(
 		dateApplied: application.dateApplied,
 		updatedAt: application.updatedAt,
 		rejectionRemarks: application.rejectionRemarks,
+		screeningAnswers: application.screeningAnswers,
+		screeningEligible: application.screeningEligible,
+		screeningPreferredMet: application.screeningPreferredMet,
+		screeningPreferredTotal: application.screeningPreferredTotal,
 		jobTitle: job.title,
 		postingName: job.postingName,
 		salaryMin: job.salaryMin,
@@ -283,6 +290,13 @@ export async function loadApplicantRows(
 	const visible = rows.filter((r) =>
 		canViewApplication(options.scope, r.jobId, latest.get(r.id)?.details.interviewerUserIds),
 	);
+	// The applicants' video pitches as this company sees them (hidden ones left out).
+	const pitches = await getPitchSummariesForEmployer(
+		db,
+		origin,
+		organizationId,
+		visible.map((r) => r.profileId as string | null).filter((id): id is string => !!id),
+	);
 	return visible.map((r) => {
 		const interview = latest.get(r.id) ?? null;
 		const evaluations = evaluationsByApp.get(r.id) ?? [];
@@ -301,10 +315,10 @@ export async function loadApplicantRows(
 				version: 1,
 				rejectionReasonCode: null,
 				termsSnapshot: null,
-				screeningAnswers: null,
-				screeningEligible: null,
-				screeningPreferredMet: null,
-				screeningPreferredTotal: null,
+				screeningAnswers: (r.screeningAnswers as ScreeningAnswers | null) ?? null,
+				screeningEligible: r.screeningEligible === null || r.screeningEligible === undefined ? null : Boolean(r.screeningEligible),
+				screeningPreferredMet: (r.screeningPreferredMet as number | null) ?? null,
+				screeningPreferredTotal: (r.screeningPreferredTotal as number | null) ?? null,
 				appliedAt: toIso(r.dateApplied),
 				updatedAt: toIso(r.updatedAt),
 				hiredAt: status === "hired" ? (hiredAt.get(r.id) ?? toIso(r.updatedAt)) : null,
@@ -330,8 +344,7 @@ export async function loadApplicantRows(
 			applicantPhoneVerified: !!e164 && Boolean(r.accountPhoneVerified) && r.accountPhone === e164,
 			evaluations,
 			evaluation: summarizeEvaluations(evaluations),
-			// v3 has no video pitches yet.
-			videoPitch: null,
+			videoPitch: (r.profileId ? pitches.get(r.profileId as string) : null) ?? null,
 			canManage: canManageApplication(options.scope, r.jobId),
 			// The job's joined Hiring managers, pre-filled onto a new interview's panel.
 			hiringManagerUserIds: (managers.get(r.jobId) ?? [])

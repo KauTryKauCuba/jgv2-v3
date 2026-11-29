@@ -52,6 +52,17 @@ export async function loadPlacement(db: AnyDb, kind: AdKind): Promise<Placement 
 	};
 }
 
+/**
+ * v1's `ads.starts_at` / `ends_at` are full ISO timestamps (v1 wrote
+ * `new Date().toISOString()`); a booking's run is whole Malaysia days, so its
+ * start and end are stored as Malaysia midnight in UTC ("2026-11-28" →
+ * "2026-11-27T16:00:00.000Z"), the same format as v1's rows.
+ */
+export function malaysiaMidnightIso(day: string) {
+	const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+	return new Date(Date.UTC(y, m - 1, d) - 8 * 3_600_000).toISOString();
+}
+
 /** Ids travel to the browser as strings (the redesign's uuids); v1's are integers. */
 export const toAdId = (id: number) => String(id);
 
@@ -225,7 +236,13 @@ async function freeSlotNumber(db: AnyDb, placement: Placement, startDate: string
 	const overlapping = (await db
 		.select({ slotNumber: ads.slotNumber })
 		.from(ads)
-		.where(and(eq(ads.placementId, placement.id), lt(ads.startsAt, endDate), gt(ads.endsAt, startDate)))) as {
+		.where(
+			and(
+				eq(ads.placementId, placement.id),
+				lt(ads.startsAt, malaysiaMidnightIso(endDate)),
+				gt(ads.endsAt, malaysiaMidnightIso(startDate)),
+			),
+		)) as {
 		slotNumber: number;
 	}[];
 	const used = new Set(overlapping.map((o) => o.slotNumber));
@@ -259,9 +276,9 @@ export async function approveAdRequestQueries(
 			jobId: request.jobId,
 			placementId: placement.id,
 			slotNumber,
-			// Dates as v1 keeps them (comparable text); the run's day range is on the request.
-			startsAt: request.startDate,
-			endsAt: request.endDate,
+			// As v1 keeps them (ISO timestamps); the run's day range is on the request.
+			startsAt: malaysiaMidnightIso(request.startDate),
+			endsAt: malaysiaMidnightIso(request.endDate),
 			status: request.startDate > today ? AD_STATUS.SCHEDULED : AD_STATUS.ACTIVE,
 		}),
 	];
@@ -274,6 +291,7 @@ export async function approveAdRequestQueries(
  * active → expired). No notifications yet.
  */
 export async function syncAds(db: AnyDb, placement: Placement, today: string) {
+	const now = new Date().toISOString();
 	const overdue = (await db
 		.select({ id: adRequests.id, companyId: adRequests.companyId, startDate: adRequests.startDate })
 		.from(adRequests)
@@ -305,7 +323,7 @@ export async function syncAds(db: AnyDb, placement: Placement, today: string) {
 		db
 			.update(ads)
 			.set({ status: AD_STATUS.ACTIVE })
-			.where(and(eq(ads.placementId, placement.id), eq(ads.status, AD_STATUS.SCHEDULED), lte(ads.startsAt, today))),
+			.where(and(eq(ads.placementId, placement.id), eq(ads.status, AD_STATUS.SCHEDULED), lte(ads.startsAt, now))),
 		db
 			.update(ads)
 			.set({ status: AD_STATUS.EXPIRED })
@@ -313,7 +331,7 @@ export async function syncAds(db: AnyDb, placement: Placement, today: string) {
 				and(
 					eq(ads.placementId, placement.id),
 					inArray(ads.status, [AD_STATUS.SCHEDULED, AD_STATUS.ACTIVE]),
-					lte(ads.endsAt, today),
+					lte(ads.endsAt, now),
 				),
 			),
 	]);

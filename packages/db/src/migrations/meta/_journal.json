@@ -106,6 +106,41 @@
       "when": 1795862153335,
       "tag": "0014_concerned_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1795884844281,
+      "tag": "0015_ads_iso_dates",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795885148562,
+      "tag": "0016_jobseeker_job_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1795885239167,
+      "tag": "0017_jobseeker_apply",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1795888941930,
+      "tag": "0018_jobseeker_tools",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795889056876,
+      "tag": "0019_video_pitch_ai_interview",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,11 @@
 import { adRequests } from "@jobgiga-app/db/schema/ads";
 import { member, organization } from "@jobgiga-app/db/schema/auth";
 import { employerOnboardingDraft } from "@jobgiga-app/db/schema/onboarding";
-import { and, eq } from "drizzle-orm";
+import { application } from "@jobgiga-app/db/schema/jobs";
+import { aiInterviewQuestions, aiInterviews } from "@jobgiga-app/db/schema/video-interviews";
+import { and, eq, or } from "drizzle-orm";
+import { activeOrganizationOf, loadEmployerApplication } from "../video-interviews/access";
+import { resolvePitchAccess } from "../video-interviews/video-pitch";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed like the other lib helpers.
 type AnyDb = any;
@@ -81,4 +85,64 @@ export async function canSeeUnreviewedAd(db: AnyDb, user: { id: string; role?: s
 		.where(and(eq(member.userId, user.id), eq(member.organizationId, companyId), eq(member.status, "active")))
 		.limit(1);
 	return !!row;
+}
+
+// ── Video pitches and AI interview answers ────────────────────────────────
+// The redesign's api/video-pitches/[id]/stream and
+// api/employer/ai-interviews/[id]/media/[questionId] rules, on the /files route.
+
+const VIDEO_PITCH_PREFIX = "video-pitches/";
+const AI_INTERVIEW_PREFIX = "ai-interviews/";
+
+export function isVideoPitchKey(key: string) {
+	return key.startsWith(VIDEO_PITCH_PREFIX);
+}
+
+export function isAiInterviewKey(key: string) {
+	return key.startsWith(AI_INTERVIEW_PREFIX);
+}
+
+/**
+ * A video pitch: its owner, an employer (as their current company) the
+ * jobseeker applied to and who can see that candidate in their hiring
+ * scope — only while the pitch is shown to employers — or a platform admin.
+ */
+export async function canWatchVideoPitch(
+	db: AnyDb,
+	user: { id: string; role?: string | null },
+	sessionId: string,
+	key: string,
+): Promise<boolean> {
+	const activeOrganizationId = await activeOrganizationOf(db, sessionId);
+	const access = await resolvePitchAccess(db, user, activeOrganizationId, { mediaKey: key });
+	return access.ok;
+}
+
+/**
+ * An AI interview answer (or its speech-to-text WAV): the jobseeker who
+ * recorded it, and the hiring team of that application — people at the
+ * company (as their current company) who can see the candidate in their
+ * hiring scope. Never once the recordings have been deleted.
+ */
+export async function canPlayAiInterviewAnswer(
+	db: AnyDb,
+	user: { id: string },
+	sessionId: string,
+	key: string,
+): Promise<boolean> {
+	const [row] = (await db
+		.select({
+			applicationId: application.id,
+			applicantUserId: application.userId,
+			recordingsDeletedAt: aiInterviews.recordingsDeletedAt,
+		})
+		.from(aiInterviewQuestions)
+		.innerJoin(aiInterviews, eq(aiInterviews.id, aiInterviewQuestions.aiInterviewId))
+		.innerJoin(application, eq(application.id, aiInterviews.applicationId))
+		.where(or(eq(aiInterviewQuestions.mediaKey, key), eq(aiInterviewQuestions.speechKey, key)))
+		.limit(1)) as { applicationId: string; applicantUserId: string; recordingsDeletedAt: string | null }[];
+	if (!row || row.recordingsDeletedAt) return false;
+	if (row.applicantUserId === user.id) return true;
+	const activeOrganizationId = await activeOrganizationOf(db, sessionId);
+	return !!(await loadEmployerApplication(db, user.id, activeOrganizationId, row.applicationId));
 }

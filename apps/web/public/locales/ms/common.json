@@ -308,7 +308,11 @@
         "remove": "Buang resume",
         "continue": "Teruskan",
         "tooLarge": "Fail terlalu besar — maksimum 10 MB.",
-        "wrongType": "Sila pilih fail PDF, DOC atau DOCX."
+        "wrongType": "Sila pilih fail PDF, DOC atau DOCX.",
+        "writeCoverLetter": "Tulis surat iringan saya",
+        "redesignResume": "Reka semula resume saya",
+        "glowUp": "Serikan resume saya",
+        "comingSoon": "Akan datang"
       },
       "howItWorks": {
         "eyebrow": "Cara ia berfungsi",
@@ -345,7 +349,46 @@
         "allJobs": "Semua jawatan",
         "sampleListing": "Contoh iklan — jawatan sebenar dibuka untuk permohonan apabila majikan mengiklankannya.",
         "signInToApply": "Log masuk sebagai pencari kerja",
-        "toApply": "untuk memohon jawatan ini."
+        "toApply": "untuk memohon jawatan ini.",
+        "noJobsYet": "Belum ada kerja yang aktif — sila semak semula nanti.",
+        "applyNow": "Mohon sekarang",
+        "applied": "Telah dimohon",
+        "applying": "Sedang memohon…",
+        "reportPosting": "Laporkan iklan ini",
+        "reported": "Telah dilaporkan — terima kasih kerana memaklumkan.",
+        "reportHint": "Beritahu kami apa yang tidak kena — superadmin akan menyemaknya.",
+        "reportReason": "Sebab laporan",
+        "reportDetailsPlaceholder": "Butiran tambahan (pilihan)",
+        "submitReport": "Hantar laporan",
+        "submitting": "Sedang dihantar…",
+        "cancel": "Batal",
+        "errors": {
+          "applyFailed": "Permohonan anda tidak dapat dihantar.",
+          "reportFailed": "Laporan anda tidak dapat dihantar.",
+          "finishProfile": "Lengkapkan profil anda sebelum memohon.",
+          "finishProfileReport": "Lengkapkan profil anda sebelum melaporkan iklan.",
+          "notAccepting": "Iklan ini tidak lagi menerima permohonan.",
+          "postingGone": "Iklan ini sudah tiada.",
+          "chooseReason": "Pilih sebab untuk melaporkan iklan ini."
+        },
+        "screening": {
+          "ariaLabel": "Soalan saringan",
+          "title": "Sebelum anda memohon",
+          "intro": "{{company}} menetapkan beberapa syarat untuk jawatan ini — jawab soalan ini dan kami akan beritahu sejauh mana anda sepadan.",
+          "years": "Tahun pengalaman (perlu {{count}}+)",
+          "education": "Tahap pendidikan tertinggi anda (perlu {{tier}} ke atas)",
+          "educationLabel": "Tahap pendidikan tertinggi",
+          "license": "Lesen memandu (perlu {{license}})",
+          "licenseLabel": "Lesen memandu",
+          "language": "{{language}} (perlu {{level}} ke atas)",
+          "languageLabel": "Tahap {{language}}",
+          "workAuthorization": "Kebenaran bekerja (menerima {{list}})",
+          "workAuthorizationLabel": "Kebenaran bekerja",
+          "select": "Pilih",
+          "yes": "Ya",
+          "no": "Tidak",
+          "submit": "Hantar dan mohon"
+        }
       },
       "featured": {
         "eyebrow": "Jawatan pilihan",
@@ -821,7 +864,8 @@
       "withinTwoDays": "Biasanya membalas dalam masa 2 hari",
       "withinWeek": "Biasanya membalas dalam masa seminggu",
       "slow": "Biasanya lambat membalas",
-      "basedOn_other": "Berdasarkan {{count}} permohonan terkini"
+      "basedOn_other": "Berdasarkan {{count}} permohonan terkini",
+      "respondsTo": "· membalas {{rate}}% pemohon"
     },
     "badges": {
       "profile_completed": {
@@ -1837,7 +1881,9 @@
       "error": "Tidak dapat memadam akaun anda.",
       "deletedToast": "Akaun anda telah dipadam.",
       "requestedToast": "Permintaan dihantar. Kami akan memadam akaun anda setelah ia diluluskan.",
-      "canceledToast": "Permintaan dibatalkan. Akaun anda kekal."
+      "canceledToast": "Permintaan dibatalkan. Akaun anda kekal.",
+      "jobseekerBody": "Padam akaun anda. Anda akan dilog keluar dan tidak boleh log masuk dengan e-mel ini lagi. Jika akaun anda juga milik sebuah syarikat, permintaan ini perlu diluluskan dahulu.",
+      "jobseekerModalBody": "Akaun anda akan ditutup dan anda tidak boleh log masuk dengan e-mel ini lagi. Jika akaun anda juga milik sebuah syarikat, ini menghantar permintaan yang perlu diluluskan dahulu."
     }
   },
   "employerJobs": {
@@ -2258,7 +2304,9 @@
         "waitingLong": "Pemohon menunggu 3+ hari",
         "savedJobs": "Kerja disimpan",
         "aiCost": "Kos AI · 30 hari lepas (anggaran)",
-        "deletionRequests": "Permintaan padam akaun"
+        "deletionRequests": "Permintaan padam akaun",
+        "coverLetters": "Surat iringan ditulis",
+        "videoPitches": "Video pitch"
       }
     },
     "jobPostings": {
@@ -3244,5 +3292,697 @@
     "switchLabel": "Tukar syarikat — kini {{company}}",
     "addCompany": "Tambah syarikat",
     "atLimit": "Anda telah mencapai had {{limit}} syarikat. Hubungi JobGiga untuk menambah lagi."
+  },
+  "myApplications": {
+    "heading": "Permohonan Saya",
+    "subheading": "Setiap kerja yang anda mohon, dan status terkininya.",
+    "atAGlance": "Ringkasan permohonan",
+    "total": "Jumlah permohonan",
+    "all": "Semua permohonan",
+    "responseError": "Tidak dapat menghantar jawapan anda.",
+    "attendanceError": "Tidak dapat mengesahkan kehadiran anda.",
+    "tracker": {
+      "waiting": "Menunggu {{company}} selama {{wait}}.",
+      "hours_other": "{{count}} jam",
+      "days_other": "{{count}} hari",
+      "usually": {
+        "withinDay": "Mereka biasanya membalas dalam masa sehari.",
+        "withinTwoDays": "Mereka biasanya membalas dalam masa 2 hari.",
+        "withinWeek": "Mereka biasanya membalas dalam masa seminggu.",
+        "slow": "Mereka biasanya lambat membalas."
+      },
+      "overdue": "Ini mengambil masa lebih lama daripada biasa — mungkin berbaloi memohon di tempat lain sementara menunggu.",
+      "lastUpdate": "Kemas kini terakhir {{when}} — {{status}}.",
+      "viewHistory": "Lihat sejarah penuh",
+      "hideHistory": "Sembunyikan sejarah"
+    },
+    "interview": {
+      "round": "Pusingan {{round}} · {{mode}}",
+      "minutes_other": "{{count}} min",
+      "accept": "Terima jemputan",
+      "reschedule": "Minta jadual semula",
+      "decline": "Tolak",
+      "unlocksLater": "Butang ini dibuka apabila tiba masa temu duga anda — kembali ke sini dan sahkan kehadiran anda supaya majikan tahu anda hadir.",
+      "attended": "Saya telah menghadiri temu duga ini",
+      "confirmed": "Anda telah mengesahkan kehadiran"
+    }
+  },
+  "savedJobs": {
+    "heading": "Kerja Disimpan",
+    "subheading": "Kerja yang anda tanda dengan hati, dan makluman untuk kerja baharu yang sesuai dengan anda.",
+    "alertsTitle": "Makluman kerja baharu",
+    "alertsBody": "Terima pemberitahuan apabila kerja baharu yang sangat sepadan dengan profil anda (70% atau lebih) diiklankan. Pastikan profil anda sentiasa terkini untuk padanan yang lebih baik.",
+    "alertsError": "Tidak dapat mengemas kini makluman anda — cuba lagi.",
+    "listTitle": "Kerja disimpan",
+    "empty": "Belum ada yang disimpan — tekan ikon hati pada mana-mana kerja untuk menyimpannya di sini.",
+    "browse": "Cari kerja",
+    "applied": "Sudah dimohon",
+    "closed": "Tidak lagi menerima permohonan",
+    "savedAgo": "Disimpan {{when}}"
+  },
+  "jobseekerProfile": {
+    "heading": "Profil Saya",
+    "subheading": "Semua yang majikan lihat tentang anda, terus daripada pendaftaran."
+  },
+  "jobPage": {
+    "backToDashboard": "← Kembali ke papan pemuka",
+    "yourMatch": "Padanan anda untuk jawatan ini",
+    "matchScore": "{{score}}% · {{band}}",
+    "noRequirement": "Tiada syarat",
+    "notFoundTitle": "Iklan tidak tersedia",
+    "notFound": "Iklan ini tidak lagi tersedia — ia mungkin telah ditutup atau diturunkan.",
+    "ineligible": {
+      "workAuthorization": "Kebenaran bekerja tidak sepadan dengan yang diterima oleh iklan ini",
+      "drivingLicense": "Tidak memiliki lesen memandu yang diperlukan"
+    }
+  },
+  "coverLetters": {
+    "heading": "Surat Iringan",
+    "subheading": "Pilih kerja di JobGiga atau tampal mana-mana iklan kerja, dan dapatkan draf surat iringan daripada profil anda — tiada apa-apa di sini terikat pada permohonan di platform ini.",
+    "pickJob": {
+      "label": "Tulis untuk kerja di JobGiga (pilihan)",
+      "none": "Tiada — saya akan tampal kerja itu sendiri",
+      "hint": "Mengisi nama syarikat, jawatan dan penerangan untuk anda. Anda masih boleh menyuntingnya.",
+      "responsibilities": "Tanggungjawab:",
+      "skills": "Kemahiran:"
+    },
+    "companyName": "Nama syarikat",
+    "companyPlaceholder": "cth. Maju Jaya Sdn Bhd",
+    "jobTitle": "Jawatan",
+    "jobTitlePlaceholder": "cth. Eksekutif Pemasaran",
+    "postingText": "Penerangan iklan kerja",
+    "postingPlaceholder": "Tampal penerangan kerja di sini",
+    "company": "Syarikat",
+    "toneLabel": "Nada",
+    "lengthLabel": "Panjang",
+    "languageLabel": "Bahasa",
+    "tone": {
+      "professional": "Profesional",
+      "friendly": "Mesra",
+      "confident": "Yakin"
+    },
+    "toneLower": {
+      "professional": "profesional",
+      "friendly": "mesra",
+      "confident": "yakin"
+    },
+    "length": {
+      "standard": "Biasa",
+      "short": "Ringkas"
+    },
+    "lengthLower": {
+      "standard": "biasa",
+      "short": "ringkas"
+    },
+    "language": {
+      "en": "Bahasa Inggeris",
+      "ms": "Bahasa Malaysia"
+    },
+    "fillAll": "Isikan nama syarikat, jawatan dan penerangan iklan kerja.",
+    "generate": "Jana surat iringan",
+    "generating": "Menjana…",
+    "couldntGenerate": "Tidak dapat menjana surat iringan.",
+    "delete": "Padam",
+    "cancel": "Batal",
+    "deleteLabel": "Padam surat iringan",
+    "couldntDelete": "Tidak dapat memadam surat itu — cuba lagi.",
+    "copy": "Salin",
+    "copied": "Disalin!",
+    "couldntCopy": "Tidak dapat menyalin — pilih teks dan salin secara manual.",
+    "downloadPdf": "Muat turun PDF",
+    "downloadWord": "Muat turun Word",
+    "allowPopups": "Benarkan tetingkap timbul untuk laman ini bagi memuat turun sebagai PDF.",
+    "fileName": "Surat iringan - {{company}} - {{title}}",
+    "fileFallback": "Surat iringan",
+    "saveChanges": "Simpan perubahan",
+    "saving": "Menyimpan…",
+    "saved": "Disimpan.",
+    "couldntSave": "Tidak dapat menyimpan surat ini.",
+    "rewriteTitle": "Tulis semula surat ini",
+    "rewriteBody": "Iklan kerja yang sama, draf baharu dalam gaya yang anda pilih. Menggantikan teks semasa.",
+    "regenerate": "Jana semula",
+    "rewriting": "Menulis semula…",
+    "rewritten": "Ditulis semula dan disimpan.",
+    "couldntRegenerate": "Tidak dapat menjana semula surat ini.",
+    "regenerateTitle": "Jana semula surat ini?",
+    "regenerateBody": "Draf {{length}} dan {{tone}} yang baharu dalam {{language}} akan menggantikan teks semasa.",
+    "regenerateBodyUnsaved": "Draf {{length}} dan {{tone}} yang baharu dalam {{language}} akan menggantikan teks semasa, termasuk suntingan anda yang belum disimpan.",
+    "empty": "Jana surat iringan untuk melihatnya di sini.",
+    "leaveTitle": "Keluar tanpa menyimpan?",
+    "leaveBody": "Anda telah menyunting surat iringan ini tetapi belum menyimpannya. Simpan sebelum keluar, atau buang perubahan anda.",
+    "discard": "Buang perubahan",
+    "keepEditing": "Teruskan menyunting"
+  },
+  "resumeReview": {
+    "heading": "Semakan Resume",
+    "subheading": "Maklum balas mesra tentang resume anda — apa yang sudah baik, dan cara mudah untuk menjadikannya lebih kukuh.",
+    "reviewMine": "Semak resume saya",
+    "reviewAgain": "Semak sekali lagi",
+    "reviewing": "Menyemak…",
+    "genericError": "Ada masalah. Sila cuba lagi.",
+    "uploadAgainTitle": "Sila muat naik resume anda sekali lagi",
+    "uploadAgainBody": "Kami ada nama resume anda (“{{fileName}}”) tetapi bukan failnya, jadi belum ada apa-apa untuk kami semak. Muat naik semula melalui kad “Muat naik resume anda” dan kami akan menyemaknya.",
+    "uploadTitle": "Muat naik resume anda untuk bermula",
+    "uploadBody": "Tambah resume anda melalui kad “Muat naik resume anda”, dan kami akan memberi tip yang mesra dan praktikal supaya ia menonjol kepada majikan.",
+    "fileTypes": "PDF atau Word (.docx), sehingga 10 MB.",
+    "tabReview": "Semakan",
+    "tabResume": "Resume saya",
+    "steps": {
+      "reading": "Membaca resume anda…",
+      "recruiter": "Melihatnya seperti perekrut…",
+      "comparing": "Membandingkannya dengan kerja di JobGiga…",
+      "writing": "Menulis cadangan anda…"
+    },
+    "usuallyTakes": "Biasanya mengambil masa 10–30 saat.",
+    "yourResume": "Resume anda: {{fileName}}",
+    "pageN": "Halaman {{n}}",
+    "suggestionN": "Cadangan {{n}}",
+    "loadingResume": "Memuatkan resume anda…",
+    "openInNewTab": "Buka dalam tab baharu",
+    "wordNote": "Fail Word tidak dapat dipaparkan di sini seperti rupa asalnya, jadi ini teks yang kami baca daripadanya — teks yang sama dilihat oleh perisian pengambilan majikan.",
+    "noText": "Kami tidak dapat membaca sebarang teks daripada fail ini.",
+    "outdated": "Anda telah memuat naik resume baharu sejak semakan terakhir — semak sekali lagi untuk mendapat maklum balas terkini.",
+    "introTitle": "Dapatkan maklum balas mesra tentang resume anda",
+    "introBody": "Kami akan membaca resume anda seperti perekrut dan mencadangkan perubahan mudah — dengan contoh ayat yang boleh anda guna.",
+    "introPoints": {
+      "score": {
+        "title": "Skor beserta sebabnya",
+        "detail": "Sejauh mana ia jelas, menunjukkan impak anda, kemahiran anda dan banyak lagi."
+      },
+      "working": {
+        "title": "Apa yang sudah baik",
+        "detail": "Supaya anda tahu apa yang perlu dikekalkan."
+      },
+      "wins": {
+        "title": "Pembaikan mudah, yang paling penting dahulu",
+        "detail": "Setiap satu dengan cadangan ayat baharu yang boleh anda salin."
+      },
+      "skills": {
+        "title": "Kemahiran yang dicari majikan",
+        "detail": "Dibandingkan dengan kerja aktif di JobGiga yang sesuai dengan anda."
+      }
+    },
+    "leftToday": "{{left}} daripada {{limit}} semakan berbaki hari ini",
+    "usedAll": "Anda telah menggunakan semua semakan hari ini — datang semula esok.",
+    "noneLeft": "tiada semakan berbaki hari ini",
+    "private": "Hanya anda boleh melihat semakan anda — majikan tidak sesekali.",
+    "outOf100": "daripada 100",
+    "band": {
+      "great": "Nampak kukuh",
+      "good": "Permulaan yang baik",
+      "work": "Perlu sedikit kemas"
+    },
+    "scores": {
+      "clarity": "Jelas & tersusun",
+      "impact": "Menunjukkan impak anda",
+      "skills": "Kemahiran & kata kunci",
+      "ats": "Mudah dibaca perisian pengambilan",
+      "completeness": "Butiran lengkap"
+    },
+    "reviewedAt": "Disemak {{date}}",
+    "strengthsTitle": "Apa yang sudah baik",
+    "strengthsSubtitle": "Kekalkan ini — ia membantu anda.",
+    "improvementsTitle": "Cara menjadikannya lebih kukuh",
+    "improvementsSubtitle": "Yang paling penting dahulu. Gantikan apa-apa dalam [kurungan] dengan butiran sebenar anda.",
+    "checksTitle": "Semakan pantas",
+    "checksSubtitle": "{{passed}} daripada {{total}} nampak baik",
+    "checks": {
+      "length": {
+        "label": "Panjang",
+        "pages_ok_other": "{{count}} halaman — panjang yang selesa untuk dibaca.",
+        "pages_notOk_other": "{{count}} halaman — kebanyakan perekrut membaca sepintas lalu, jadi sasarkan 1–2 halaman.",
+        "words_other": "Kira-kira {{count}} patah perkataan — sasarkan 1–2 halaman supaya perekrut boleh membacanya sepintas lalu."
+      },
+      "email": {
+        "label": "Alamat e-mel",
+        "ok": "Mudah untuk majikan menghubungi anda.",
+        "notOk": "Kami tidak menjumpainya — tambahkannya di bahagian atas."
+      },
+      "phone": {
+        "label": "Nombor telefon",
+        "ok": "Ada — bagus.",
+        "notOk": "Kami tidak menjumpainya — tambah nombor yang boleh dihubungi majikan."
+      },
+      "privacy": {
+        "label": "Butiran peribadi",
+        "ok": "Tiada nombor IC dikesan — privasi terjaga.",
+        "notOk": "Nampaknya nombor IC anda ada dalam resume. Buangkannya supaya selamat — majikan hanya memerlukannya selepas anda diambil bekerja."
+      }
+    },
+    "skillGapsTitle": "Kemahiran yang dicari majikan",
+    "skillGapsSubtitle_other": "Daripada {{count}} kerja aktif di JobGiga yang sesuai dengan anda",
+    "skillGapsNoJobs": "Kami akan memaparkan ini apabila ada kerja aktif di JobGiga yang sepadan dengan profil anda.",
+    "skillGapsNone": "Bagus — resume anda sudah menyebut kemahiran yang diminta oleh kerja-kerja ini.",
+    "jobsCount_other": "{{count}} kerja",
+    "skillGapsHint": "Jika anda mempunyai mana-mana kemahiran ini, sebutkannya — tambah hanya yang benar tentang anda.",
+    "profileNotesTitle": "Profil dan resume anda",
+    "profileNotesSubtitle": "Perbezaan kecil antara kedua-duanya",
+    "profileNotes": {
+      "years_other": "Profil anda menyatakan {{count}} tahun pengalaman, tetapi resume anda lebih menggambarkan kira-kira {{resumeYears}} tahun. Menyamakan kedua-duanya membantu majikan mempercayai kedua-duanya.",
+      "skills_other": "Profil anda menyenaraikan {{skills}}, tetapi resume anda tidak menyebutnya. Jika benar, tambahkannya ke dalam resume anda juga."
+    },
+    "priority": {
+      "high": "Mula di sini",
+      "medium": "Berbaloi dibuat",
+      "low": "Bagus jika ada"
+    },
+    "showOnResume": "Tunjuk pada resume",
+    "try": "Cuba:",
+    "copySuggestion": "Salin cadangan",
+    "copy": "Salin",
+    "copied": "Disalin"
+  },
+  "resumeDesigner": {
+    "heading": "Pereka Resume",
+    "subheading": "Pilih templat dan sunting secara langsung — apa yang anda lihat ialah apa yang anda muat turun.",
+    "downloadPdf": "Muat turun PDF",
+    "saveChanges": "Simpan perubahan",
+    "saving": "Menyimpan…",
+    "savedButton": "Disimpan",
+    "saved": "Disimpan — profil anda turut dikemas kini.",
+    "errors": {
+      "name": "Masukkan nama penuh anda.",
+      "headline": "Masukkan tajuk anda (jawatan yang anda sasarkan).",
+      "skill": "Tambah sekurang-kurangnya satu kemahiran.",
+      "incompleteJob": "Tambah jawatan, syarikat dan tarikh mula untuk “{{job}}” — atau buangkannya.",
+      "aJob": "satu kerja",
+      "incompleteEducation": "Tambah nama institusi untuk setiap entri pendidikan — atau buangkannya.",
+      "couldntSave": "Tidak dapat menyimpan resume anda.",
+      "allowPopups": "Benarkan tetingkap timbul untuk laman ini bagi memuat turun resume anda."
+    },
+    "printTitle": "{{name}} - Resume",
+    "resumeFallback": "Resume",
+    "nudges": {
+      "summary": "Tambah ringkasan 2–3 baris di bahagian atas — itulah perkara pertama yang dibaca perekrut.",
+      "achievements": "Tambah 2–3 pencapaian bagi setiap kerja — angka lebih menonjol (cth. “melayan 80+ pelanggan sehari”).",
+      "education": "Tambah pendidikan anda — SPM atau STPM pun dikira.",
+      "phone": "Tambah nombor telefon supaya majikan boleh menghubungi anda."
+    },
+    "sections": {
+      "basics": "Asas",
+      "summary": "Ringkasan",
+      "experience": "Pengalaman kerja",
+      "education": "Pendidikan",
+      "skills": "Kemahiran",
+      "certifications": "Pensijilan",
+      "languages": "Bahasa"
+    },
+    "fields": {
+      "fullName": "Nama penuh",
+      "headline": "Tajuk",
+      "headlinePlaceholder": "cth. Eksekutif Pemasaran",
+      "phone": "Telefon",
+      "email": "E-mel",
+      "linkedin": "LinkedIn (pilihan)",
+      "portfolio": "Portfolio (pilihan)",
+      "qualification": "Kelayakan",
+      "level": "Tahap"
+    },
+    "locationNote": "Lokasi anda ({{location}}) diambil daripada Profil Saya. Nombor IC, umur dan status perkahwinan anda tidak sesekali dipaparkan — majikan tidak memerlukannya.",
+    "hints": {
+      "summary": "2–3 baris tentang siapa anda dan kelebihan anda.",
+      "skills": "Tekan Enter selepas setiap satu."
+    },
+    "placeholders": {
+      "summary": "cth. Eksekutif pemasaran dengan 4 tahun dalam FMCG…",
+      "jobTitle": "Jawatan",
+      "company": "Syarikat",
+      "achievements": "Pencapaian utama — gunakan senarai berbutir",
+      "institution": "Institusi",
+      "fieldOfStudy": "Bidang pengajian (pilihan)",
+      "cgpa": "CGPA",
+      "year": "Tahun",
+      "skill": "Tambah kemahiran, cth. Canva",
+      "softSkill": "Tambah kemahiran insaniah, cth. Kerja berpasukan",
+      "certificate": "Sijil",
+      "issuer": "Pengeluar",
+      "language": "Bahasa"
+    },
+    "remove": {
+      "job": "Buang kerja",
+      "education": "Buang pendidikan",
+      "certification": "Buang pensijilan",
+      "language": "Buang bahasa"
+    },
+    "removeChip": "Buang {{value}}",
+    "add": {
+      "job": "Tambah kerja",
+      "education": "Tambah pendidikan",
+      "certification": "Tambah pensijilan",
+      "language": "Tambah bahasa"
+    },
+    "currentlyWorkHere": "Saya sedang bekerja di sini",
+    "softSkills": "Kemahiran insaniah",
+    "qualifications": {
+      "SPM": "SPM",
+      "STPM": "STPM",
+      "Diploma": "Diploma",
+      "Degree": "Ijazah",
+      "Master": "Sarjana",
+      "PhD": "PhD",
+      "Other": "Lain-lain"
+    },
+    "levels": {
+      "basic": "Asas",
+      "conversational": "Perbualan",
+      "fluent": "Fasih",
+      "native": "Bahasa ibunda"
+    },
+    "templates": {
+      "clean": {
+        "label": "Ringkas",
+        "description": "Satu lajur yang ringkas — mudah dibaca di mana-mana."
+      },
+      "modern": {
+        "label": "Moden",
+        "description": "Panel sisi berwarna untuk hubungan & kemahiran."
+      },
+      "executive": {
+        "label": "Eksekutif",
+        "description": "Gaya serif klasik untuk jawatan kanan."
+      }
+    },
+    "headingsLanguage": "Bahasa tajuk bahagian",
+    "showPhoto": "Tunjuk foto saya",
+    "fitsOnePage": "✓ Muat dalam 1 halaman",
+    "runsTo_other": "Mencecah {{count}} halaman",
+    "pageN": "Halaman {{n}}",
+    "tabEdit": "Sunting",
+    "tabPreview": "Pratonton",
+    "leaveTitle": "Keluar tanpa menyimpan?",
+    "leaveBody": "Anda telah menyunting resume anda tetapi belum menyimpannya. Simpan sebelum keluar, atau buang perubahan anda.",
+    "discard": "Buang perubahan",
+    "keepEditing": "Teruskan menyunting"
+  },
+  "videoPitch": {
+    "errors": {
+      "tooLarge": "Video itu terlalu besar (maksimum 100 MB). Cuba klip yang lebih pendek."
+    },
+    "card": {
+      "addTitle": "Tambah video pitch 60 saat",
+      "addSubtitle": "Biar majikan kenal anda sebelum temu duga.",
+      "benefits": {
+        "0": "Dipaparkan dahulu apabila majikan melihat permohonan anda",
+        "1": "Dapat pemberitahuan apabila majikan menontonnya",
+        "2": "Soalan berpandu — anda tahu apa yang perlu dikatakan",
+        "3": "Rakam sekali — digunakan untuk setiap permohonan"
+      },
+      "record": "Rakam pitch saya",
+      "viewGuide": "Lihat panduan",
+      "optionalNote": "Pilihan · hanya ditunjukkan kepada majikan yang anda mohon.",
+      "yourPitch": "Video pitch anda",
+      "watchedBy_other": "Ditonton oleh {{count}} majikan",
+      "notWatched": "Belum ditonton — majikan melihatnya apabila mereka membuka permohonan anda.",
+      "showToEmployers": "Tunjukkan kepada majikan",
+      "hidden": "Disembunyikan daripada majikan.",
+      "visible": "Kelihatan kepada majikan.",
+      "introLabel": "Pengenalan satu baris (pilihan) — majikan membaca ini dahulu",
+      "introPlaceholder": "cth. 5 tahun dalam runcit, fasih BM & Inggeris, boleh mula serta-merta.",
+      "strengthsLabel": "Kekuatan utama anda (sehingga {{max}})",
+      "done": "Selesai",
+      "change": "Tukar",
+      "choose": "Pilih",
+      "noSkills": "Tambah kemahiran pada profil anda di bawah untuk memilih kekuatan di sini.",
+      "nonePicked": "Belum dipilih.",
+      "saveChanges": "Simpan perubahan",
+      "saving": "Menyimpan…",
+      "saved": "Disimpan.",
+      "saveError": "Tidak dapat menyimpan.",
+      "replace": "Ganti video",
+      "delete": "Padam",
+      "deleteVideo": "Padam video",
+      "cancel": "Batal",
+      "deleteError": "Tidak dapat memadam video anda — cuba lagi.",
+      "pitchSaved": "Video pitch anda telah disimpan.",
+      "loadError": "Tidak dapat memuatkan video pitch anda. Muat semula untuk mencuba lagi."
+    },
+    "recorder": {
+      "title": "Video pitch",
+      "startingCamera": "Menghidupkan kamera…",
+      "record": "Rakam",
+      "uploadInstead": "Muat naik video",
+      "nextQuestion": "Soalan seterusnya →",
+      "stop": "Berhenti · {{time}}",
+      "uploading": "Memuat naik video anda…",
+      "useVideo": "Guna video ini",
+      "recordAgain": "Rakam semula",
+      "uploadDifferent": "Muat naik video lain",
+      "errors": {
+        "cantRecord": "Pelayar ini tidak boleh merakam video. Jika anda membuka JobGiga dari WhatsApp, Instagram atau Facebook, bukanya dalam Chrome atau Safari — atau muat naik video dari galeri anda.",
+        "cameraBlocked": "Akses kamera telah disekat. Benarkan kamera dan mikrofon untuk laman ini dalam tetapan pelayar anda, atau muat naik video.",
+        "cameraFailed": "Kami tidak dapat menghidupkan kamera anda. Pastikan tiada aplikasi lain yang menggunakannya, atau muat naik video.",
+        "recordingUnsupported": "Rakaman tidak disokong di sini — sila muat naik video.",
+        "notVideo": "Sila pilih fail video.",
+        "videoFormat": "Muat naik video sebagai fail MP4 atau WebM.",
+        "tooLong": "Video itu {{seconds}} saat — sila hadkan kepada satu minit.",
+        "uploadFailed": "Muat naik gagal — sila cuba lagi."
+      }
+    },
+    "guide": {
+      "heading": "Perkenalkan diri anda dalam 60 saat",
+      "intro": "Jawab soalan ini — ia akan dipaparkan di skrin semasa anda merakam.",
+      "questions": {
+        "0": {
+          "question": "Siapa anda?",
+          "hint": "Nama, jawatan sekarang/terakhir, tahun pengalaman"
+        },
+        "1": {
+          "question": "Apa kelebihan anda?",
+          "hint": "2–3 kemahiran terbaik anda"
+        },
+        "2": {
+          "question": "Kongsikan satu pencapaian anda.",
+          "hint": "Satu contoh sebenar — ini yang majikan ingat"
+        },
+        "3": {
+          "question": "Kerja apa yang anda cari?",
+          "hint": "Jawatan, sepenuh/separuh masa, kawasan atau syif"
+        },
+        "4": {
+          "question": "Kenapa majikan patut pilih anda?",
+          "hint": "Penutup yang yakin — dan bila boleh mula"
+        }
+      },
+      "exampleLabel": "Contoh",
+      "example": "“Hai, saya Aisyah. Saya sudah 4 tahun bekerja sebagai juruwang dan penyelia di Mydin. Saya mahir melayan pelanggan, mengurus tunai dan melatih staf baharu. Tahun lepas saya melatih 6 juruwang baharu dan kaunter kami paling sedikit kesilapan di kedai. Saya mencari jawatan penyelia runcit sepenuh masa di sekitar Shah Alam. Saya boleh dipercayai, mesra, dan boleh mula serta-merta. Terima kasih!”",
+      "tips": {
+        "0": "💡 Hadap tingkap atau lampu — jangan cahaya di belakang anda.",
+        "1": "📱 Pegang telefon pada paras mata, atau sandarkan dengan stabil.",
+        "2": "🤫 Cari tempat yang senyap supaya majikan dengar dengan jelas.",
+        "3": "🙂 Senyum dan bercakap secara semula jadi — tak perlu sempurna.",
+        "4": "🔁 Anda boleh rakam semula seberapa banyak kali."
+      },
+      "skipNextTime": "Jangan tunjuk panduan ini lagi",
+      "startRecording": "Mula merakam",
+      "uploadInstead": "Muat naik video"
+    },
+    "badge": {
+      "videoPitch": "Video pitch",
+      "watched": "Ditonton",
+      "recordedTitle": "Pemohon ini merakam video pitch",
+      "watchedTitle": "Pasukan anda telah menonton video pitch ini"
+    },
+    "panel": {
+      "title": "Dengan kata-kata mereka sendiri",
+      "watchedByTeam": "Ditonton oleh pasukan anda",
+      "watch": "Tonton video ({{duration}})"
+    },
+    "nudge": {
+      "text": "Mahu menonjol? Tambah video pitch 60 saat — majikan melihatnya dahulu.",
+      "link": "Rakam sekarang"
+    }
+  },
+  "aiInterview": {
+    "status": {
+      "invited": "Dijemput",
+      "in_progress": "Sedang dijawab",
+      "processing": "Menganalisis jawapan",
+      "completed": "Laporan sedia",
+      "failed": "Analisis gagal",
+      "expired": "Tamat tempoh",
+      "cancelled": "Dibatalkan"
+    },
+    "level": {
+      "strong": "Pengetahuan kerja yang kukuh",
+      "partial": "Pengetahuan kerja separa",
+      "weak": "Pengetahuan kerja yang lemah"
+    },
+    "recommendation": {
+      "interview": "Wajar ditemu duga",
+      "maybe": "Mungkin",
+      "pass": "Tolak buat masa ini"
+    },
+    "applicationCard": {
+      "title": "Temu duga AI",
+      "open": "{{company}} menghantar 5 soalan ringkas tentang kerja ini kepada anda. Selesaikan sebelum {{date}}.",
+      "expired": "Tarikh akhir telah berlalu. Tanya majikan sama ada mereka boleh memberi anda lebih masa.",
+      "finished": "Anda telah selesai. {{company}} akan menyemak jawapan anda.",
+      "continue": "Teruskan",
+      "start": "Mula temu duga"
+    },
+    "composer": {
+      "ariaLabel": "Hantar temu duga AI",
+      "title": "Hantar temu duga AI kepada {{name}}",
+      "intro": "Lima soalan tentang kerja <strong>{{job}}</strong>, dijawab melalui rakaman ringkas. AI menilai setiap jawapan berdasarkan perkara utama yang anda luluskan di sini — jadi sunting apa-apa yang tidak tepat.",
+      "writing": "Menulis soalan untuk {{job}}…",
+      "draftError": "Tidak dapat menyediakan soalan.",
+      "questionsKept": "Soalan semasa anda masih ada di bawah.",
+      "tryAgain": "Cuba lagi",
+      "questionLabel": "Soalan {{n}}",
+      "goodAnswerCovers": "Jawapan yang baik merangkumi",
+      "keyPointLabel": "Soalan {{n}}, perkara utama {{p}}",
+      "removeKeyPoint": "Buang perkara utama {{p}} daripada soalan {{n}}",
+      "addKeyPoint": "Tambah perkara utama",
+      "problems": {
+        "writeQuestion": "Tulis soalan.",
+        "tooLong": "Hadkan soalan kepada {{max}} aksara.",
+        "addKeyPoint": "Tambah sekurang-kurangnya satu perkara utama."
+      },
+      "confirmRedraft": "Tulis lima soalan baharu? Ini akan menggantikan suntingan anda.",
+      "redraft": "Tulis lima soalan baharu",
+      "timePerAnswer": "Masa untuk setiap jawapan",
+      "finishWithin": "Selesai dalam",
+      "seconds_other": "{{count}} saat",
+      "days_other": "{{count}} hari",
+      "fineprint": "{{name}} melihatnya pada senarai permohonan mereka. Mereka menjawab melalui video atau audio, boleh merakam setiap jawapan sehingga {{max}} kali, dan bersetuju dengan penilaian dibantu AI terlebih dahulu. AI hanya membaca apa yang mereka katakan — bukan rupa atau suara mereka — dan anda yang membuat keputusan seterusnya.",
+      "sendError": "Tidak dapat menghantar temu duga AI.",
+      "sending": "Menghantar…",
+      "sendTo": "Hantar kepada {{name}}",
+      "sendToApplicant": "Hantar kepada pemohon",
+      "cancel": "Batal"
+    },
+    "panel": {
+      "title": "Temu duga AI",
+      "pitch": "Lihat sama ada {{name}} memahami kerja ini sebelum anda menjadualkan temu duga. AI menulis lima soalan tentang jawatan ini; mereka menjawab melalui rakaman ringkas; AI menilai jawapan untuk anda.",
+      "thisApplicant": "pemohon ini",
+      "theApplicant": "Pemohon",
+      "they": "Mereka",
+      "send": "Hantar temu duga AI",
+      "loadError": "Tidak dapat memuatkan temu duga AI untuk pemohon ini.",
+      "tryAgain": "Cuba lagi",
+      "updateError": "Tidak dapat mengemas kini temu duga AI.",
+      "confirmCancel": "Batalkan temu duga AI ini? {{name}} tidak akan dapat menjawabnya.",
+      "newDeadline": "Tarikh akhir baharu",
+      "sentUntil": "Dihantar {{sent}}. {{name}} boleh menjawab sehingga {{deadline}}",
+      "answeredSoFar": "{{answered}} daripada {{total}} telah dijawab setakat ini.",
+      "notStarted": "Mereka belum bermula.",
+      "extendBy_other": "Lanjutkan {{count}} hari",
+      "cancelInterview": "Batalkan temu duga",
+      "processing": "{{name}} telah selesai. AI sedang menyalin jawapan dan menilainya — ini mengambil masa kira-kira seminit.",
+      "failedSpeech": "Kami tidak dapat menghubungi perkhidmatan pertuturan-ke-teks, jadi analisis tidak selesai.",
+      "failedAi": "Kami tidak dapat menghubungi perkhidmatan AI, jadi analisis tidak selesai.",
+      "answersSafeNamed": "Jawapan {{name}} selamat — cuba lagi sebentar lagi.",
+      "answersSafe": "Jawapan mereka selamat — cuba lagi sebentar lagi.",
+      "starting": "Memulakan…",
+      "expiredAfter": "Tarikh akhir berlalu pada {{date}} selepas {{answered}} daripada {{total}} jawapan.",
+      "expiredNone": "Tarikh akhir berlalu pada {{date}} tanpa sebarang jawapan.",
+      "youCancelled": "Anda telah membatalkan temu duga AI ini.",
+      "giveMoreDays_other": "Beri {{count}} hari lagi",
+      "sendNew": "Hantar yang baharu",
+      "average": "Purata {{score}} / 5",
+      "aiSuggests": "Cadangan AI: {{recommendation}}",
+      "biggestGaps": "Kelemahan terbesar",
+      "worthAsking": "Wajar ditanya dalam temu duga sebenar",
+      "answerByAnswer": "Jawapan demi jawapan",
+      "advice": "Ini nasihat daripada AI, berdasarkan apa yang {{name}} katakan sahaja — anda yang membuat keputusan. Dinilai oleh {{model}} daripada transkrip.",
+      "recordingsDeleted": "Rakaman telah dipadam.",
+      "recordingsDeletedOn": "Rakaman akan dipadam pada {{date}}.",
+      "hide": "Sembunyi",
+      "details": "Butiran",
+      "covered": "Dirangkumi",
+      "nothingCovered": "Tiada daripada perkara utama.",
+      "notMentioned": "Tidak disebut",
+      "nothingMissed": "Tiada yang tertinggal.",
+      "recordingDeleted": "Rakaman telah dipadam. Transkrip dan markah disimpan.",
+      "showTranscript": "Tunjuk transkrip",
+      "hideTranscript": "Sembunyi transkrip",
+      "noSpeech": "Tiada pertuturan dikesan."
+    },
+    "recorder": {
+      "howToAnswer": "Cara menjawab",
+      "video": "Video",
+      "audioOnly": "Audio sahaja",
+      "start": "Mula merakam ({{seconds}}s)",
+      "triesLeft_other": "Tinggal {{count}} cubaan untuk soalan ini — rakam seberapa kerap yang anda mahu, satu cubaan digunakan apabila anda menyimpan.",
+      "noTriesLeft": "Anda telah menggunakan semua cubaan untuk soalan ini.",
+      "gettingReady": "Menyediakan kamera dan mikrofon anda…",
+      "listening": "Mendengar…",
+      "recording": "Merakam",
+      "stop": "Berhenti",
+      "listenBack": "Dengar semula. Berpuas hati?",
+      "saving": "Menyimpan…",
+      "recordAgain": "Rakam semula",
+      "errors": {
+        "noCamera": "Kami tidak dapat menggunakan kamera anda, jadi jawapan ini audio sahaja.",
+        "noMicrophone": "Kami tidak dapat menggunakan mikrofon anda. Benarkan akses mikrofon dalam pelayar anda, kemudian cuba lagi.",
+        "cantRecord": "Pelayar anda tidak boleh merakam di sini. Cuba Chrome, Edge, Firefox atau Safari.",
+        "nothingRecorded": "Tiada apa yang dirakam. Cuba lagi."
+      }
+    },
+    "room": {
+      "heading": "Temu duga AI",
+      "thisRole": "jawatan ini",
+      "theCompany": "syarikat",
+      "notFound": "Temu duga AI ini tidak dapat ditemui.",
+      "backToApplications": "Kembali ke permohonan saya",
+      "genericError": "Ada sesuatu yang tidak kena. Cuba lagi.",
+      "noSound": "Kami tidak dapat mendengar sebarang bunyi dalam rakaman itu. Cuba lagi.",
+      "expired": {
+        "title": "Tarikh akhir telah berlalu",
+        "body": "Temu duga AI ini ditutup pada {{date}}. Jika anda masih berminat dengan jawatan ini, hubungi {{company}} dan tanya sama ada mereka boleh memberi anda lebih masa."
+      },
+      "cancelled": {
+        "title": "Temu duga AI ini telah dibatalkan",
+        "body": "{{company}} telah membatalkannya, jadi tiada apa yang perlu anda lakukan."
+      },
+      "done": {
+        "title": "Terima kasih — jawapan anda telah diterima",
+        "body": "{{company}} akan melihat temu duga anda dan menghubungi anda tentang langkah seterusnya. Anda tidak perlu melakukan apa-apa lagi."
+      },
+      "intro": {
+        "title": "{{company}} ingin melihat sejauh mana anda memahami kerja {{job}}",
+        "finishBy": "Sila selesaikan sebelum {{date}}.",
+        "tileQuestions": "soalan tentang kerja ini",
+        "tilePerAnswer": "setiap jawapan, video atau audio",
+        "tileTotalValue": "~10 min",
+        "tileTotal": "secara keseluruhan",
+        "point1": "Satu soalan pada satu masa, dengan soalan latihan dahulu.",
+        "point2": "Rakam setiap jawapan sehingga {{max}} kali dan simpan yang terbaik.",
+        "point3": "Anda boleh berhenti dan kembali kemudian sebelum tarikh akhir — jawapan anda disimpan.",
+        "howUsed": "Cara jawapan anda digunakan",
+        "use1": "Rakaman anda hanya dikongsi dengan pasukan pengambilan {{company}} untuk kerja ini.",
+        "use2": "AI menukar pertuturan anda kepada teks dan menilai apa yang anda katakan tentang kerja ini. Ia tidak menilai rupa, suara atau cara anda bercakap.",
+        "use3": "Seseorang di {{company}} yang memutuskan langkah seterusnya — AI hanya membantu.",
+        "use4": "Rakaman dipadam {{days}} hari selepas temu duga anda disemak.",
+        "use5": "Perkhidmatan AI yang kami gunakan mungkin memproses rakaman anda dan teksnya pada pelayan di luar Malaysia.",
+        "consent": "Saya faham, dan saya bersetuju untuk dirakam dan AI membantu menilai jawapan saya.",
+        "starting": "Memulakan…",
+        "agree": "Saya setuju — mula",
+        "notNow": "Bukan sekarang"
+      },
+      "practice": {
+        "label": "Latihan — yang ini tidak disimpan atau dinilai",
+        "question": "Beritahu kami nama anda dan kerja yang anda mohon.",
+        "looksGood": "Nampak baik — mula soalan 1",
+        "skip": "Langkau latihan"
+      },
+      "review": {
+        "title": "Semak jawapan anda",
+        "allRecorded": "Kelima-lima jawapan telah dirakam. Selepas anda hantar, anda tidak boleh mengubahnya.",
+        "answerEvery": "Jawab setiap soalan sebelum anda hantar.",
+        "recordAgain": "Rakam semula",
+        "answer": "Jawab",
+        "submitting": "Menghantar…",
+        "submit": "Hantar temu duga saya"
+      },
+      "question": {
+        "progress": "Soalan {{n}} daripada {{total}}",
+        "alreadyAnswered": "Anda sudah menjawab soalan ini. Merakam semula akan menggantikan jawapan anda.",
+        "useAnswer": "Guna jawapan ini",
+        "useAnswerNext": "Guna jawapan ini — soalan seterusnya",
+        "previous": "Sebelumnya",
+        "reviewAll": "Semak semua jawapan"
+      }
+    }
   }
 }

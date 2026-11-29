@@ -24,6 +24,7 @@ import {
 	skillsOverlapScore,
 	weightedScore,
 	withCriteriaDefaults,
+	withPreferredBonus,
 	workArrangementMatchScore,
 } from "../../shared/matching";
 import { inChunks, jobLocation, loadSkillNames } from "../jobs/queries";
@@ -334,11 +335,11 @@ export type DashboardData = Awaited<ReturnType<typeof buildDashboardData>>;
 
 // v1's experience_types → the minimum years a job asks for (none for
 // "No Experience Needed", "Fresh Graduate" and "<1 year").
-const MIN_YEARS_BY_EXPERIENCE_TYPE: Record<number, number> = { 4: 1, 5: 3, 6: 5, 7: 10 };
+export const MIN_YEARS_BY_EXPERIENCE_TYPE: Record<number, number> = { 4: 1, 5: 3, 6: 5, 7: 10 };
 
 // v1's job.work_eligibility → which of the redesign's work authorizations a
 // job accepts. "local" means Malaysians (and PRs); "international" is open.
-function acceptedWorkAuthorizations(workEligibility: string): string[] {
+export function acceptedWorkAuthorizations(workEligibility: string): string[] {
 	return workEligibility === "local" ? ["citizen", "permanent_resident"] : [];
 }
 
@@ -396,6 +397,9 @@ export async function computeMatchResults(
 					applicationId: application.id,
 					status: application.status,
 					jobId: application.jobId,
+					screeningEligible: application.screeningEligible,
+					screeningPreferredMet: application.screeningPreferredMet,
+					screeningPreferredTotal: application.screeningPreferredTotal,
 					accountName: user.name,
 					accountImage: user.image,
 					fullName: jobseekerProfile.fullName,
@@ -421,17 +425,25 @@ export async function computeMatchResults(
 		.filter((c) => !["rejected", "withdrawn", "hired"].includes(toPipelineStatus(c.status)))
 		.map((c) => {
 			const posting = byId.get(c.jobId);
-			const { eligible, reasons } = hardFilterCheck({
-				// Post a job's own list, else what v1's local / international means.
-				requiredWorkAuthorizations: posting.workAuthorizations?.length
-					? posting.workAuthorizations
-					: acceptedWorkAuthorizations(posting.workEligibility),
-				candidateWorkAuthorization: c.workEligibility ?? "",
-				requiredDrivingLicense: posting.drivingLicense ?? null,
-				candidateDrivingLicense: c.drivingLicense ?? null,
-				enabledWorkAuthorization: criteria.workAuthorization,
-				enabledDrivingLicense: criteria.drivingLicense,
-			});
+			// The redesign's rule: a screening answer given when applying is
+			// trusted outright, both ways; only an application without
+			// screening (null) falls back to what the profile says.
+			const screened = c.screeningEligible === null || c.screeningEligible === undefined ? null : Boolean(c.screeningEligible);
+			const { eligible, reasons } = screened === false
+				? { eligible: false, reasons: ["Doesn't meet this posting's screening requirements"] }
+				: screened === true
+					? { eligible: true, reasons: [] as string[] }
+					: hardFilterCheck({
+							// Post a job's own list, else what v1's local / international means.
+							requiredWorkAuthorizations: posting.workAuthorizations?.length
+								? posting.workAuthorizations
+								: acceptedWorkAuthorizations(posting.workEligibility),
+							candidateWorkAuthorization: c.workEligibility ?? "",
+							requiredDrivingLicense: posting.drivingLicense ?? null,
+							candidateDrivingLicense: c.drivingLicense ?? null,
+							enabledWorkAuthorization: criteria.workAuthorization,
+							enabledDrivingLicense: criteria.drivingLicense,
+						});
 			const allSkills = [...(c.professionalSkills ?? []), ...(c.softSkills ?? []), ...(c.otherSkills ?? [])];
 			const breakdown: MatchBreakdown = {
 				skills: skillsOverlapScore(requiredSkills.get(c.jobId) ?? [], allSkills, canonicalizeSkill),
@@ -453,7 +465,12 @@ export async function computeMatchResults(
 				jobPostingEmploymentType: posting.employmentType as string,
 				applicantName: ((c.fullName as string | null) || (c.accountName as string)) ?? "",
 				applicantAvatarUrl: fileUrl(origin, c.avatarKey) ?? (c.accountImage as string | null) ?? null,
-				score: weightedScore(breakdown, criteria),
+				// Preferred requirements the applicant met lift the score a little.
+				score: withPreferredBonus(
+					weightedScore(breakdown, criteria),
+					(c.screeningPreferredMet as number | null) ?? null,
+					(c.screeningPreferredTotal as number | null) ?? null,
+				),
 				eligible,
 				ineligibleReasons: reasons,
 				breakdown,

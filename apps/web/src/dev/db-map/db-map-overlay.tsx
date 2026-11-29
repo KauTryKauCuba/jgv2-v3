@@ -12,8 +12,7 @@ import { type DbMapEntry, lookupDbKey } from "./registry";
 // The data-db attributes left on elements do nothing on their own; to strip
 // them too, run from apps/web:
 //   grep -rl 'data-db=' src | xargs sed -i '' -E 's/ data-db=("[^"]*"|\{[^}]*\})//g'
-// then remove the `db` props by hand from Chip (landing/jobseeker/job-posting-details.tsx)
-// and Row (landing/employer/hiring-stats.tsx). Full guide: jobgiga-v2/DB-MAP.md.
+// then remove the `db` props by hand from Row (landing/employer/hiring-stats.tsx). Full guide: jobgiga-v2/DB-MAP.md.
 
 const COLOURS: Record<FieldKind | "unknown", string> = {
   both: "#1F8A4C",

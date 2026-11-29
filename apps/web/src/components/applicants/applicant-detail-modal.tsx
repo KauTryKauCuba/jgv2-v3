@@ -4,8 +4,10 @@
 // and each panelist's scorecard. Same UI and flow; the full profile comes
 // from application.applicantProfile, and every string goes through t().
 //
+// The video pitch (VideoPitchPanel) and the AI interview (AiInterviewPanel)
+// sit above the details, as in the redesign (components/video-interviews).
+//
 // Not in v3 yet (left out):
-// - Video pitches (VideoPitchPanel) and the AI interview (AiInterviewPanel).
 // - The "panel" variant (the same profile beside the JobGiga Assistant's chat).
 import { ageFromBirthYear } from "@jobgiga-app/api/shared/age";
 import type { EmployerAddress } from "@jobgiga-app/api/shared/employer-profile";
@@ -40,6 +42,8 @@ import {
 } from "@/lib/applicants/status";
 import { APPLICATION_STATUS_COLOR, relativeTimeAgo, statusLabel } from "@/lib/dashboard/pipeline";
 import { orpc } from "@/utils/orpc";
+import { AiInterviewPanel } from "@/components/video-interviews/ai-interview-panel";
+import { VideoPitchPanel } from "@/components/video-interviews/video-pitch-panel";
 import { SalaryFitBadge } from "./salary-fit-badge";
 
 const PIPELINE_STATUSES = ["applied", "screened", "shortlisted", "interview", "interviewed", "evaluation", "evaluated", "offer", "hired"];
@@ -474,8 +478,15 @@ export function ApplicantDetailModal({
 
         <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
           <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-[22px] pt-[18px] pb-[40px] sm:basis-2/3">
-            {/* Not in v3 yet: the video pitch (VideoPitchPanel) and the AI
-                interview (AiInterviewPanel) went here, above the details. */}
+            {applicant.videoPitch && <VideoPitchPanel key={applicant.videoPitch.id} pitch={applicant.videoPitch} />}
+            <AiInterviewPanel
+              key={applicant.application.id}
+              applicationId={applicant.application.id}
+              applicantName={applicant.applicantName}
+              jobTitle={applicant.jobPostingTitle}
+              applicationStatus={applicant.application.status}
+              canManage={applicant.canManage !== false}
+            />
             <div>
               <p className="text-xs text-[#141B2E]">{t("applicants.modal.candidateDetails")}</p>
               <div className="mt-[10px] grid grid-cols-1 gap-x-[16px] gap-y-[10px] sm:grid-cols-2">

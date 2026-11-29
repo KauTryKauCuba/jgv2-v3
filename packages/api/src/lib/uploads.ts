@@ -18,7 +18,10 @@ export type UploadCategory =
 	| "leaders"
 	| "ssm-documents"
 	| "company-ads"
-	| "job-ads";
+	| "job-ads"
+	// The jobseeker's video pitch, and AI interview answers (+ their speech-to-text WAVs).
+	| "video-pitches"
+	| "ai-interviews";
 
 const EXTENSION_BY_MIME: Record<string, string> = {
 	"image/png": "png",
@@ -31,6 +34,12 @@ const EXTENSION_BY_MIME: Record<string, string> = {
 	// Ad videos, stored as uploaded (no ffmpeg in the API — the user's choice).
 	"video/mp4": "mp4",
 	"video/webm": "webm",
+	// AI interview answers, stored as recorded (audio-only takes), and the
+	// browser-made WAV each answer is transcribed from.
+	"audio/webm": "weba",
+	"audio/mp4": "m4a",
+	"audio/ogg": "ogg",
+	"audio/wav": "wav",
 	"application/msword": "doc",
 	"application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 };
@@ -40,6 +49,11 @@ export const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = Object.fromEntr
 		.filter(([mime]) => mime !== "image/jpg")
 		.map(([mime, ext]) => [ext, mime]),
 );
+
+/** The file extension a stored upload of this MIME type gets ("bin" if unknown). Codec parameters are ignored. */
+export function extensionForMime(mimeType: string): string {
+	return EXTENSION_BY_MIME[mimeType.split(";")[0]!.trim().toLowerCase()] ?? "bin";
+}
 
 export function isBase64DataUrl(value: unknown): boolean {
 	return typeof value === "string" && /^data:[^;]+;base64,/.test(value);

@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileIcon, UploadIcon, XIcon } from "@/components/landing/icons";
 import { SiriOrb } from "@/components/landing/siri-orb";
-import { showComingSoon } from "@/lib/coming-soon";
+import { useUnsavedChangesGuard } from "@/components/form/unsaved-changes-guard";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { orpc, queryClient } from "@/utils/orpc";
 
@@ -21,6 +22,8 @@ function formatSize(bytes: number) {
  */
 export function SidebarResumeCard({ initialResume }: { initialResume: { fileName: string; fileSize: number | null } | null }) {
   const { t } = useTranslation("common");
+  const navigate = useNavigate();
+  const guardNavigation = useUnsavedChangesGuard();
   const inputRef = useRef<HTMLInputElement>(null);
   const [resume, setResume] = useState(initialResume);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -54,6 +57,8 @@ export function SidebarResumeCard({ initialResume }: { initialResume: { fileName
       setStatus(data.filledCount > 0 ? t("dashboard.resume.updated") : t("dashboard.resume.nothingNew"));
       queryClient.invalidateQueries({ queryKey: orpc.jobseeker.myResume.key() });
       queryClient.invalidateQueries({ queryKey: orpc.auth.me.key() });
+      // Resume Review shows the new file (and says the last review was for an earlier one).
+      queryClient.invalidateQueries({ queryKey: orpc.resumeReview.page.key() });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("dashboard.resume.couldntRead"));
     } finally {
@@ -73,6 +78,7 @@ export function SidebarResumeCard({ initialResume }: { initialResume: { fileName
       await remove.mutateAsync({});
       setResume(null);
       queryClient.invalidateQueries({ queryKey: orpc.jobseeker.myResume.key() });
+      queryClient.invalidateQueries({ queryKey: orpc.resumeReview.page.key() });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("dashboard.resume.couldntRemove"));
     }
@@ -162,10 +168,9 @@ export function SidebarResumeCard({ initialResume }: { initialResume: { fileName
         )}
 
         {resume && (
-          // TODO(route): /jobseeker/resume-review (Resume Review page).
           <button
             type="button"
-            onClick={showComingSoon}
+            onClick={() => guardNavigation(() => navigate({ to: "/jobseeker/resume-review" }))}
             className="mt-[8px] flex h-[34px] w-full items-center justify-center rounded-[10px] border border-brand-gold-dark/30 px-[10px] text-sm text-brand-gold-dark hover:bg-brand-gold-soft"
           >
             {t("dashboard.resume.getFeedback")}

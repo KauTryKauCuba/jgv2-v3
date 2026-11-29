@@ -19,3 +19,9 @@ export async function extractResumeText(bytes: Uint8Array, fileName: string): Pr
 
 	throw new Error("Unsupported file type.");
 }
+
+/** A PDF's text and page count in one read — Resume Review's length check (the redesign's countPdfPages). */
+export async function extractPdfTextAndPages(bytes: Uint8Array): Promise<{ text: string; pages: number }> {
+	const result = await extractPdfText(new Uint8Array(bytes), { mergePages: true });
+	return { text: Array.isArray(result.text) ? result.text.join("\n") : result.text, pages: result.totalPages };
+}

@@ -34,12 +34,12 @@ const NAV_PENDING_TIMEOUT_MS = 10_000;
 // redesign) and says "coming soon" when clicked. TODO(route) for each.
 const NAV_ITEMS = [
   { key: "overview", href: "/jobseeker/dashboard", icon: HomeIcon, ready: true },
-  { key: "applications", href: "/jobseeker/applications", icon: BriefcaseIcon, ready: false },
-  { key: "saved", href: "/jobseeker/saved", icon: HeartIcon, ready: false },
-  { key: "coverLetters", href: "/jobseeker/cover-letters", icon: FileIcon, ready: false },
-  { key: "resumeDesigner", href: "/jobseeker/resume-designer", icon: DraftIcon, ready: false },
-  { key: "resumeReview", href: "/jobseeker/resume-review", icon: CheckCircleIcon, ready: false },
-  { key: "profile", href: "/jobseeker/profile", icon: UserIcon, ready: false },
+  { key: "applications", href: "/jobseeker/applications", icon: BriefcaseIcon, ready: true },
+  { key: "saved", href: "/jobseeker/saved", icon: HeartIcon, ready: true },
+  { key: "coverLetters", href: "/jobseeker/cover-letters", icon: FileIcon, ready: true },
+  { key: "resumeDesigner", href: "/jobseeker/resume-designer", icon: DraftIcon, ready: true },
+  { key: "resumeReview", href: "/jobseeker/resume-review", icon: CheckCircleIcon, ready: true },
+  { key: "profile", href: "/jobseeker/profile", icon: UserIcon, ready: true },
 ] as const;
 
 // Split out so useUnsavedChangesGuard() runs inside the boundary the shell renders.

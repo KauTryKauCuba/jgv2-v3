@@ -4,8 +4,7 @@
 // match scores from employer.topMatches, every move goes through
 // application.updateStatus & co., and every string goes through t().
 //
-// Not in v3 yet (left out): the video pitch badge beside a name
-// (VideoPitchBadge). A Hiring manager gets only their jobs' applicants (the
+// The video pitch badge (VideoPitchBadge) sits beside each name. A Hiring manager gets only their jobs' applicants (the
 // API scopes them) and the Hiring-manager wording.
 import type { CriteriaFlags } from "@jobgiga-app/api/shared/matching";
 import { hasFullAccess } from "@jobgiga-app/api/shared/team-roles";
@@ -30,6 +29,7 @@ import { EmployerResponsivenessCard } from "./employer-responsiveness-card";
 import { ExportApplicantsButton } from "./export-applicants-button";
 import { SalaryFitBadge } from "./salary-fit-badge";
 import { useApplicantActions, useCurrentEmployer } from "./use-applicant-actions";
+import { VideoPitchBadge } from "@/components/video-interviews/video-pitch-badge";
 
 export type ApplicantsSearch = { jobId?: string; status?: string; applicantId?: string };
 
@@ -435,9 +435,9 @@ function ApplicantsContent({
                                           <div className="flex min-w-0 flex-1 items-start gap-[10px]">
                                             <ApplicantAvatar url={applicant.applicantAvatarUrl} />
                                             <div className="min-w-0 flex-1">
-                                              {/* Not in v3 yet: the video pitch badge beside the name. */}
                                               <p className="flex min-w-0 items-center gap-[6px] text-sm text-[#141B2E]">
                                                 <span className="truncate">{applicant.applicantName}</span>
+                                                <VideoPitchBadge pitch={applicant.videoPitch} />
                                               </p>
                                               {applicant.applicantTargetRole && (
                                                 <p className="mt-[1px] truncate text-xs text-[#4B5468]">{applicant.applicantTargetRole}</p>

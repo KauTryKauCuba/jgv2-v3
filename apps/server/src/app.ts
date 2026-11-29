@@ -1,11 +1,15 @@
 import { createContext } from "@jobgiga-app/api/context";
 import {
 	adForMediaKey,
+	canPlayAiInterviewAnswer,
 	canReadPrivateFile,
 	canSeeUnreviewedAd,
+	canWatchVideoPitch,
 	isAdMediaKey,
+	isAiInterviewKey,
 	isPrivateFileKey,
 	isPublicFileKey,
+	isVideoPitchKey,
 } from "@jobgiga-app/api/lib/storage/file-access";
 import type { Storage } from "@jobgiga-app/api/lib/storage/types";
 import { CONTENT_TYPE_BY_EXTENSION } from "@jobgiga-app/api/lib/uploads";
@@ -128,14 +132,24 @@ export function createApp(env: AppEnv) {
 			if (ad && !(await canSeeUnreviewedAd(env.db, session.user, ad.companyId))) {
 				return c.text("Not found.", 404);
 			}
+			// A video pitch: its owner, employers they applied to (in hiring scope), admins.
+			if (isVideoPitchKey(key) && !(await canWatchVideoPitch(env.db, session.user, session.session.id, key))) {
+				return c.text("Not found.", 404);
+			}
+			// An AI interview answer: the jobseeker and that application's hiring team.
+			if (isAiInterviewKey(key) && !(await canPlayAiInterviewAnswer(env.db, session.user, session.session.id, key))) {
+				return c.text("Not found.", 404);
+			}
 		}
+		// Candidate recordings: never kept by any cache.
+		const noStore = isAiInterviewKey(key);
 
 		const bytes = await env.storage.read(key);
 		if (!bytes) return c.text("Not found.", 404);
 		const extension = key.split(".").pop()?.toLowerCase() ?? "";
 		const headers: Record<string, string> = {
 			"Content-Type": CONTENT_TYPE_BY_EXTENSION[extension] ?? "application/octet-stream",
-			"Cache-Control": isPublic ? "public, max-age=3600" : "private, max-age=3600",
+			"Cache-Control": isPublic ? "public, max-age=3600" : noStore ? "private, no-store" : "private, max-age=3600",
 			"Accept-Ranges": "bytes",
 		};
 		// Byte ranges, so videos can seek (Safari won't play a video without them).

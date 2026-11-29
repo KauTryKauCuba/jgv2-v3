@@ -1,6 +1,9 @@
 import { jobseekerEducation, jobseekerProfile } from "@jobgiga-app/db/schema/auth";
+import { job } from "@jobgiga-app/db/schema/jobs";
 import { inArray } from "drizzle-orm";
 import { malaysiaStateOf } from "../../shared/malaysia";
+import { screeningEligibilityCheck } from "../../shared/matching";
+import { screeningRequirementsOf } from "../jobs/public-postings";
 import { QUALIFICATION_TIERS } from "../resume/parser";
 import { computeMatchResults, loadEmployerAccess } from "../employer/dashboard";
 import { inChunks } from "../jobs/queries";
@@ -10,9 +13,7 @@ import { buildXlsx, type XlsxCell, type XlsxColumn } from "./xlsx";
 // The redesign's "Export to Excel" (lib/applicant-export.ts) for the exact
 // rows on screen. Same columns and labels (the file is in English, as in the
 // redesign). Email and phone are never included (the redesign's PDPA rule).
-// Left out: the JobGiga Assistant's filter-based export (no assistant in v3),
-// and the Screening column's answers (jobseekers can't apply with screening
-// answers in v3 yet, so it's always empty).
+// Left out: the JobGiga Assistant's filter-based export (no assistant in v3).
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -140,9 +141,36 @@ export async function buildApplicantExport(
 		existing.map((p) => p.id),
 	);
 
+	// Each posting's screening setup, for the Screening column.
+	const postings = new Map(
+		((await inChunks(
+			rowsInOrder.map((a) => a.jobPostingId),
+			(chunk) => db.select().from(job).where(inArray(job.id, chunk)),
+		)) as AnyDb[]).map((p) => [p.id as string, p]),
+	);
+
 	const cells: XlsxCell[][] = rowsInOrder.map((a) => {
 		const m = fit.get(a.application.id);
 		const interview = a.application.interviewDetails;
+		const posting = postings.get(a.jobPostingId);
+		const answers = a.application.screeningAnswers;
+		// Every requirement, ticked or crossed, then the short answers (the redesign's format).
+		let screening: string | null = null;
+		if (posting?.screeningEnabled && answers) {
+			const requirements = screeningRequirementsOf(posting);
+			const check = screeningEligibilityCheck(requirements, answers);
+			const shortAnswers = answers.customAnswers
+				.filter((ans) => ans.text?.trim())
+				.map((ans) => {
+					const question = requirements.customQuestions.find((q) => q.id === ans.questionId)?.question ?? "Question";
+					return `${question}: ${ans.text!.trim()}`;
+				});
+			screening =
+				[
+					...check.items.map((item) => `${item.met ? "✓" : "✗"} ${item.label}${item.preferred ? " (preferred)" : ""}`),
+					...shortAnswers,
+				].join("; ") || null;
+		}
 		return [
 			a.applicantName,
 			a.jobPostingTitle,
@@ -161,7 +189,7 @@ export async function buildApplicantExport(
 			plain(a.applicantEmploymentType),
 			interview?.scheduledAt ? new Date(interview.scheduledAt) : null,
 			interview?.scheduledAt ? REPLY_LABEL[a.application.interviewResponseStatus ?? "pending"] : null,
-			null,
+			screening,
 		];
 	});
 

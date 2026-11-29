@@ -48,7 +48,7 @@ const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISO
 
 const SAMPLE_JOB_POSTINGS: JobPosting[] = [
   {
-    id: "sample-1",
+    id: "curated-1",
     sample: true,
     title: "Security Engineer",
     company: "aikido",
@@ -72,7 +72,7 @@ const SAMPLE_JOB_POSTINGS: JobPosting[] = [
     workAuthorizations: ["citizen", "permanent_resident", "work_pass_holder"],
   },
   {
-    id: "sample-2",
+    id: "curated-2",
     sample: true,
     title: "Backend Engineer",
     company: "Bolt",
@@ -96,7 +96,7 @@ const SAMPLE_JOB_POSTINGS: JobPosting[] = [
     workAuthorizations: ["citizen", "permanent_resident", "work_pass_holder"],
   },
   {
-    id: "sample-3",
+    id: "curated-3",
     sample: true,
     title: "Customer Success Manager",
     company: "Parim",
@@ -120,7 +120,7 @@ const SAMPLE_JOB_POSTINGS: JobPosting[] = [
     workAuthorizations: ["citizen", "permanent_resident"],
   },
   {
-    id: "sample-4",
+    id: "curated-4",
     sample: true,
     title: "Operations Coordinator",
     company: "parcelly",
@@ -144,7 +144,7 @@ const SAMPLE_JOB_POSTINGS: JobPosting[] = [
     workAuthorizations: ["citizen", "permanent_resident"],
   },
   {
-    id: "sample-5",
+    id: "curated-5",
     sample: true,
     title: "Frontend Engineer",
     company: "ParcelTracker",
@@ -168,7 +168,7 @@ const SAMPLE_JOB_POSTINGS: JobPosting[] = [
     workAuthorizations: ["citizen", "permanent_resident", "work_pass_holder"],
   },
   {
-    id: "sample-6",
+    id: "curated-6",
     sample: true,
     title: "Content Designer",
     company: "WHALE",

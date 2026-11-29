@@ -5,8 +5,7 @@
 // Data from application.postingPage (the redesign's server-loaded props)
 // and employer.topMatches; every string goes through t().
 //
-// Not in v3 yet (left out): the video pitch badge beside an applicant's
-// name (VideoPitchBadge).
+// The video pitch badge (VideoPitchBadge) sits beside each applicant's name.
 import { ageFromBirthYear } from "@jobgiga-app/api/shared/age";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -25,6 +24,7 @@ import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { orpc, queryClient } from "@/utils/orpc";
 import type { HiringManagerOption } from "./employer-jobs-view";
 import { type ActivePostingRow, JobPostingDetails, toJobPosting } from "./job-posting-details";
+import { VideoPitchBadge } from "@/components/video-interviews/video-pitch-badge";
 
 const INTERVIEW_STAGE_STATUSES = ["interview", "interviewed", "evaluation", "evaluated"];
 
@@ -105,9 +105,9 @@ function ApplicantRowButton({ applicant, match, onClick }: { applicant: Applican
         <ApplicantAvatar url={applicant.applicantAvatarUrl} />
         <div className="flex min-w-0 flex-1 flex-col gap-[6px] @[30rem]:flex-row @[30rem]:items-center @[30rem]:gap-[10px]">
           <div className="min-w-0 flex-1">
-            {/* Not in v3 yet: the video pitch badge beside the name. */}
             <p className="flex min-w-0 items-center gap-[6px] text-sm text-[#141B2E]">
               <span className="truncate">{applicant.applicantName}</span>
+              <VideoPitchBadge pitch={applicant.videoPitch} />
             </p>
             <p className="mt-[1px] truncate text-xs text-[#4B5468]">
               {[applicant.applicantTargetRole, t("applicants.appliedAgo", { ago: relativeTimeAgo(t, applicant.application.appliedAt) })]

@@ -8,8 +8,6 @@ import { authClient } from "@/lib/auth-client";
 import { gradientFrameClass, inputClass as formInputClass, textareaClass } from "@/lib/landing/form-styles";
 import { orpc } from "@/utils/orpc";
 
-const inputClass = formInputClass("teal");
-
 /**
  * The redesign's DeleteAccountCard ("Danger zone"), on v1's account
  * deletion (auth.requestAccountDeletion and friends):
@@ -21,8 +19,13 @@ const inputClass = formInputClass("teal");
  *   HR staff), so the card shows the request and lets them cancel it.
  * - v1's optional reason is asked in the dialog.
  */
-export function DeleteAccountCard({ email }: { email: string }) {
+export function DeleteAccountCard({ email, role = "employer" }: { email: string; role?: "employer" | "jobseeker" }) {
   const { t } = useTranslation("common");
+  // Each side's colour; a jobseeker has no company, so their copy says so.
+  const accent = role === "jobseeker" ? "gold" : "teal";
+  const inputClass = formInputClass(accent);
+  const copy = (key: "body" | "modalBody") =>
+    t(`dashboard.deleteAccount.${role === "jobseeker" ? `jobseeker${key[0]!.toUpperCase()}${key.slice(1)}` : key}`);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const statusQuery = useQuery({ ...orpc.auth.getAccountDeletionStatus.queryOptions(), meta: { suppressErrorToast: true } });
@@ -56,9 +59,11 @@ export function DeleteAccountCard({ email }: { email: string }) {
       if (result.status === "completed") {
         // Deleted straight away (no company): the session is already gone.
         await authClient.signOut().catch(() => {});
-        queryClient.clear();
         toast.success(t("dashboard.deleteAccount.deletedToast"));
-        navigate({ to: "/employer" });
+        // Leave first, then drop the cache — clearing it while this page is
+        // still mounted refetches its queries with no session (401s).
+        await navigate({ to: role === "jobseeker" ? "/jobseeker" : "/employer" });
+        queryClient.clear();
         return;
       }
       setOpen(false);
@@ -85,7 +90,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
 
   return (
     <>
-      <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "120ms" }}>
+      <div className={`animate-fade-in-up ${gradientFrameClass(accent)}`} style={{ animationDelay: "120ms" }}>
         <div className="flex flex-col gap-[10px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
           <p className="text-sm text-[#141B2E]">{t("dashboard.deleteAccount.title")}</p>
           {pending ? (
@@ -110,7 +115,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
             </>
           ) : (
             <>
-              <p className="text-xs text-[#4B5468]">{t("dashboard.deleteAccount.body")}</p>
+              <p className="text-xs text-[#4B5468]">{copy("body")}</p>
               {status === "rejected" && request && (
                 <p className="rounded-[10px] bg-[#FBF3F1] px-[10px] py-[8px] text-xs text-[#A66A61]">
                   {request.rejectionReason
@@ -134,7 +139,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
       {open && (
         <Modal onClose={closeModal} ariaLabel={t("dashboard.deleteAccount.modalLabel")}>
           <p className="text-lg font-semibold text-[#141B2E]">{t("dashboard.deleteAccount.modalTitle")}</p>
-          <p className="mt-[8px] text-sm text-[#4B5468]">{t("dashboard.deleteAccount.modalBody")}</p>
+          <p className="mt-[8px] text-sm text-[#4B5468]">{copy("modalBody")}</p>
           <label htmlFor="deleteAccountReason" className="mt-[14px] block text-xs text-[#4B5468]">
             {t("dashboard.deleteAccount.reasonLabel")}
           </label>
@@ -144,7 +149,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
             onChange={(e) => setReason(e.target.value)}
             maxLength={500}
             rows={2}
-            className={`mt-[6px] ${textareaClass("teal")}`}
+            className={`mt-[6px] ${textareaClass(accent)}`}
           />
           <p className="mt-[14px] text-xs text-[#4B5468]">
             {t("dashboard.deleteAccount.typeToConfirmBefore")}

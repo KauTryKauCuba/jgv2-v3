@@ -24,3 +24,7 @@ export * from "./jobs";
 export * from "./interviews";
 // v1's ad tables, with the redesign's booking rules (see ads.ts).
 export * from "./ads";
+// The jobseeker's Cover Letters and Resume Review (see jobseeker-tools.ts).
+export * from "./jobseeker-tools";
+// The redesign's video pitches and AI interviews, in v1's style (see video-interviews.ts).
+export * from "./video-interviews";

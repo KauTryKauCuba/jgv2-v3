@@ -16,9 +16,8 @@ type PendingRow = ListData["pending"][number];
 
 const REPORT_REASONS = ["spam", "scam", "discriminatory", "misleading", "inappropriate", "other"];
 
-// The redesign's report rows. Jobseekers can't report postings in v3 yet, so
-// admin.listJobPostings always sends an empty list — the Reports tab is kept
-// working for when they can.
+// The redesign's report rows: jobseekers' reports (job.report), from
+// admin.listJobPostings.
 type ReportRow = {
   report: { id: string; reason: string; details: string | null; createdAt: string };
   postingId: string;

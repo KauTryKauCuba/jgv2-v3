@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { showComingSoon } from "@/lib/coming-soon";
 import { useDraftName } from "@/components/onboarding/draft-name-context";
 import { authClient } from "@/lib/auth-client";
 import { postAuthRedirect } from "@/lib/route-guards";
@@ -303,17 +302,9 @@ export function Navbar({
                           </Link>
                         </>
                       ) : (
-                        // TODO(route): /jobseeker/profile (the jobseeker's My Profile).
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMenuOpen(false);
-                            showComingSoon();
-                          }}
-                          className={menuItemClass}
-                        >
+                        <Link to="/jobseeker/profile" onClick={() => setMenuOpen(false)} className={menuItemClass}>
                           {t("nav.myProfile")}
-                        </button>
+                        </Link>
                       )
                     )}
                     {me?.isSuperadmin && (

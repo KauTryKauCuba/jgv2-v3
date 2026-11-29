@@ -36,10 +36,16 @@ import { Route as EmployerWelcomeRouteImport } from './routes/employer/welcome'
 import { Route as InviteTokenRouteImport } from './routes/invite/$token'
 import { Route as JobseekerIndexRouteImport } from './routes/jobseeker/index'
 import { Route as JobseekerAboutRouteImport } from './routes/jobseeker/about'
+import { Route as JobseekerApplicationsRouteImport } from './routes/jobseeker/applications'
+import { Route as JobseekerCoverLettersRouteImport } from './routes/jobseeker/cover-letters'
 import { Route as JobseekerDashboardRouteImport } from './routes/jobseeker/dashboard'
 import { Route as JobseekerOnboardingRouteImport } from './routes/jobseeker/onboarding'
 import { Route as JobseekerPrivacyRouteImport } from './routes/jobseeker/privacy'
+import { Route as JobseekerProfileRouteImport } from './routes/jobseeker/profile'
 import { Route as JobseekerReleaseNotesRouteImport } from './routes/jobseeker/release-notes'
+import { Route as JobseekerResumeDesignerRouteImport } from './routes/jobseeker/resume-designer'
+import { Route as JobseekerResumeReviewRouteImport } from './routes/jobseeker/resume-review'
+import { Route as JobseekerSavedRouteImport } from './routes/jobseeker/saved'
 import { Route as JobseekerSecurityRouteImport } from './routes/jobseeker/security'
 import { Route as JobseekerTermsRouteImport } from './routes/jobseeker/terms'
 import { Route as SuperadminIndexRouteImport } from './routes/superadmin/index'
@@ -52,6 +58,8 @@ import { Route as EmployerCompaniesNewRouteImport } from './routes/employer/comp
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer/jobs/index'
 import { Route as EmployerJobsSlugRouteImport } from './routes/employer/jobs/$slug'
 import { Route as EmployerJobsPostajobRouteImport } from './routes/employer/jobs/postajob'
+import { Route as JobseekerAiInterviewIdRouteImport } from './routes/jobseeker/ai-interview/$id'
+import { Route as JobseekerJobsSlugRouteImport } from './routes/jobseeker/jobs/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -188,6 +196,16 @@ const JobseekerAboutRoute = JobseekerAboutRouteImport.update({
   path: '/jobseeker/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobseekerApplicationsRoute = JobseekerApplicationsRouteImport.update({
+  id: '/jobseeker/applications',
+  path: '/jobseeker/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerCoverLettersRoute = JobseekerCoverLettersRouteImport.update({
+  id: '/jobseeker/cover-letters',
+  path: '/jobseeker/cover-letters',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobseekerDashboardRoute = JobseekerDashboardRouteImport.update({
   id: '/jobseeker/dashboard',
   path: '/jobseeker/dashboard',
@@ -203,9 +221,29 @@ const JobseekerPrivacyRoute = JobseekerPrivacyRouteImport.update({
   path: '/jobseeker/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobseekerProfileRoute = JobseekerProfileRouteImport.update({
+  id: '/jobseeker/profile',
+  path: '/jobseeker/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobseekerReleaseNotesRoute = JobseekerReleaseNotesRouteImport.update({
   id: '/jobseeker/release-notes',
   path: '/jobseeker/release-notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerResumeDesignerRoute = JobseekerResumeDesignerRouteImport.update({
+  id: '/jobseeker/resume-designer',
+  path: '/jobseeker/resume-designer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerResumeReviewRoute = JobseekerResumeReviewRouteImport.update({
+  id: '/jobseeker/resume-review',
+  path: '/jobseeker/resume-review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerSavedRoute = JobseekerSavedRouteImport.update({
+  id: '/jobseeker/saved',
+  path: '/jobseeker/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobseekerSecurityRoute = JobseekerSecurityRouteImport.update({
@@ -268,6 +306,16 @@ const EmployerJobsPostajobRoute = EmployerJobsPostajobRouteImport.update({
   path: '/employer/jobs/postajob',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobseekerAiInterviewIdRoute = JobseekerAiInterviewIdRouteImport.update({
+  id: '/jobseeker/ai-interview/$id',
+  path: '/jobseeker/ai-interview/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerJobsSlugRoute = JobseekerJobsSlugRouteImport.update({
+  id: '/jobseeker/jobs/$slug',
+  path: '/jobseeker/jobs/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -294,10 +342,16 @@ export interface FileRoutesByFullPath {
   '/employer/welcome': typeof EmployerWelcomeRoute
   '/invite/$token': typeof InviteTokenRoute
   '/jobseeker/about': typeof JobseekerAboutRoute
+  '/jobseeker/applications': typeof JobseekerApplicationsRoute
+  '/jobseeker/cover-letters': typeof JobseekerCoverLettersRoute
   '/jobseeker/dashboard': typeof JobseekerDashboardRoute
   '/jobseeker/onboarding': typeof JobseekerOnboardingRoute
   '/jobseeker/privacy': typeof JobseekerPrivacyRoute
+  '/jobseeker/profile': typeof JobseekerProfileRoute
   '/jobseeker/release-notes': typeof JobseekerReleaseNotesRoute
+  '/jobseeker/resume-designer': typeof JobseekerResumeDesignerRoute
+  '/jobseeker/resume-review': typeof JobseekerResumeReviewRoute
+  '/jobseeker/saved': typeof JobseekerSavedRoute
   '/jobseeker/security': typeof JobseekerSecurityRoute
   '/jobseeker/terms': typeof JobseekerTermsRoute
   '/superadmin/company-ads': typeof SuperadminCompanyAdsRoute
@@ -312,6 +366,8 @@ export interface FileRoutesByFullPath {
   '/employer/companies/new': typeof EmployerCompaniesNewRoute
   '/employer/jobs/$slug': typeof EmployerJobsSlugRoute
   '/employer/jobs/postajob': typeof EmployerJobsPostajobRoute
+  '/jobseeker/ai-interview/$id': typeof JobseekerAiInterviewIdRoute
+  '/jobseeker/jobs/$slug': typeof JobseekerJobsSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -338,10 +394,16 @@ export interface FileRoutesByTo {
   '/employer/welcome': typeof EmployerWelcomeRoute
   '/invite/$token': typeof InviteTokenRoute
   '/jobseeker/about': typeof JobseekerAboutRoute
+  '/jobseeker/applications': typeof JobseekerApplicationsRoute
+  '/jobseeker/cover-letters': typeof JobseekerCoverLettersRoute
   '/jobseeker/dashboard': typeof JobseekerDashboardRoute
   '/jobseeker/onboarding': typeof JobseekerOnboardingRoute
   '/jobseeker/privacy': typeof JobseekerPrivacyRoute
+  '/jobseeker/profile': typeof JobseekerProfileRoute
   '/jobseeker/release-notes': typeof JobseekerReleaseNotesRoute
+  '/jobseeker/resume-designer': typeof JobseekerResumeDesignerRoute
+  '/jobseeker/resume-review': typeof JobseekerResumeReviewRoute
+  '/jobseeker/saved': typeof JobseekerSavedRoute
   '/jobseeker/security': typeof JobseekerSecurityRoute
   '/jobseeker/terms': typeof JobseekerTermsRoute
   '/superadmin/company-ads': typeof SuperadminCompanyAdsRoute
@@ -356,6 +418,8 @@ export interface FileRoutesByTo {
   '/employer/companies/new': typeof EmployerCompaniesNewRoute
   '/employer/jobs/$slug': typeof EmployerJobsSlugRoute
   '/employer/jobs/postajob': typeof EmployerJobsPostajobRoute
+  '/jobseeker/ai-interview/$id': typeof JobseekerAiInterviewIdRoute
+  '/jobseeker/jobs/$slug': typeof JobseekerJobsSlugRoute
   '/employer/jobs': typeof EmployerJobsIndexRoute
 }
 export interface FileRoutesById {
@@ -384,10 +448,16 @@ export interface FileRoutesById {
   '/employer/welcome': typeof EmployerWelcomeRoute
   '/invite/$token': typeof InviteTokenRoute
   '/jobseeker/about': typeof JobseekerAboutRoute
+  '/jobseeker/applications': typeof JobseekerApplicationsRoute
+  '/jobseeker/cover-letters': typeof JobseekerCoverLettersRoute
   '/jobseeker/dashboard': typeof JobseekerDashboardRoute
   '/jobseeker/onboarding': typeof JobseekerOnboardingRoute
   '/jobseeker/privacy': typeof JobseekerPrivacyRoute
+  '/jobseeker/profile': typeof JobseekerProfileRoute
   '/jobseeker/release-notes': typeof JobseekerReleaseNotesRoute
+  '/jobseeker/resume-designer': typeof JobseekerResumeDesignerRoute
+  '/jobseeker/resume-review': typeof JobseekerResumeReviewRoute
+  '/jobseeker/saved': typeof JobseekerSavedRoute
   '/jobseeker/security': typeof JobseekerSecurityRoute
   '/jobseeker/terms': typeof JobseekerTermsRoute
   '/superadmin/company-ads': typeof SuperadminCompanyAdsRoute
@@ -402,6 +472,8 @@ export interface FileRoutesById {
   '/employer/companies/new': typeof EmployerCompaniesNewRoute
   '/employer/jobs/$slug': typeof EmployerJobsSlugRoute
   '/employer/jobs/postajob': typeof EmployerJobsPostajobRoute
+  '/jobseeker/ai-interview/$id': typeof JobseekerAiInterviewIdRoute
+  '/jobseeker/jobs/$slug': typeof JobseekerJobsSlugRoute
   '/employer/jobs/': typeof EmployerJobsIndexRoute
 }
 export interface FileRouteTypes {
@@ -431,10 +503,16 @@ export interface FileRouteTypes {
     | '/employer/welcome'
     | '/invite/$token'
     | '/jobseeker/about'
+    | '/jobseeker/applications'
+    | '/jobseeker/cover-letters'
     | '/jobseeker/dashboard'
     | '/jobseeker/onboarding'
     | '/jobseeker/privacy'
+    | '/jobseeker/profile'
     | '/jobseeker/release-notes'
+    | '/jobseeker/resume-designer'
+    | '/jobseeker/resume-review'
+    | '/jobseeker/saved'
     | '/jobseeker/security'
     | '/jobseeker/terms'
     | '/superadmin/company-ads'
@@ -449,6 +527,8 @@ export interface FileRouteTypes {
     | '/employer/companies/new'
     | '/employer/jobs/$slug'
     | '/employer/jobs/postajob'
+    | '/jobseeker/ai-interview/$id'
+    | '/jobseeker/jobs/$slug'
     | '/employer/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -475,10 +555,16 @@ export interface FileRouteTypes {
     | '/employer/welcome'
     | '/invite/$token'
     | '/jobseeker/about'
+    | '/jobseeker/applications'
+    | '/jobseeker/cover-letters'
     | '/jobseeker/dashboard'
     | '/jobseeker/onboarding'
     | '/jobseeker/privacy'
+    | '/jobseeker/profile'
     | '/jobseeker/release-notes'
+    | '/jobseeker/resume-designer'
+    | '/jobseeker/resume-review'
+    | '/jobseeker/saved'
     | '/jobseeker/security'
     | '/jobseeker/terms'
     | '/superadmin/company-ads'
@@ -493,6 +579,8 @@ export interface FileRouteTypes {
     | '/employer/companies/new'
     | '/employer/jobs/$slug'
     | '/employer/jobs/postajob'
+    | '/jobseeker/ai-interview/$id'
+    | '/jobseeker/jobs/$slug'
     | '/employer/jobs'
   id:
     | '__root__'
@@ -520,10 +608,16 @@ export interface FileRouteTypes {
     | '/employer/welcome'
     | '/invite/$token'
     | '/jobseeker/about'
+    | '/jobseeker/applications'
+    | '/jobseeker/cover-letters'
     | '/jobseeker/dashboard'
     | '/jobseeker/onboarding'
     | '/jobseeker/privacy'
+    | '/jobseeker/profile'
     | '/jobseeker/release-notes'
+    | '/jobseeker/resume-designer'
+    | '/jobseeker/resume-review'
+    | '/jobseeker/saved'
     | '/jobseeker/security'
     | '/jobseeker/terms'
     | '/superadmin/company-ads'
@@ -538,6 +632,8 @@ export interface FileRouteTypes {
     | '/employer/companies/new'
     | '/employer/jobs/$slug'
     | '/employer/jobs/postajob'
+    | '/jobseeker/ai-interview/$id'
+    | '/jobseeker/jobs/$slug'
     | '/employer/jobs/'
   fileRoutesById: FileRoutesById
 }
@@ -566,10 +662,16 @@ export interface RootRouteChildren {
   EmployerWelcomeRoute: typeof EmployerWelcomeRoute
   InviteTokenRoute: typeof InviteTokenRoute
   JobseekerAboutRoute: typeof JobseekerAboutRoute
+  JobseekerApplicationsRoute: typeof JobseekerApplicationsRoute
+  JobseekerCoverLettersRoute: typeof JobseekerCoverLettersRoute
   JobseekerDashboardRoute: typeof JobseekerDashboardRoute
   JobseekerOnboardingRoute: typeof JobseekerOnboardingRoute
   JobseekerPrivacyRoute: typeof JobseekerPrivacyRoute
+  JobseekerProfileRoute: typeof JobseekerProfileRoute
   JobseekerReleaseNotesRoute: typeof JobseekerReleaseNotesRoute
+  JobseekerResumeDesignerRoute: typeof JobseekerResumeDesignerRoute
+  JobseekerResumeReviewRoute: typeof JobseekerResumeReviewRoute
+  JobseekerSavedRoute: typeof JobseekerSavedRoute
   JobseekerSecurityRoute: typeof JobseekerSecurityRoute
   JobseekerTermsRoute: typeof JobseekerTermsRoute
   CompaniesIndexRoute: typeof CompaniesIndexRoute
@@ -578,6 +680,8 @@ export interface RootRouteChildren {
   EmployerCompaniesNewRoute: typeof EmployerCompaniesNewRoute
   EmployerJobsSlugRoute: typeof EmployerJobsSlugRoute
   EmployerJobsPostajobRoute: typeof EmployerJobsPostajobRoute
+  JobseekerAiInterviewIdRoute: typeof JobseekerAiInterviewIdRoute
+  JobseekerJobsSlugRoute: typeof JobseekerJobsSlugRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
 }
 
@@ -772,6 +876,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobseekerAboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobseeker/applications': {
+      id: '/jobseeker/applications'
+      path: '/jobseeker/applications'
+      fullPath: '/jobseeker/applications'
+      preLoaderRoute: typeof JobseekerApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/cover-letters': {
+      id: '/jobseeker/cover-letters'
+      path: '/jobseeker/cover-letters'
+      fullPath: '/jobseeker/cover-letters'
+      preLoaderRoute: typeof JobseekerCoverLettersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobseeker/dashboard': {
       id: '/jobseeker/dashboard'
       path: '/jobseeker/dashboard'
@@ -793,11 +911,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobseekerPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobseeker/profile': {
+      id: '/jobseeker/profile'
+      path: '/jobseeker/profile'
+      fullPath: '/jobseeker/profile'
+      preLoaderRoute: typeof JobseekerProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobseeker/release-notes': {
       id: '/jobseeker/release-notes'
       path: '/jobseeker/release-notes'
       fullPath: '/jobseeker/release-notes'
       preLoaderRoute: typeof JobseekerReleaseNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/resume-designer': {
+      id: '/jobseeker/resume-designer'
+      path: '/jobseeker/resume-designer'
+      fullPath: '/jobseeker/resume-designer'
+      preLoaderRoute: typeof JobseekerResumeDesignerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/resume-review': {
+      id: '/jobseeker/resume-review'
+      path: '/jobseeker/resume-review'
+      fullPath: '/jobseeker/resume-review'
+      preLoaderRoute: typeof JobseekerResumeReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/saved': {
+      id: '/jobseeker/saved'
+      path: '/jobseeker/saved'
+      fullPath: '/jobseeker/saved'
+      preLoaderRoute: typeof JobseekerSavedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobseeker/security': {
@@ -884,6 +1030,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerJobsPostajobRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobseeker/ai-interview/$id': {
+      id: '/jobseeker/ai-interview/$id'
+      path: '/jobseeker/ai-interview/$id'
+      fullPath: '/jobseeker/ai-interview/$id'
+      preLoaderRoute: typeof JobseekerAiInterviewIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/jobs/$slug': {
+      id: '/jobseeker/jobs/$slug'
+      path: '/jobseeker/jobs/$slug'
+      fullPath: '/jobseeker/jobs/$slug'
+      preLoaderRoute: typeof JobseekerJobsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -934,10 +1094,16 @@ const rootRouteChildren: RootRouteChildren = {
   EmployerWelcomeRoute: EmployerWelcomeRoute,
   InviteTokenRoute: InviteTokenRoute,
   JobseekerAboutRoute: JobseekerAboutRoute,
+  JobseekerApplicationsRoute: JobseekerApplicationsRoute,
+  JobseekerCoverLettersRoute: JobseekerCoverLettersRoute,
   JobseekerDashboardRoute: JobseekerDashboardRoute,
   JobseekerOnboardingRoute: JobseekerOnboardingRoute,
   JobseekerPrivacyRoute: JobseekerPrivacyRoute,
+  JobseekerProfileRoute: JobseekerProfileRoute,
   JobseekerReleaseNotesRoute: JobseekerReleaseNotesRoute,
+  JobseekerResumeDesignerRoute: JobseekerResumeDesignerRoute,
+  JobseekerResumeReviewRoute: JobseekerResumeReviewRoute,
+  JobseekerSavedRoute: JobseekerSavedRoute,
   JobseekerSecurityRoute: JobseekerSecurityRoute,
   JobseekerTermsRoute: JobseekerTermsRoute,
   CompaniesIndexRoute: CompaniesIndexRoute,
@@ -946,6 +1112,8 @@ const rootRouteChildren: RootRouteChildren = {
   EmployerCompaniesNewRoute: EmployerCompaniesNewRoute,
   EmployerJobsSlugRoute: EmployerJobsSlugRoute,
   EmployerJobsPostajobRoute: EmployerJobsPostajobRoute,
+  JobseekerAiInterviewIdRoute: JobseekerAiInterviewIdRoute,
+  JobseekerJobsSlugRoute: JobseekerJobsSlugRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,
 }
 export const routeTree = rootRouteImport

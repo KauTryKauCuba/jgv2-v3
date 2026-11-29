@@ -1,7 +1,16 @@
-import { member, organizationBadge } from "@jobgiga-app/db/schema/auth";
-import { application, job, JOB_STATUS, savedJob } from "@jobgiga-app/db/schema/jobs";
+import { jobseekerProfile, member, organizationBadge } from "@jobgiga-app/db/schema/auth";
+import {
+	application,
+	job,
+	JOB_EVENT_TYPE,
+	JOB_REPORT_REASONS,
+	JOB_STATUS,
+	jobEventLog,
+	jobReport,
+	savedJob,
+} from "@jobgiga-app/db/schema/jobs";
 import { ORPCError } from "@orpc/server";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { loadEmployerAccess } from "../lib/employer/dashboard";
 import { canViewJob, loadJobHiringManagers, setJobHiringManagers } from "../lib/employer/scope";
@@ -16,7 +25,9 @@ import {
 	uniqueJobSlug,
 } from "../lib/jobs/posting";
 import { parsePostingBody } from "../lib/jobs/posting-input";
+import { liveJobWhere, loadPostingRows, scoreJobseekerForPosting } from "../lib/jobs/public-postings";
 import { inChunks, type JobCard, loadEmployerResponsiveness, loadJobCards } from "../lib/jobs/queries";
+import { loadSavedJobs } from "../lib/jobs/saved";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -117,13 +128,123 @@ export const jobRouter = {
 			return jobs.map((j) => ({ ...j, responsiveness: responsiveness.get(j.organizationId) ?? null }));
 		}),
 
+	// The redesign's jobseeker landing list (getPublicActivePostings): every
+	// live posting, newest first, in its job_postings shape with the company
+	// and the "Posted by" contact. Public, as in the redesign; the screening
+	// questions' right answers are left out.
+	listPublic: publicProcedure.handler(async ({ context }) => {
+		const db = context.db as AnyDb;
+		return loadPostingRows(db, context.origin, liveJobWhere(), { stripAnswers: true });
+	}),
+
+	// The redesign's /jobseeker/jobs/[slug] page data (v1's job.get): one live
+	// posting by its slug (or id, for v1's older jobs without one), with the
+	// signed-in jobseeker's match, the company's reply speed and whether it's
+	// saved. Only live postings have a page.
+	get: protectedProcedure.input(z.object({ slug: z.string().min(1).max(200) })).handler(async ({ input, context }) => {
+		const db = context.db as AnyDb;
+		const userId = context.session.user.id;
+		const [row] = await loadPostingRows(db, context.origin, liveJobWhere(or(eq(job.slug, input.slug), eq(job.id, input.slug))), {
+			stripAnswers: true,
+		});
+		if (!row) throw new ORPCError("NOT_FOUND", { message: "This posting isn't available." });
+		const [match, responsiveness, [saved]] = await Promise.all([
+			scoreJobseekerForPosting(db, userId, row),
+			loadEmployerResponsiveness(db, [row.posting.employerProfileId]),
+			db
+				.select({ id: savedJob.id })
+				.from(savedJob)
+				.where(and(eq(savedJob.jobId, row.posting.id), eq(savedJob.userId, userId)))
+				.limit(1) as Promise<AnyDb[]>,
+		]);
+		return {
+			...row,
+			match,
+			responsiveness: responsiveness.get(row.posting.employerProfileId) ?? null,
+			saved: Boolean(saved),
+		};
+	}),
+
+	// v1's job.recordView, with the redesign's rule (POST
+	// /api/jobseeker/job-postings/[id]/view): only a signed-in jobseeker's
+	// views count, once each — v1's job.views goes up on their first view of
+	// a live posting, and v1's job_event_log keeps who viewed. Anyone else is
+	// a no-op.
+	recordView: publicProcedure.input(z.object({ jobId: z.string() })).handler(async ({ input, context }) => {
+		const db = context.db as AnyDb;
+		const userId = context.session?.user.id;
+		if (!userId) return { ok: true as const, tracked: false };
+		const [profile] = await db
+			.select({ id: jobseekerProfile.id })
+			.from(jobseekerProfile)
+			.where(eq(jobseekerProfile.userId, userId))
+			.limit(1);
+		if (!profile) return { ok: true as const, tracked: false };
+		const [live] = await db.select({ id: job.id }).from(job).where(liveJobWhere(eq(job.id, input.jobId))).limit(1);
+		if (!live) return { ok: true as const, tracked: false };
+		// One statement, so two tabs opening at once still count once.
+		const inserted = (await db.all(sql`
+			insert into ${jobEventLog} (id, job_id, event_type, user_id)
+			select ${crypto.randomUUID()}, ${input.jobId}, ${JOB_EVENT_TYPE.VIEW}, ${userId}
+			where not exists (
+				select 1 from ${jobEventLog}
+				where job_id = ${input.jobId} and user_id = ${userId} and event_type = ${JOB_EVENT_TYPE.VIEW}
+			)
+			returning id`)) as unknown[];
+		if (inserted.length > 0) {
+			await db
+				.update(job)
+				.set({ views: sql`COALESCE(${job.views}, 0) + 1` })
+				.where(eq(job.id, input.jobId));
+		}
+		return { ok: true as const, tracked: true };
+	}),
+
+	// The redesign's POST /api/jobseeker/job-postings/[id]/report: a
+	// jobseeker reports a posting for the superadmin Reports queue. One per
+	// jobseeker per posting — reporting again replaces the reason. It never
+	// flags the posting by itself.
+	report: protectedProcedure
+		.input(z.object({ jobId: z.string(), reason: z.string(), details: z.string().max(2000).nullish() }))
+		.handler(async ({ input, context }) => {
+			const db = context.db as AnyDb;
+			const userId = context.session.user.id;
+			const [profile] = await db
+				.select({ id: jobseekerProfile.id })
+				.from(jobseekerProfile)
+				.where(eq(jobseekerProfile.userId, userId))
+				.limit(1);
+			if (!profile) bad("Finish your profile before reporting a posting.");
+			const [posting] = await db.select({ id: job.id }).from(job).where(eq(job.id, input.jobId)).limit(1);
+			if (!posting) throw new ORPCError("NOT_FOUND", { message: "This posting no longer exists." });
+			if (!(JOB_REPORT_REASONS as readonly string[]).includes(input.reason)) {
+				bad("Choose a reason for reporting this posting.");
+			}
+			const details = input.details?.trim() || null;
+			await db
+				.insert(jobReport)
+				.values({ id: crypto.randomUUID(), jobId: input.jobId, userId, reason: input.reason, details })
+				.onConflictDoUpdate({
+					target: [jobReport.jobId, jobReport.userId],
+					set: { reason: input.reason, details, createdAt: sql`datetime('now')`, updatedAt: sql`datetime('now')` },
+				});
+			return { ok: true as const };
+		}),
+
 	// v1's job.bookmark.* — the redesign's heart button (SaveJobButton).
 	bookmark: {
 		save: protectedProcedure.input(z.object({ jobId: z.string() })).handler(async ({ input, context }) => {
 			const db = context.db as AnyDb;
 			const userId = context.session.user.id;
-			const [jobRow] = await db.select({ id: job.id }).from(job).where(eq(job.id, input.jobId)).limit(1);
-			if (!jobRow) throw new ORPCError("NOT_FOUND", { message: "Job not found" });
+			const [jobRow] = await db
+				.select({ id: job.id, status: job.status, isActive: job.isActive })
+				.from(job)
+				.where(eq(job.id, input.jobId))
+				.limit(1);
+			// The redesign's rule: only live postings can be newly saved.
+			if (!jobRow || jobRow.status !== JOB_STATUS.PUBLISHED || !jobRow.isActive) {
+				throw new ORPCError("NOT_FOUND", { message: "This job isn't available to save." });
+			}
 			const [existing] = await db
 				.select({ id: savedJob.id })
 				.from(savedJob)
@@ -143,16 +264,11 @@ export const jobRouter = {
 			return { saved: false as const };
 		}),
 
-		// The signed-in user's saved jobs, newest first. The dashboard only
-		// needs the ids; Saved Jobs will add the job details here.
+		// The signed-in user's saved jobs, newest first, with what the Saved
+		// Jobs page shows (the dashboard only reads jobId). Un-saving works
+		// for closed postings too, so they can be cleared from the list.
 		listSavedJobs: protectedProcedure.handler(async ({ context }) => {
-			const db = context.db as AnyDb;
-			const rows = await db
-				.select({ id: savedJob.id, jobId: savedJob.jobId, savedAt: savedJob.savedAt })
-				.from(savedJob)
-				.where(eq(savedJob.userId, context.session.user.id))
-				.orderBy(desc(savedJob.savedAt));
-			return rows as { id: string; jobId: string; savedAt: string }[];
+			return loadSavedJobs(context.db as AnyDb, context.session.user.id);
 		}),
 	},
 

@@ -8,8 +8,7 @@
 // A Panel member sees only the interviews they're on: no scheduling, no
 // moving candidates, just the candidate and their own scorecard.
 //
-// Not in v3 yet (left out): the video pitch badge beside a name
-// (VideoPitchBadge).
+// The video pitch badge (VideoPitchBadge) sits beside each name.
 import { hasFullAccess } from "@jobgiga-app/api/shared/team-roles";
 import { useQuery } from "@tanstack/react-query";
 import { type ComponentType, useState } from "react";
@@ -42,6 +41,7 @@ import { orpc, queryClient } from "@/utils/orpc";
 import { type CalendarInterview, dateLocale } from "./calendar-utils";
 import { InterviewBigCalendar } from "./interview-big-calendar";
 import { InterviewCalendarCard } from "./interview-calendar-card";
+import { VideoPitchBadge } from "@/components/video-interviews/video-pitch-badge";
 
 export type InterviewsSearch = { response?: "reschedule_requested" | "no_show" };
 
@@ -126,9 +126,9 @@ function InterviewRow({
         <div className="flex min-w-0 flex-1 items-start gap-[10px]">
           <ApplicantAvatar url={applicant.applicantAvatarUrl} />
           <div className="min-w-0 flex-1">
-            {/* Not in v3 yet: the video pitch badge beside the name. */}
             <p className="flex min-w-0 items-center gap-[6px] text-sm text-[#141B2E]">
               <span className="truncate">{applicant.applicantName}</span>
+              <VideoPitchBadge pitch={applicant.videoPitch} />
             </p>
             <p className="mt-[1px] truncate text-xs text-[#4B5468]">
               {[applicant.applicantTargetRole, applicant.jobPostingTitle].filter(Boolean).join(" · ")}

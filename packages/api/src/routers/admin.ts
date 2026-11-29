@@ -7,7 +7,9 @@ import {
 	organizationAddress,
 	user,
 } from "@jobgiga-app/db/schema/auth";
-import { application, job, JOB_STATUS, savedJob } from "@jobgiga-app/db/schema/jobs";
+import { application, job, JOB_STATUS, jobReport, savedJob } from "@jobgiga-app/db/schema/jobs";
+import { coverLetters } from "@jobgiga-app/db/schema/jobseeker-tools";
+import { videoPitches } from "@jobgiga-app/db/schema/video-interviews";
 import { ORPCError } from "@orpc/server";
 import { and, asc, count, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -16,9 +18,10 @@ import { reviewAccountDeletionRequest } from "../lib/account/deletion";
 import { estimateCostUsd } from "../lib/ai/cost";
 import { loadCompanyLimitInfo, loadCompanyLimitInfoFor, MAX_COMPANY_LIMIT } from "../lib/employer/memberships";
 import { namesByJob, postingFromRow } from "../lib/jobs/posting";
+import { loadPostingRows } from "../lib/jobs/public-postings";
 import { inChunks, loadEmployerResponsiveness } from "../lib/jobs/queries";
 import { fileUrl } from "../lib/uploads";
-import { toIso, v1StatusesFor } from "../shared/application-status";
+import { toIso, toPostingStatus, v1StatusesFor } from "../shared/application-status";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -45,45 +48,47 @@ function bad(message: string): never {
 // Postings with the company and the "Posted by" contact, in the redesign's
 // getJobPostingsByStatus row shape: { posting, companyName, companyLogoUrl }.
 async function postingRows(db: AnyDb, origin: string, v1Status: string) {
+	return loadPostingRows(db, origin, eq(job.status, v1Status), { stripAnswers: false });
+}
+
+// The redesign's getJobPostingReports: every jobseeker report, one row per
+// report, newest first (the page groups them by posting), from v3's
+// job_report table. The reporter's name is their jobseeker profile's, else
+// the account's.
+async function reportRows(db: AnyDb) {
 	const rows = (await db
-		.select({ job, companyName: organization.displayName, companyLogo: organization.companyLogo })
-		.from(job)
+		.select({
+			id: jobReport.id,
+			reason: jobReport.reason,
+			details: jobReport.details,
+			createdAt: jobReport.createdAt,
+			postingId: job.id,
+			postingTitle: job.title,
+			postingStatus: job.status,
+			companyName: organization.displayName,
+			fullName: jobseekerProfile.fullName,
+			accountName: user.name,
+		})
+		.from(jobReport)
+		.innerJoin(job, eq(job.id, jobReport.jobId))
 		.innerJoin(organization, eq(organization.id, job.organizationId))
-		.where(eq(job.status, v1Status))
-		.orderBy(desc(job.createdAt))) as AnyDb[];
-	const ids = rows.map((r) => r.job.id as string);
-	const [skills, benefits] = await Promise.all([namesByJob(db, ids, "skills"), namesByJob(db, ids, "benefits")]);
-	// The contact shown on each posting: name, position and photo only.
-	const contactIds = [...new Set(rows.map((r) => r.job.contactUserId).filter(Boolean))] as string[];
-	const contacts = (await inChunks(contactIds, (chunk) =>
-		db
-			.select({
-				organizationId: member.organizationId,
-				userId: member.userId,
-				name: member.name,
-				position: member.positionTitle,
-				avatarKey: member.avatarKey,
-			})
-			.from(member)
-			.where(and(inArray(member.userId, chunk), eq(member.status, "active"))),
-	)) as AnyDb[];
-	return rows.map((r) => {
-		const c = contacts.find((m) => m.userId === r.job.contactUserId && m.organizationId === r.job.organizationId);
-		return {
-			posting: {
-				...postingFromRow(r.job, { skills: skills.get(r.job.id) ?? [], benefits: benefits.get(r.job.id) ?? [] }),
-				contact: c ? { name: c.name ?? "", position: c.position ?? null, avatarUrl: fileUrl(origin, c.avatarKey) } : null,
-			},
-			companyName: r.companyName as string,
-			companyLogoUrl: fileUrl(origin, r.companyLogo),
-		};
-	});
+		.innerJoin(user, eq(user.id, jobReport.userId))
+		.leftJoin(jobseekerProfile, eq(jobseekerProfile.userId, jobReport.userId))
+		.orderBy(desc(jobReport.createdAt))) as AnyDb[];
+	return rows.map((r) => ({
+		report: { id: r.id as string, reason: r.reason as string, details: (r.details as string | null) ?? null, createdAt: toIso(r.createdAt) },
+		postingId: r.postingId as string,
+		postingTitle: r.postingTitle as string,
+		postingStatus: toPostingStatus(r.postingStatus),
+		companyName: r.companyName as string,
+		reporterName: ((r.fullName as string | null) || (r.accountName as string | null)) ?? "",
+	}));
 }
 
 export const adminRouter = {
 	// The redesign's /superadmin/dashboard: the review queue and how the
-	// platform is being used. (Video pitches, cover letters and
-	// notifications aren't in v3 yet, so their tiles aren't either.)
+	// platform is being used. (Notifications aren't in v3 yet, so their
+	// tile isn't either.)
 	dashboard: adminProcedure.handler(async ({ context }) => {
 		const db = context.db as AnyDb;
 		const now = Date.now();
@@ -148,6 +153,10 @@ export const adminRouter = {
 					),
 			),
 		]);
+		// The redesign's "Cover letters written" tile (cover_letters, all time).
+		const coverLetterCount = await countOf(db.select({ value: count() }).from(coverLetters));
+		// The redesign's "Video pitches" tile (video_pitches, all time).
+		const videoPitchCount = await countOf(db.select({ value: count() }).from(videoPitches));
 		const aiCostUsd = usageRows.reduce((sum, r) => {
 			if (!r.provider || r.provider === "none" || r.provider === "stub") return sum;
 			const calls = r.provider === "perplexity" ? r.callCount : r.rows;
@@ -166,22 +175,24 @@ export const adminRouter = {
 			hires,
 			waitingLong,
 			savedJobs,
+			coverLetters: coverLetterCount,
+			videoPitches: videoPitchCount,
 			aiCostUsd,
 			deletionRequests,
 		};
 	}),
 
 	// The redesign's /superadmin/job-postings data: pending, active and
-	// flagged postings. Jobseekers can't report postings in v3 yet, so the
-	// reports list is always empty.
+	// flagged postings, and the jobseekers' reports.
 	listJobPostings: adminProcedure.handler(async ({ context }) => {
 		const db = context.db as AnyDb;
-		const [pending, active, flagged] = await Promise.all([
+		const [pending, active, flagged, reports] = await Promise.all([
 			postingRows(db, context.origin, JOB_STATUS.PENDING),
 			postingRows(db, context.origin, JOB_STATUS.PUBLISHED),
 			postingRows(db, context.origin, JOB_STATUS.FLAGGED),
+			reportRows(db),
 		]);
-		return { pending, active, flagged, reports: [] as unknown[] };
+		return { pending, active, flagged, reports };
 	}),
 
 	// The redesign's PATCH /api/superadmin/job-postings/:id — approve or
@@ -210,11 +221,17 @@ export const adminRouter = {
 				if (!reason) bad("Give a reason for flagging this posting.");
 				set = { status: JOB_STATUS.FLAGGED, flagReason: reason, flaggedAt: now, rejectionReason: null };
 			} else if (input.action === "dismiss_reports") {
+				// Reviewed and not worth flagging: the reports go, the posting stays as it is.
+				await db.delete(jobReport).where(eq(jobReport.jobId, input.id));
 				return { ok: true as const };
 			} else {
 				bad("Invalid action.");
 			}
-			await db.update(job).set(set).where(eq(job.id, input.id));
+			await db.batch([
+				db.update(job).set(set).where(eq(job.id, input.id)),
+				// A flag resolves whatever reports led to it, so they leave the Reports queue.
+				...(input.action === "flag" ? [db.delete(jobReport).where(eq(jobReport.jobId, input.id))] : []),
+			]);
 			const [row] = await db.select().from(job).where(eq(job.id, input.id)).limit(1);
 			const [skills, benefits] = await Promise.all([namesByJob(db, [input.id], "skills"), namesByJob(db, [input.id], "benefits")]);
 			return { posting: postingFromRow(row, { skills: skills.get(input.id) ?? [], benefits: benefits.get(input.id) ?? [] }) };

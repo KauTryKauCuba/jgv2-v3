@@ -12,6 +12,8 @@ import {
 } from "@jobgiga-app/db/schema/auth";
 import { CANDIDATE_RESPONSE, INTERVIEW_RESULT, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
 import { application, applicationFeedback, applicationStages, job, JOB_STATUS, jobHiringManagers } from "@jobgiga-app/db/schema/jobs";
+import { aiInterviewQuestions, aiInterviews, videoPitches, videoPitchViews } from "@jobgiga-app/db/schema/video-interviews";
+import { AI_INTERVIEW_RETENTION_DAYS } from "../../shared/ai-interview";
 import { and, eq, inArray, like } from "drizzle-orm";
 import { type PipelineStatus, toV1ApplicationStatus } from "../../shared/application-status";
 import { INDUSTRIES } from "../../shared/industries";
@@ -29,6 +31,15 @@ import {
 	dummyPreferredWorkPlaces,
 	ROLE_INDUSTRY,
 } from "./applicants";
+import {
+	DUMMY_AI_INTERVIEWS,
+	DUMMY_AI_QUESTION_SETS,
+	dummyClipName,
+	SAMPLE_CLIP_SECONDS,
+	SAMPLE_VIDEO_PITCH_BYTES,
+	SAMPLE_VIDEO_PITCH_KEY,
+	SAMPLE_VIDEO_PITCH_SECONDS,
+} from "./ai-interviews";
 import { DUMMY_COMPANIES, seedLoginEmail } from "./companies";
 import { DUMMY_JOB_POSTINGS } from "./postings";
 import { buildDummyTeamEmail, buildDummyTeamLoginEmail, DUMMY_TEAM_ROSTER, slugifyName } from "./team";
@@ -57,8 +68,13 @@ import { buildDummyTeamEmail, buildDummyTeamLoginEmail, DUMMY_TEAM_ROSTER, slugi
 // companies by the user's own membership. Nothing without the prefix is ever
 // deleted, so a company's real postings, applicants and team are untouched.
 //
-// Not ported (v3 doesn't have them): video pitches, AI interviews, screening
-// answers and notifications. The redesign's postingName marker "__dummy__"
+// - video pitches → `video_pitches` (+ `video_pitch_views`) for every other
+//                applicant, all pointing at the one sample clip
+// - AI interviews → `ai_interviews` + `ai_interview_questions` for a few
+//                shortlisted applicants (ai-interviews.ts), their answer clips
+//                played from the web app (apps/web/public/samples)
+//
+// Not ported (v3 doesn't have them): screening answers and notifications. The redesign's postingName marker "__dummy__"
 // isn't set either — v3's Post a job form shows that field.
 //
 // D1 rules: writes go through db.batch() (no transactions), id lists through
@@ -511,6 +527,95 @@ function timelineFor(opts: {
 }
 
 /**
+ * The redesign's createDummyAiInterview: the sample AI interview for this
+ * applicant, timed after they were shortlisted — a finished one was answered
+ * the next day and scored a minute later; an open one was sent recently
+ * enough to still be open. The answers point at the shared sample clips.
+ */
+function sampleAiInterviewQueries(
+	db: AnyDb,
+	params: {
+		applicationId: string;
+		createdByUserId: string;
+		shortlistedAt: Date;
+		sample: (typeof DUMMY_AI_INTERVIEWS)[number];
+		now: number;
+	},
+): unknown[] {
+	const { sample, shortlistedAt, now } = params;
+	const questions = DUMMY_AI_QUESTION_SETS[sample.jobTitle];
+	if (!questions) return [];
+
+	let inviteSentAt: Date;
+	let startedAt: Date | null = null;
+	if (sample.status === "completed" || sample.status === "expired") {
+		inviteSentAt = new Date(shortlistedAt.getTime() + 3 * HOUR_MS);
+		if (sample.status === "completed") startedAt = new Date(inviteSentAt.getTime() + 19 * HOUR_MS);
+	} else if (sample.status === "in_progress") {
+		inviteSentAt = new Date(now - 26 * HOUR_MS);
+		startedAt = new Date(now - 3 * HOUR_MS);
+	} else {
+		inviteSentAt = new Date(now - 5 * HOUR_MS);
+	}
+	const deadlineAt = new Date(inviteSentAt.getTime() + 3 * DAY_MS);
+	// About two minutes per answer, including a re-record now and then.
+	const answeredAt = (index: number) => new Date((startedAt?.getTime() ?? now) + (index + 1) * 2 * 60 * 1000 + index * 17 * 1000);
+	const submittedAt = sample.status === "completed" ? new Date(answeredAt(questions.length - 1).getTime() + 40 * 1000) : null;
+	const completedAt = submittedAt ? new Date(submittedAt.getTime() + 70 * 1000) : null;
+	const at = (date: Date | null) => (date ? sqliteTime(date) : null);
+
+	const interviewId = sampleId();
+	const out: unknown[] = [
+		db.insert(aiInterviews).values({
+			id: interviewId,
+			applicationId: params.applicationId,
+			createdByUserId: params.createdByUserId,
+			status: sample.status,
+			answerSeconds: sample.answerSeconds,
+			deadlineAt: sqliteTime(deadlineAt),
+			inviteSentAt: sqliteTime(inviteSentAt),
+			consentAt: at(startedAt),
+			startedAt: at(startedAt),
+			submittedAt: at(submittedAt),
+			completedAt: at(completedAt),
+			report: sample.status === "completed" ? (sample.report ?? null) : null,
+			recordingsExpireAt: completedAt ? sqliteTime(new Date(completedAt.getTime() + AI_INTERVIEW_RETENTION_DAYS * DAY_MS)) : null,
+			createdAt: sqliteTime(inviteSentAt),
+			updatedAt: sqliteTime(completedAt ?? (startedAt ? answeredAt(Math.max(0, sample.answers.length - 1)) : inviteSentAt)),
+		}),
+	];
+	for (const [index, q] of questions.entries()) {
+		const answer = sample.answers[index];
+		const clipName = answer && sample.clipKey ? dummyClipName(sample.clipKey, index + 1) : null;
+		out.push(
+			db.insert(aiInterviewQuestions).values({
+				id: sampleId(),
+				aiInterviewId: interviewId,
+				position: index + 1,
+				question: q.question,
+				keyPoints: q.keyPoints,
+				createdAt: sqliteTime(inviteSentAt),
+				...(answer && startedAt
+					? {
+							mediaKey: clipName ? `samples/ai-interview/${clipName}` : null,
+							mediaKind: clipName ? "audio" : null,
+							durationSeconds: clipName ? (SAMPLE_CLIP_SECONDS[clipName] ?? 20) : null,
+							// Now and then someone re-records an answer.
+							attempts: index === 2 ? 2 : 1,
+							answeredAt: sqliteTime(answeredAt(index)),
+							// Transcribed and scored only once the whole interview is submitted.
+							transcript: answer.evaluation ? answer.transcript : null,
+							score: answer.evaluation?.score ?? null,
+							evaluation: answer.evaluation ?? null,
+						}
+					: {}),
+			}),
+		);
+	}
+	return out;
+}
+
+/**
  * The redesign's POST /api/employer/applications/dummy: each sample
  * applicant as a jobseeker with an application to the sample posting for
  * their role (or, when that one isn't live, one of the live ones in turn),
@@ -668,6 +773,28 @@ export async function addSampleApplicants(ctx: SampleDataContext): Promise<{ ok:
 			);
 		}
 
+		// Every other sample applicant has a video pitch — all sharing the one
+		// sample clip — so the "Video pitch" badge and panel have something to
+		// show next to applicants without one. Some already watched by this company.
+		if (i % 2 === 0) {
+			const pitchId = sampleId();
+			const years = applicant.yearsExperience;
+			queries.push(
+				db.insert(videoPitches).values({
+					id: pitchId,
+					jobseekerProfileId: profileId,
+					mediaKey: SAMPLE_VIDEO_PITCH_KEY,
+					durationSeconds: SAMPLE_VIDEO_PITCH_SECONDS,
+					sizeBytes: SAMPLE_VIDEO_PITCH_BYTES,
+					intro: `${applicant.targetRole} with ${years} year${years === 1 ? "" : "s"} of experience, based in ${applicant.location}.`.slice(0, 150),
+					strengths: extras.skills.slice(0, 3),
+				}),
+			);
+			if (i % 4 === 0) {
+				queries.push(db.insert(videoPitchViews).values({ id: sampleId(), videoPitchId: pitchId, organizationId }));
+			}
+		}
+
 		// ── Interviews ──
 		const hasInterview = status === "interview" || status === "interviewed" || status === "evaluation" || status === "evaluated";
 		let response: (typeof INTERVIEW_STAGE_RESPONSES)[number] | (typeof PAST_INTERVIEW_RESPONSES)[number] | null = null;
@@ -716,6 +843,21 @@ export async function addSampleApplicants(ctx: SampleDataContext): Promise<{ ok:
 				}),
 			),
 		);
+
+		// A few shortlisted applicants were sent an AI interview after being
+		// shortlisted (only shortlisted ones can be) — on the job it was written for.
+		const aiSample = DUMMY_AI_INTERVIEWS.find((sample) => sample.applicantName === applicant.fullName);
+		if (aiSample && status === "shortlisted" && posting.title === aiSample.jobTitle) {
+			queries.push(
+				...sampleAiInterviewQueries(db, {
+					applicationId,
+					createdByUserId: userId,
+					shortlistedAt: lastAt,
+					sample: aiSample,
+					now,
+				}),
+			);
+		}
 
 		if (hasInterview && interviewAt && response) {
 			const panel = panelFor(posting.title);

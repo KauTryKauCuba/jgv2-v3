@@ -46,6 +46,7 @@ export async function loadJobCards(db: AnyDb, where: SQL | undefined, limit = 50
 	const rows = await db
 		.select({
 			id: job.id,
+			slug: job.slug,
 			organizationId: job.organizationId,
 			title: job.title,
 			status: job.status,
@@ -83,6 +84,8 @@ export async function loadJobCards(db: AnyDb, where: SQL | undefined, limit = 50
 	);
 	return rows.map((r: AnyDb) => ({
 		id: r.id as string,
+		// The job's own page is /jobseeker/jobs/<slug> (v1's older jobs have none: the id stands in).
+		slug: ((r.slug as string | null) || r.id) as string,
 		organizationId: r.organizationId as string,
 		title: r.title as string,
 		status: r.status as string,
