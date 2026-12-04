@@ -128,7 +128,7 @@ export function JobPostingDetailView({ slug }: { slug: string }) {
             </div>
           )}
 
-          <div className={`mt-[16px] ${gradientFrameClass("gold")}`}>
+          <div data-db="jobseeker.jobs.view" className={`mt-[16px] ${gradientFrameClass("gold")}`}>
             <div className="rounded-[19px] bg-white p-[24px]">
               <div className="flex items-start justify-between gap-[16px]">
                 <div>

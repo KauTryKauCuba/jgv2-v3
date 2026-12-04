@@ -42,6 +42,7 @@ export function ExportApplicantsButton({
     <span className="flex items-center gap-[8px]">
       {error && <span className="text-xs text-red-500">{error}</span>}
       <button
+        data-db="employer.applicants.export"
         type="button"
         onClick={() => exportMutation.mutate({ applicationIds, title })}
         disabled={exportMutation.isPending || applicationIds.length === 0}

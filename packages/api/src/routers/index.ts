@@ -17,6 +17,8 @@ import { coverLettersRouter } from "./cover-letters";
 import { resumeReviewRouter } from "./resume-review";
 import { aiInterviewRouter } from "./ai-interview";
 import { videoPitchRouter } from "./video-pitch";
+import { siteRouter } from "./site";
+import { campaignsRouter, rewardsRouter } from "./campaigns";
 
 // Every API procedure, grouped by area like v1 (job, application, company, …).
 // Add a file per area in this folder and register it here.
@@ -39,6 +41,9 @@ export const appRouter = {
 	resumeReview: resumeReviewRouter,
 	videoPitch: videoPitchRouter,
 	aiInterview: aiInterviewRouter,
+	site: siteRouter,
+	campaigns: campaignsRouter,
+	rewards: rewardsRouter,
 };
 
 export type AppRouter = typeof appRouter;

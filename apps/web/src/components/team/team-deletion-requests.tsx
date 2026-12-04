@@ -56,7 +56,7 @@ export function TeamDeletionRequests() {
   }
 
   return (
-    <div id="deletion-requests" className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
+    <div id="deletion-requests" data-db="employer.team.deletionRequests" className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
       <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
         <div className="flex flex-wrap items-center gap-[8px]">
           <p className="text-sm text-[#141B2E]">{t("superadmin.deletions.title")}</p>

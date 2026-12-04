@@ -32,7 +32,7 @@ export function VideoPitchPanel({ pitch, onWatched }: { pitch: ApplicantVideoPit
   }
 
   return (
-    <div data-testid="video-pitch-panel" className="rounded-[14px] border border-[#FBE7B5] bg-[#FFFBF0] p-[14px]">
+    <div data-testid="video-pitch-panel" data-db="jobseeker.videoPitch" className="rounded-[14px] border border-[#FBE7B5] bg-[#FFFBF0] p-[14px]">
       <div className="flex items-center justify-between gap-[8px]">
         <p className="text-xs text-[#141B2E]">🎥 {t("videoPitch.panel.title")}</p>
         {watched && <span className="text-xs text-[#9AA3B2]">{t("videoPitch.panel.watchedByTeam")}</span>}

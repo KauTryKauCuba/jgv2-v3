@@ -275,7 +275,7 @@ function PostingAnalytics({
   return (
     <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
       <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-        <p className="text-sm text-[#141B2E]">{t("jobPosting.analytics.title")}</p>
+        <p data-db="employer.dash.postingPerformance" className="text-sm text-[#141B2E]">{t("jobPosting.analytics.title")}</p>
 
         {/* Funnel */}
         <div className="mt-[14px]">
@@ -496,7 +496,7 @@ function HiringManagersCard({
       <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
         <div className="flex items-center justify-between gap-[8px]">
           <div className="flex items-center gap-[8px]">
-            <p className="text-sm text-[#141B2E]">{t("jobPosting.hiringManagers.title")}</p>
+            <p data-db="postJob.hiringManagers" className="text-sm text-[#141B2E]">{t("jobPosting.hiringManagers.title")}</p>
             <span className="rounded-full bg-[#EAF0FE] px-[10px] py-[3px] text-xs text-[#3B5BDB]">{assigned.length}</span>
           </div>
           {canEdit && !draft && options.length > 0 && (
@@ -737,7 +737,7 @@ function PostingContent({ slug, data }: { slug: string; data: PostingPageData })
         <div className="flex min-w-0 flex-col gap-[16px] lg:flex-[3]">
           <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
             <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-              <p className="mb-[14px] text-sm text-[#141B2E]">{t("jobPosting.jobPosting")}</p>
+              <p data-db="employer.jobs.list" className="mb-[14px] text-sm text-[#141B2E]">{t("jobPosting.jobPosting")}</p>
               {/* Same panel jobseekers see on the jobseeker landing page. */}
               <JobPostingDetails posting={jobseekerView(t, data)} />
             </div>
@@ -746,7 +746,7 @@ function PostingContent({ slug, data }: { slug: string; data: PostingPageData })
           <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
             <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
               <div className="flex flex-wrap items-center gap-[8px]">
-                <p className="text-sm text-[#141B2E]">{t("applicants.heading")}</p>
+                <p data-db="employer.jobs.applicants" className="text-sm text-[#141B2E]">{t("applicants.heading")}</p>
                 <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">{rows.length}</span>
                 {rows.length > 0 && (
                   <span className="ml-auto">
@@ -792,7 +792,7 @@ function PostingContent({ slug, data }: { slug: string; data: PostingPageData })
           <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
             <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
               <div className="flex items-center gap-[8px]">
-                <p className="text-sm text-[#141B2E]">{t("jobPosting.interviews")}</p>
+                <p data-db="employer.interviews.list" className="text-sm text-[#141B2E]">{t("jobPosting.interviews")}</p>
                 <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">{interviewRows.length}</span>
               </div>
 

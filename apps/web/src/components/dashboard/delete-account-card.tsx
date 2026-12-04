@@ -90,7 +90,7 @@ export function DeleteAccountCard({ email, role = "employer" }: { email: string;
 
   return (
     <>
-      <div className={`animate-fade-in-up ${gradientFrameClass(accent)}`} style={{ animationDelay: "120ms" }}>
+      <div data-db="account.delete" className={`animate-fade-in-up ${gradientFrameClass(accent)}`} style={{ animationDelay: "120ms" }}>
         <div className="flex flex-col gap-[10px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
           <p className="text-sm text-[#141B2E]">{t("dashboard.deleteAccount.title")}</p>
           {pending ? (

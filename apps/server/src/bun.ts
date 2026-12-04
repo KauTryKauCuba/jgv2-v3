@@ -23,6 +23,7 @@ const app = createApp({
 	TWILIO_API_KEY_SID: process.env.TWILIO_API_KEY_SID,
 	TWILIO_API_KEY_SECRET: process.env.TWILIO_API_KEY_SECRET,
 	TWILIO_VERIFY_SERVICE_SID: process.env.TWILIO_VERIFY_SERVICE_SID,
+	SUPERADMIN_EMAILS: process.env.SUPERADMIN_EMAILS,
 	db,
 	storage,
 });

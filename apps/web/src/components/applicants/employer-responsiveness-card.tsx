@@ -27,7 +27,7 @@ export function EmployerResponsivenessCard({
 }) {
   const { t } = useTranslation("common");
   return (
-    <div className={gradientFrameClass("teal")}>
+    <div data-db="employer.applicants.responsiveness" className={gradientFrameClass("teal")}>
       <div className="flex flex-col gap-[10px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
         <div>
           <p className="text-sm text-[#141B2E]">{t("applicants.replySpeed.title")}</p>

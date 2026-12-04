@@ -1565,7 +1565,8 @@
       "coverLetters": "Surat Iringan",
       "resumeDesigner": "Pereka Resume",
       "resumeReview": "Semakan Resume",
-      "profile": "Profil Saya"
+      "profile": "Profil Saya",
+      "rewards": "Ganjaran Saya"
     },
     "employerNav": {
       "overview": "Papan pemuka",
@@ -1576,7 +1577,8 @@
       "advertisement": "Iklan",
       "team": "Pasukan",
       "profile": "Profil Saya",
-      "myJobs": "Kerja saya"
+      "myJobs": "Kerja saya",
+      "rewards": "Ganjaran Saya"
     },
     "status": {
       "applied": "Dimohon",
@@ -2496,6 +2498,515 @@
         "cancel": "Batalkan tempahan"
       },
       "keep": "Kekalkan"
+    },
+    "jobseekers": {
+      "subheading": "Setiap akaun pencari kerja di platform — dan ciri yang mereka gunakan.",
+      "allTitle": "Semua pencari kerja",
+      "withPitchCount_other": "{{count}} dengan video pitch",
+      "searchPlaceholder": "Cari mengikut nama, e-mel, telefon, jawatan atau lokasi...",
+      "searchLabel": "Cari pencari kerja",
+      "show": "Tunjuk",
+      "filter": {
+        "all": "Semua pencari kerja",
+        "pitch": "Ada video pitch",
+        "noApplications": "Belum memohon"
+      },
+      "none": "Belum ada pencari kerja yang mendaftar.",
+      "noMatch": "Tiada pencari kerja yang sepadan dengan penapis ini.",
+      "noTargetRole": "Jawatan sasaran belum ditetapkan",
+      "noLocation": "Lokasi belum ditetapkan",
+      "videoPitch": "Video pitch ({{duration}})",
+      "hidden": "disembunyikan",
+      "saved_other": "{{count}} disimpan",
+      "coverLetters_other": "{{count}} surat iringan",
+      "alertsOn": "Makluman kerja: hidup",
+      "alertsOff": "Makluman kerja: mati",
+      "applications_other": "{{count}} permohonan",
+      "joined": "Menyertai {{date}}",
+      "pitchTitle": "Video pitch {{name}}",
+      "moderationNote": "Paparan moderasi — tontonan di sini tidak sekali-kali ditunjukkan kepada pencari kerja atau dikira sebagai tontonan majikan.",
+      "hiddenNote": "Video pitch ini sedang disembunyikan daripada majikan."
+    },
+    "admins": {
+      "subheading": "Siapa yang boleh menggunakan panel superadmin ini. Pemilik ditetapkan di pelayan dan boleh menambah atau membuang admin; admin boleh menggunakan semua yang lain.",
+      "addTitle": "Tambah admin",
+      "addHint": "Mereka akan mendapat akses penuh ke panel ini, kecuali menambah atau membuang admin. Mereka perlu ada akaun JobGiga dengan e-mel yang sama ini — ia berkuat kuasa apabila halaman dimuatkan semula.",
+      "emailLabel": "E-mel admin",
+      "addButton": "Tambah admin",
+      "saving": "Menyimpan…",
+      "added": "{{email}} kini mempunyai akses superadmin.",
+      "error": "Ada masalah — sila cuba lagi.",
+      "ownersOnly": "Hanya pemilik boleh menambah atau membuang admin.",
+      "count_other": "{{count}} orang mempunyai akses",
+      "owner": "Pemilik",
+      "admin": "Admin",
+      "you": "(anda)",
+      "hasAccount": "Ada akaun",
+      "noAccount": "Belum ada akaun — mereka perlu mendaftar dengan e-mel ini",
+      "notAdminYet": "Belum jadi admin — jalankan admin:grant untuk e-mel ini",
+      "ownerNote": "Ditetapkan di pelayan — tidak boleh dibuang di sini",
+      "remove": "Buang",
+      "removeLabel": "Buang admin",
+      "removeTitle": "Buang akses admin?",
+      "removeBody": "{{name}} akan hilang akses ke panel superadmin apabila halaman dimuatkan semula. Akaun majikan atau pencari kerja mereka sendiri tidak terjejas.",
+      "removeConfirm": "Buang akses"
+    },
+    "aiUsage": {
+      "subheading": "Setiap panggilan AI di seluruh platform — untuk apa ia digunakan, siapa yang paling banyak menggunakannya, dan anggaran kosnya.",
+      "rangeDays_other": "{{count}} hari",
+      "tiles": {
+        "cost": "Anggaran kos · {{days}} hari lepas",
+        "calls": "Panggilan AI · {{days}} hari lepas",
+        "tokens": "Token · {{days}} hari lepas",
+        "today": "Hari ini"
+      },
+      "calls_other": "{{count}} panggilan",
+      "costPerDay": "Anggaran kos sehari",
+      "callsPerDay": "Panggilan AI sehari",
+      "today": "Hari ini",
+      "byFeature": "Mengikut ciri",
+      "topUsers": "Pengguna teratas",
+      "none": "Tiada panggilan AI dalam tempoh ini.",
+      "deletedAccount": "Akaun dipadam",
+      "roles": {
+        "admin": "admin",
+        "employer": "majikan",
+        "jobseeker": "pencari kerja"
+      },
+      "note": "Kos ialah anggaran daripada harga senarai yang diterbitkan (kadar MiMo belum disahkan) — semak papan pemuka setiap penyedia untuk perbelanjaan sebenar. Carian syarikat turut mengira carian web Perplexity.",
+      "features": {
+        "company_lookup": "Carian syarikat",
+        "job_posting_suggestion": "Penulis iklan kerja",
+        "salary_suggestion": "Cadangan gaji",
+        "salary_insight": "Gambaran gaji",
+        "resume_parse": "Bacaan resume",
+        "skill_suggestion": "Cadangan kemahiran",
+        "match_scoring": "Skor padanan",
+        "cover_letter": "Surat iringan",
+        "poster_generation": "Penjanaan poster",
+        "assistant_chat": "Sembang pembantu AI",
+        "ai_interview_questions": "Soalan temu duga AI",
+        "ai_interview_transcription": "Transkripsi temu duga AI",
+        "ai_interview_scoring": "Skor temu duga AI",
+        "resume_review": "Semakan resume"
+      }
+    },
+    "welcome": {
+      "subheading": "Imej segi empat sama yang mengalu-alukan pelawat yang belum log masuk ke halaman utama majikan dan pencari kerja (dipaparkan sekali bagi setiap pelayar).",
+      "title": {
+        "employer": "Halaman majikan",
+        "jobseeker": "Halaman pencari kerja"
+      },
+      "custom": "Imej tersuai · dikemas kini {{date}}",
+      "default": "Imej lalai",
+      "viewPage": "Lihat halaman",
+      "imageAlt": "Imej alu-aluan {{title}}",
+      "saving": "Menyimpan…",
+      "upload": "Muat naik imej baharu",
+      "reset": "Kembali ke lalai",
+      "keep": "Kekalkan imej semasa",
+      "hint": "Segi empat sama (1:1) paling sesuai — bentuk lain dipotong dari tengah. JPG, PNG atau WebP, sehingga 10 MB. Biarkan penjuru kanan atas kosong untuk butang tutup.",
+      "wrongType": "Muat naik imej JPG, PNG atau WebP.",
+      "tooLarge": "Imej itu terlalu besar (maksimum 10 MB).",
+      "error": "Ada masalah — sila cuba lagi.",
+      "resetTitle": "Kembali ke imej lalai?",
+      "resetBody": {
+        "employer": "Pop-up alu-aluan halaman majikan kembali kepada gambar terbina dalam, dan imej yang dimuat naik akan dipadam.",
+        "jobseeker": "Pop-up alu-aluan halaman pencari kerja kembali kepada gambar terbina dalam, dan imej yang dimuat naik akan dipadam."
+      }
+    },
+    "matching": {
+      "subheading": "Bagaimana kerja aktif dan pencari kerja berhubung — skor padanan yang sama seperti yang dilihat pencari kerja di halaman kerja dan dalam makluman kerja.",
+      "tiles": {
+        "jobs": "Kerja aktif",
+        "seekers": "Pencari kerja",
+        "connections": "Hubungan pada {{score}}%+",
+        "strong": "Kuat ({{score}}%+, tahap makluman)"
+      },
+      "showFrom": "Tunjuk padanan dari",
+      "hideSample": "Sembunyikan data contoh",
+      "sample": "contoh",
+      "mapTitle": "Peta hubungan",
+      "below": "bawah {{score}}%",
+      "mapHint": "Halakan tetikus pada kerja atau pencari kerja untuk menjejak hubungannya. Klik (atau ketik) kerja, pencari kerja atau garisan untuk melihat sebab mereka sepadan.",
+      "sampleHidden_other": "Belum ada kerja aktif sebenar — {{count}} kerja contoh disembunyikan.",
+      "showSample": "Tunjuk data contoh",
+      "noLiveJobs": "Belum ada kerja aktif untuk dipadankan.",
+      "lineTitle": "Padanan {{score}}%",
+      "noSeekerMatches": "Tiada pencari kerja sepadan pada {{score}}%+.",
+      "showingAll": "Menunjukkan kesemua {{count}} pencari kerja yang berhubung.",
+      "showingStrongest": "Menunjukkan {{shown}} terkuat daripada {{count}} pencari kerja yang berhubung.",
+      "showStrongest": "Tunjuk {{count}} terkuat",
+      "showAll": "Tunjuk semua",
+      "explorer": "Peneroka padanan",
+      "explorerHint": "Pilih kerja untuk melihat setiap pencari kerja mengikut kedudukan dan sebabnya — atau klik pencari kerja pada peta untuk melihat setiap kerja yang sepadan dengannya.",
+      "liveJobs": "Kerja aktif",
+      "noLiveJobsNow": "Tiada kerja aktif sekarang.",
+      "pending": "Menunggu semakan",
+      "pendingHint": "— pratonton siapa yang sepadan sebelum anda meluluskannya",
+      "scoringJob": "Mengira skor setiap pencari kerja untuk kerja ini…",
+      "scoringSeeker": "Mengira skor setiap kerja aktif untuk pencari kerja ini…",
+      "jobLoadError": "Padanan kerja ini tidak dapat dimuatkan. Cuba lagi.",
+      "seekerLoadError": "Padanan pencari kerja ini tidak dapat dimuatkan. Cuba lagi.",
+      "tryAgain": "Cuba lagi",
+      "pendingNotLive": "Menunggu semakan — belum aktif",
+      "viewJob": "Lihat kerja",
+      "reviewInPostings": "Semak di Iklan Kerja",
+      "rankedSeekers": "Kedudukan pencari kerja ({{count}})",
+      "parameters": "Parameter padanan",
+      "wouldGetAlert_other": "{{count}} akan menerima makluman kerja",
+      "approvingWouldSend_other": "Meluluskannya akan menghantar {{count}} makluman kerja",
+      "searchSeekers": "Cari pencari kerja",
+      "eligibleOnly": "Layak sahaja",
+      "seeEveryJob": "Lihat setiap kerja yang sepadan dengan {{name}} →",
+      "noSeekersForFilters": "Tiada pencari kerja yang sepadan dengan penapis ini.",
+      "showMore": "Tunjuk lagi ({{count}} lagi)",
+      "seekerView": "Paparan pencari kerja",
+      "alertsOff": "makluman kerja mati",
+      "matchingJobs": "Kerja sepadan ({{count}})",
+      "profileUsed": "Profil yang digunakan untuk padanan",
+      "strongMatches_other": "{{count}} padanan kuat ({{score}}%+)",
+      "openJob": "Buka {{title}} — setiap pencari kerja untuknya →",
+      "noLiveJobsToShow": "Tiada kerja aktif untuk ditunjukkan.",
+      "none": "Tiada",
+      "years_other": "{{count}} tahun",
+      "yearsPlus_other": "{{count}}+ tahun",
+      "mustPass": "Wajib lulus",
+      "profileIntro": "Apa yang dibaca oleh padanan daripada profil ini, dan dengan apa ia dibandingkan pada sesuatu kerja. Ketiga-tiga senarai kemahiran digabungkan bersama.",
+      "profileField": "Medan profil",
+      "theirProfile": "Profil mereka",
+      "comparedWith": "Dibandingkan dengan",
+      "weight": "Wajaran",
+      "profileFields": {
+        "workAuthorization": "Kebenaran bekerja",
+        "drivingLicense": "Lesen memandu",
+        "skills": "Kemahiran",
+        "softSkills": "Kemahiran insaniah",
+        "otherSkills": "Kemahiran lain",
+        "yearsExperience": "Tahun pengalaman",
+        "preferredIndustry": "Industri pilihan",
+        "workArrangement": "Susunan kerja",
+        "employmentType": "Jenis pekerjaan"
+      },
+      "profileAgainst": {
+        "workAuthorization": "Jenis yang diterima oleh kerja",
+        "drivingLicense": "Lesen yang diperlukan oleh kerja",
+        "skills": "Kemahiran wajib, insaniah & bagus jika ada",
+        "softSkills": "Tiga senarai kemahiran yang sama",
+        "otherSkills": "Tiga senarai kemahiran yang sama",
+        "yearsExperience": "Tahun minimum kerja",
+        "preferredIndustry": "Industri kerja",
+        "workArrangement": "Susunan kerja bagi kerja itu",
+        "employmentType": "Jenis pekerjaan bagi kerja itu"
+      },
+      "notUsedTitle": "Ada pada profil, tetapi tidak digunakan untuk padanan",
+      "notUsed": {
+        "location": "Lokasi",
+        "expectedSalary": "Gaji dijangka",
+        "targetRole": "Jawatan sasaran",
+        "noticePeriod": "Tempoh notis"
+      },
+      "parametersIntro": "Apa yang ditetapkan oleh iklan kerja ini, dan bahagian profil pencari kerja yang dibandingkan dengan setiap satu.",
+      "part": "Bahagian",
+      "jobSets": "Ditetapkan oleh iklan kerja",
+      "comparedWithSeekers": "Dibandingkan dengan pencari kerja punya",
+      "countsFor": "Dikira sebagai",
+      "hardFilters": {
+        "workAuthorization": "Kebenaran bekerja",
+        "drivingLicense": "Lesen memandu"
+      },
+      "hardRules": {
+        "workAuthorization": "Lulus atau gagal: milik mereka mesti salah satu jenis yang diterima",
+        "drivingLicense": "Lulus atau gagal: mereka mesti memegang lesen ini"
+      },
+      "anyNotRequired": "Mana-mana — tidak diperlukan",
+      "notSetSkipped": "Tidak ditetapkan — dilangkau",
+      "parts": {
+        "skills": "Kemahiran wajib",
+        "softSkills": "Kemahiran insaniah",
+        "niceToHaveSkills": "Kemahiran bagus jika ada",
+        "experience": "Pengalaman",
+        "industry": "Industri",
+        "workArrangement": "Susunan kerja",
+        "employmentType": "Jenis pekerjaan"
+      },
+      "rules": {
+        "skills": "Bahagian yang dimiliki pencari kerja, daripada mana-mana senarai kemahiran mereka (2 daripada 3 = 67%)",
+        "softSkills": "Bahagian yang dimiliki pencari kerja, daripada mana-mana senarai kemahiran mereka (2 daripada 3 = 67%)",
+        "niceToHaveSkills": "Bahagian yang dimiliki pencari kerja, daripada mana-mana senarai kemahiran mereka (2 daripada 3 = 67%)",
+        "experience": "Tahun mereka ÷ minimum, maksimum 100% (1 daripada 2 tahun = 50%)",
+        "industry": "Semua atau tiada: 100% jika industri sama, jika tidak 0%",
+        "workArrangement": "Semua atau tiada: 100% jika sama, jika tidak 0% (Jarak jauh lawan Hibrid = 0%)",
+        "employmentType": "Semua atau tiada: 100% jika sama, jika tidak 0%"
+      },
+      "comparedWithParts": {
+        "skills": "Kemahiran, kemahiran insaniah & kemahiran lain",
+        "softSkills": "Kemahiran, kemahiran insaniah & kemahiran lain",
+        "niceToHaveSkills": "Kemahiran, kemahiran insaniah & kemahiran lain",
+        "experience": "Tahun pengalaman",
+        "industry": "Industri pilihan",
+        "workArrangement": "Susunan kerja pilihan",
+        "employmentType": "Jenis pekerjaan pilihan"
+      },
+      "countsForNote": "\"Dikira sebagai\" ialah bahagian sebenar setiap satu daripada 100 mata: bahagian yang tidak ditetapkan oleh kerja ini dilangkau dan selebihnya berkongsi wajarannya.",
+      "companyOffNote": "\"Dimatikan oleh syarikat ini\": {{company}} mematikan kriteria itu, jadi ia diabaikan dalam Padanan Teratas mereka. Ia masih dikira dalam % yang dilihat pencari kerja di halaman kerja dan dalam makluman kerja.",
+      "neverCompared": "Tidak pernah dibandingkan: lokasi, gaji dijangka, jawatan sasaran dan tempoh notis.",
+      "offForCompany": "Dimatikan oleh syarikat ini",
+      "screening": {
+        "title": "Saringan awal",
+        "off": "Dimatikan untuk kerja ini — pemohon dinilai berdasarkan profil sahaja.",
+        "intro": "Ditanya semasa seseorang memohon. Hanya mempengaruhi pemohon dalam Padanan Teratas majikan — bukan % di halaman kerja atau makluman kerja. Jawapan mereka yang menentukan kelayakan di situ, bukan profil.",
+        "noneSet": "Dihidupkan, tetapi tiada syarat ditetapkan.",
+        "preferredAdds": "Diutamakan · menambah mata",
+        "notScored": "Tidak diberi skor · dibaca oleh majikan",
+        "preferredNote": "Syarat diutamakan tidak pernah menyekat sesiapa; memenuhi kesemuanya menambah sehingga {{points}} mata, dikongsi antaranya."
+      },
+      "applicant": {
+        "title": "Sebagai pemohon — Padanan Teratas majikan",
+        "eligible": "Layak",
+        "notEligible": "Tidak layak: {{reasons}}",
+        "fromAnswers": " (daripada jawapan saringan mereka)",
+        "fromProfile": " (daripada profil mereka — tiada saringan untuk kerja ini)",
+        "preferred": "Diutamakan",
+        "bonus_other": "Memenuhi {{met}} daripada {{total}} syarat diutamakan → +{{count}} mata",
+        "switches": "Skor menggunakan suis padanan syarikat itu sendiri.",
+        "switchesBonus": "Skor menggunakan suis padanan syarikat itu sendiri, serta bonus diutamakan."
+      },
+      "badges": {
+        "applied": "Telah memohon",
+        "passedScreening": "Lulus saringan",
+        "failedScreening": "Gagal saringan",
+        "getsAlert": "Terima makluman",
+        "notEligible": "Tidak layak"
+      },
+      "failsHardFilter": "Gagal penapis wajib, jadi pencari kerja melihat 0% dan tidak menerima makluman: {{reasons}}. Skor kesesuaian di bawah ialah apa yang mereka akan dapat jika tidak.",
+      "why": "Sebab",
+      "match": "Padanan",
+      "points": "Mata",
+      "fitScore": "Skor kesesuaian",
+      "fitScoreNote": "(mata daripada bahagian yang ditetapkan kerja ini, diseimbangkan semula kepada 100)",
+      "companyOffRowNote": "Bahagian bertanda \"Dimatikan oleh syarikat ini\" masih dikira di sini, tetapi tidak dimasukkan dalam skor Padanan Teratas syarikat itu.",
+      "hasAlertsOff": "Telah mematikan makluman kerja.",
+      "notSetOnJob": "Tidak ditetapkan pada kerja ini — dilangkau",
+      "matchedAs": "\"{{via}}\" mereka dipadankan sebagai kemahiran yang sama",
+      "as": "sebagai {{via}}",
+      "wants": "Mahu",
+      "has": "ada"
+    },
+    "themes": {
+      "subheading": "Beri bahagian majikan atau pencari kerja rupa perayaan — warna, sepanduk dan kesan. Setiap bahagian ada temanya sendiri; jika tiada yang dihidupkan, reka bentuk JobGiga semasa dipaparkan.",
+      "add": "Tambah tema",
+      "adding": "Menambah…",
+      "saving": "Menyimpan…",
+      "error": "Ada masalah — sila cuba lagi.",
+      "previewBlocked": "Pelayar ini menyekat penyimpanan pratonton — benarkan data laman, kemudian cuba lagi.",
+      "sideLabel": "Bahagian",
+      "sides": {
+        "employer": "Bahagian majikan",
+        "jobseeker": "Bahagian pencari kerja"
+      },
+      "withArticle": {
+        "employer": "tema majikan",
+        "jobseeker": "tema pencari kerja"
+      },
+      "liveNow": {
+        "employer": "Aktif sekarang di bahagian majikan",
+        "jobseeker": "Aktif sekarang di bahagian pencari kerja"
+      },
+      "currentDesign": "Reka bentuk JobGiga semasa",
+      "viewPage": "Lihat halaman",
+      "turnOff": "Matikan",
+      "none": {
+        "employer": "Belum ada tema majikan.",
+        "jobseeker": "Belum ada tema pencari kerja."
+      },
+      "noneHint": "Tambah tema perayaan sedia ada, atau bina sendiri daripada warna semasa.",
+      "live": "Aktif",
+      "readyMade": "Sedia ada · {{name}}",
+      "custom": "Tersuai",
+      "bannerOn": "Sepanduk hidup",
+      "noBanner": "Tiada sepanduk",
+      "liveSwitch": "{{name}} aktif",
+      "edit": "Sunting",
+      "previewOnSite": "Pratonton di laman",
+      "delete": "Padam",
+      "addTitle": {
+        "employer": "Tambah tema majikan",
+        "jobseeker": "Tambah tema pencari kerja"
+      },
+      "addIntro": "Pilih tema sedia ada sebagai permulaan — anda boleh ubah semuanya selepas itu. Ia kekal mati sehingga anda menghidupkannya.",
+      "fromScratch": "Mula dari kosong",
+      "fromScratchHint": "Bermula dengan warna JobGiga semasa, tanpa sepanduk dan tanpa kesan.",
+      "turnOnTitle": "Hidupkan {{name}}?",
+      "turnOnBody": {
+        "employer": "Setiap halaman majikan memaparkannya serta-merta.",
+        "jobseeker": "Setiap halaman pencari kerja memaparkannya serta-merta."
+      },
+      "turnOnBodyReplace": {
+        "employer": "Setiap halaman majikan memaparkannya serta-merta, dan {{name}} dimatikan.",
+        "jobseeker": "Setiap halaman pencari kerja memaparkannya serta-merta, dan {{name}} dimatikan."
+      },
+      "turnOn": "Hidupkan",
+      "notYet": "Belum lagi",
+      "deleteTitle": "Padam {{name}}?",
+      "deleteLive": {
+        "employer": "Ia sedang aktif — bahagian majikan kembali kepada reka bentuk JobGiga semasa.",
+        "jobseeker": "Ia sedang aktif — bahagian pencari kerja kembali kepada reka bentuk JobGiga semasa."
+      },
+      "cantUndo": "Tindakan ini tidak boleh dibatalkan.",
+      "deleteConfirm": "Padam tema",
+      "keepIt": "Kekalkan",
+      "discardTitle": "Buang perubahan anda?",
+      "discardBody": "Anda ada perubahan belum disimpan pada {{name}}.",
+      "discard": "Buang perubahan",
+      "keepEditing": "Teruskan menyunting",
+      "effects": {
+        "none": "Tiada kesan",
+        "confetti": "Konfeti",
+        "petals": "Kelopak gugur",
+        "snow": "Salji",
+        "sparkles": "Kerlipan",
+        "lanterns": "Tanglung terapung"
+      },
+      "presets": {
+        "hari-raya": {
+          "name": "Hari Raya Aidilfitri",
+          "description": "Hijau ketupat dan emas, dengan pelita terapung."
+        },
+        "chinese-new-year": {
+          "name": "Tahun Baru Cina",
+          "description": "Merah tuah dan emas, dengan kelopak bunga plum yang berterbangan."
+        },
+        "deepavali": {
+          "name": "Deepavali",
+          "description": "Ungu pekat dan jingga marigold, dengan kerlipan lembut."
+        },
+        "merdeka": {
+          "name": "Hari Merdeka",
+          "description": "Biru, merah dan kuning Jalur Gemilang, dengan konfeti."
+        },
+        "christmas": {
+          "name": "Krismas",
+          "description": "Hijau pain dan merah beri, dengan salji lembut."
+        }
+      },
+      "colors": {
+        "employer": {
+          "main": {
+            "label": "Warna utama",
+            "hint": "Butang, pautan dan teks yang ditonjolkan"
+          },
+          "accent": {
+            "label": "Aksen terang",
+            "hint": "Bingkai kad dan reben"
+          },
+          "soft": {
+            "label": "Rona lembut",
+            "hint": "Label dan jubin pucat"
+          },
+          "page": {
+            "label": "Latar halaman",
+            "hint": "Di belakang segalanya"
+          }
+        },
+        "jobseeker": {
+          "main": {
+            "label": "Warna utama",
+            "hint": "Pautan, garis luar dan teks yang ditonjolkan"
+          },
+          "accent": {
+            "label": "Warna butang",
+            "hint": "Butang utama dan bingkai kad"
+          },
+          "soft": {
+            "label": "Rona lembut",
+            "hint": "Label dan jubin pucat"
+          },
+          "page": {
+            "label": "Latar halaman",
+            "hint": "Di belakang segalanya"
+          }
+        }
+      },
+      "warnings": {
+        "mainTooLightButton": "Warna utama terlalu cerah untuk teks butang putih — pilih warna yang lebih gelap.",
+        "mainTooLightText": "Warna utama terlalu cerah untuk dibaca sebagai teks di atas putih — pilih warna yang lebih gelap.",
+        "buttonTooDark": "Warna butang terlalu gelap untuk teks butang yang gelap — pilih warna yang lebih pucat.",
+        "softTooDark": "Rona lembut terlalu gelap untuk teks di atasnya — pilih warna yang lebih pucat.",
+        "pageTooDark": "Latar halaman terlalu gelap — pilih warna yang lebih pucat.",
+        "gradientTooLight": "Satu warna gradien tajuk terlalu cerah untuk dibaca di halaman — pilih warna yang lebih pekat."
+      },
+      "preview": {
+        "employer": {
+          "navButton": "Iklankan kerja",
+          "pill": "Siapa yang mengambil pekerja",
+          "heading": "Pergi lebih jauh dari puncak.",
+          "caption": "Rupa halaman majikan nanti.",
+          "primary": "Mulakan"
+        },
+        "jobseeker": {
+          "navButton": "Log masuk",
+          "pill": "Jawatan terkini",
+          "heading": "Mulakan Dengan Apa Yang Anda Ada.",
+          "caption": "Rupa halaman pencari kerja nanti.",
+          "primary": "Muat naik resume"
+        },
+        "learnMore": "Ketahui lagi",
+        "cardTitle": "Eksekutif Pemasaran",
+        "cardRoles": "3 jawatan kosong"
+      },
+      "editor": {
+        "heading": "Sunting tema",
+        "allThemes": "← Semua tema",
+        "subheading": "Menyunting {{side}}. Perubahan dipaparkan dalam pratonton serta-merta, dan di laman selepas disimpan.",
+        "subheadingLive": "Menyunting {{side}}. Perubahan dipaparkan dalam pratonton serta-merta, dan di laman selepas disimpan — tema ini sedang aktif, jadi menyimpan mengemas kini laman serta-merta.",
+        "name": "Nama tema",
+        "namePlaceholder": "cth. Hari Raya 2027",
+        "nameHint": "Hanya superadmin yang melihat nama ini.",
+        "colours": "Warna",
+        "resetToPreset": "Kembali ke warna {{name}}",
+        "useCurrent": "Guna warna JobGiga semasa",
+        "picker": "Pemilih {{label}}",
+        "hexCode": "Kod heks {{label}}",
+        "gradient": "Gradien tajuk",
+        "gradientHint": "Tajuk besar halaman utama, dari kiri ke kanan",
+        "gradientColour": "Warna gradien tajuk {{n}}",
+        "banner": "Sepanduk",
+        "bannerHint": {
+          "employer": "Jalur di atas bar navigasi pada setiap halaman majikan. Pelawat boleh menutupnya.",
+          "jobseeker": "Jalur di atas bar navigasi pada setiap halaman pencari kerja. Pelawat boleh menutupnya."
+        },
+        "showBanner": "Tunjuk sepanduk",
+        "bannerEmoji": "Emoji sepanduk",
+        "pictureInstead": "Gambar dipaparkan menggantikan emoji",
+        "bannerMessage": "Mesej sepanduk",
+        "bannerPlaceholder": "Selamat Hari Raya! Maaf zahir dan batin.",
+        "buttonLabel": "Label butang sepanduk",
+        "buttonPlaceholder": "Butang (pilihan)",
+        "buttonLink": "Pautan butang sepanduk",
+        "bannerPicture": "Gambar sepanduk",
+        "uploading": "Memuat naik…",
+        "replacePicture": "Ganti gambar",
+        "addPicture": "Tambah gambar",
+        "removePicture": "Buang",
+        "pictureHint": "Pilihan — dipaparkan kecil, menggantikan emoji. Disimpan serta-merta.",
+        "wrongType": "Muat naik imej JPG, PNG atau WebP.",
+        "tooLarge": "Imej itu terlalu besar (maksimum 5 MB).",
+        "effect": "Kesan",
+        "effectHint": "Animasi ringan di atas halaman. Ia tidak pernah menyekat klik, dan dilangkau bagi pelawat yang mematikan gerakan.",
+        "landingOnly": "Halaman utama sahaja ({{page}})",
+        "everywhere": {
+          "employer": "Setiap halaman majikan",
+          "jobseeker": "Setiap halaman pencari kerja"
+        },
+        "saved": "Disimpan.",
+        "savedLive": "Disimpan — laman kini memaparkan perubahan ini.",
+        "save": "Simpan perubahan",
+        "saveAndPreview": "Simpan & pratonton di laman",
+        "undo": "Batalkan perubahan",
+        "fixFirst": "Betulkan masalah di atas, kemudian pratonton.",
+        "livePreview": "Pratonton langsung"
+      }
     }
   },
   "applicants": {
@@ -3983,6 +4494,424 @@
         "previous": "Sebelumnya",
         "reviewAll": "Semak semua jawapan"
       }
+    }
+  },
+  "siteTheme": {
+    "announcement": "Pengumuman",
+    "dismiss": "Tutup pengumuman",
+    "previewing": "Pratonton",
+    "previewLive": "(aktif)",
+    "previewOnlyYou": "hanya anda yang boleh melihat ini",
+    "backToThemes": "Kembali ke Tema",
+    "exitPreview": "Keluar pratonton"
+  },
+  "campaigns": {
+    "error": "Ada masalah — sila cuba lagi.",
+    "working": "Sedang diproses…",
+    "saving": "Menyimpan…",
+    "waitingBadge_other": "{{count}} ganjaran menunggu kelulusan",
+    "side": {
+      "employer": "Majikan",
+      "jobseeker": "Pencari kerja"
+    },
+    "sideLower": {
+      "employer": "majikan",
+      "jobseeker": "pencari kerja"
+    },
+    "sideOne": {
+      "employer": "Majikan",
+      "jobseeker": "Pencari kerja"
+    },
+    "type": {
+      "voucher": "Baucar",
+      "draw": "Cabutan bertuah"
+    },
+    "phase": {
+      "draft": "Draf",
+      "scheduled": "Dijadualkan",
+      "running": "Aktif",
+      "paused": "Dijeda",
+      "finished": "Tamat"
+    },
+    "claimStatus": {
+      "pending": "Menunggu kelulusan",
+      "approved": "Diluluskan",
+      "rejected": "Ditolak",
+      "entered": "Dalam cabutan",
+      "selected": "Dipilih — menunggu kelulusan",
+      "won": "Pemenang",
+      "not_selected": "Tidak dipilih"
+    },
+    "period": {
+      "from": "Dari {{date}}, tiada tarikh tamat",
+      "until": "Sehingga {{date}}",
+      "none": "Tiada tarikh ditetapkan — berjalan sehingga anda menamatkannya"
+    },
+    "verifyBar": {
+      "voucher": "Sahkan sekarang untuk mendapatkan {{title}} anda 🎁",
+      "draw": "Sahkan sekarang untuk menyertai cabutan bertuah kami 🎁 Hadiah: {{title}}",
+      "button": "Sahkan telefon saya"
+    },
+    "list": {
+      "subheading": "Beri ganjaran kepada majikan dan pencari kerja yang mengesahkan nombor telefon mereka — dengan kod baucar atau penyertaan cabutan bertuah.",
+      "new": "Kempen baharu",
+      "noReward": "Tiada ganjaran",
+      "notSetUp": "Belum disediakan",
+      "givenLeft": "{{given}} diberi · {{left}} kod tinggal",
+      "entries_other": "{{count}} penyertaan",
+      "outOfCodes": "Kod sudah habis",
+      "lowCodes": "Kod hampir habis",
+      "firstTitle": "Jalankan kempen pertama anda",
+      "firstIntro": "Beri orang sebab untuk mengesahkan nombor telefon mereka. Ia hanya mengambil beberapa minit:",
+      "steps": {
+        "1": {
+          "title": "Sediakan",
+          "text": "Namakan kempen, kemudian pilih apa yang majikan dan pencari kerja dapat: kod baucar atau penyertaan cabutan bertuah."
+        },
+        "2": {
+          "title": "Aktifkan",
+          "text": "Setiap orang yang mengesahkan telefon mendapat ganjaran — termasuk yang telah mengesahkan sebelum ini."
+        },
+        "3": {
+          "title": "Ikut “Apa yang perlu dibuat seterusnya”",
+          "text": "Halaman kempen memberitahu bila perlu meluluskan baucar, menambah kod atau memilih pemenang."
+        }
+      },
+      "create": "Cipta kempen",
+      "waiting_other": "{{count}} menunggu kelulusan",
+      "pickWinners": "Pilih pemenang",
+      "continue": "Teruskan penyediaan →",
+      "open": "Buka →"
+    },
+    "view": {
+      "notFound": "Kempen itu tidak dijumpai — mungkin telah dipadam.",
+      "more": "Lagi",
+      "winnersPicked": {
+        "employer": "Pemenang dipilih untuk majikan",
+        "jobseeker": "Pemenang dipilih untuk pencari kerja"
+      },
+      "winnersHint": "Belum ada sesiapa yang dimaklumkan. Tidak berpuas hati dengan seseorang? Pilih orang lain. Kemudian sahkan.",
+      "picking": "Memilih…",
+      "pickSomeoneElse": "Pilih orang lain",
+      "confirmAnnounce": "Sahkan & umumkan",
+      "setUp": "Sediakan “{{name}}”",
+      "newHeading": "Kempen baharu",
+      "editHeading": "Sunting kempen",
+      "allCampaigns": "← Semua kempen",
+      "setUpSubheading": "Beberapa langkah ringkas. Tiada sesiapa yang nampak apa-apa sehingga anda mengaktifkannya — dan kemajuan anda disimpan sepanjang jalan.",
+      "editSubheading": "Ubah apa-apa di bawah, kemudian simpan pada langkah terakhir.",
+      "scheduledNote": "Dijadualkan! Ia bermula sendiri pada tarikh mula.",
+      "liveNote": "🚀 Kempen sudah aktif!",
+      "savedNote": "Perubahan disimpan.",
+      "status": {
+        "draft": "Draf — belum ada sesiapa yang melihatnya.",
+        "scheduled": "Bermula sendiri pada {{date}}.",
+        "runningUntil": "Berjalan sehingga hujung {{date}}.",
+        "running": "Berjalan sehingga anda menamatkannya.",
+        "paused": "Dijeda — tiada sesiapa yang mendapat ganjaran sekarang.",
+        "ended": "Tamat {{date}}."
+      },
+      "tasks": {
+        "scheduled": "Bermula sendiri pada {{date}}. Tiada apa yang perlu dibuat sehingga itu.",
+        "waiting_other": "{{count}} orang sedang menunggu baucar mereka",
+        "waitingAction": "— semak dan luluskan.",
+        "noCodes": "Tiada kod tinggal untuk {{side}}",
+        "noCodesAction": "— orang baharu tidak mendapat apa-apa sehingga anda menambah lagi.",
+        "fewCodes_other": "Hanya {{count}} kod tinggal untuk {{side}}",
+        "fewCodesAction": "— tambah lagi segera.",
+        "drawRunning_other": "Cabutan bertuah untuk {{side}}: {{entries}} setakat ini. Anda akan memilih {{count}} pemenang selepas kempen tamat.",
+        "readyToPick": "Sedia untuk memilih pemenang cabutan bertuah {{side}}",
+        "nobodyEntered": "Tiada sesiapa yang menyertai cabutan bertuah {{side}}.",
+        "announced": {
+          "employer": "Keputusan cabutan bertuah majikan telah diumumkan. Muat turun senarai untuk menguruskan hadiah.",
+          "jobseeker": "Keputusan cabutan bertuah pencari kerja telah diumumkan. Muat turun senarai untuk menguruskan hadiah."
+        },
+        "announcedWon": {
+          "employer": "Keputusan cabutan bertuah majikan telah diumumkan — dimenangi oleh {{names}}. Muat turun senarai untuk menguruskan hadiah.",
+          "jobseeker": "Keputusan cabutan bertuah pencari kerja telah diumumkan — dimenangi oleh {{names}}. Muat turun senarai untuk menguruskan hadiah."
+        },
+        "allDone": "Semua selesai — kempen ini telah tamat.",
+        "allGood": "Semuanya baik — tiada apa yang memerlukan anda sekarang. Ganjaran diberikan secara automatik."
+      },
+      "resume": "Sambung",
+      "reviewNow": "Semak sekarang",
+      "addCodes": "Tambah kod",
+      "pickWinners": "Pilih pemenang",
+      "resumedNote": "Disambung — ganjaran diberikan semula.",
+      "pausedNote": "Dijeda.",
+      "endedNote": "Kempen ditamatkan.",
+      "swappedNote": "Orang lain dipilih secara rawak.",
+      "swappedNoneNote": "Dibuang — tiada orang lain untuk dipilih sebagai ganti.",
+      "announcedNote": "🎉 Keputusan diumumkan — ia dipaparkan di halaman Ganjaran Saya setiap orang.",
+      "menu": {
+        "edit": "Sunting tetapan",
+        "codes": "Kod baucar · {{side}}",
+        "pause": "Jeda kempen",
+        "download": "Muat turun senarai (CSV)",
+        "delete": "Padam kempen"
+      },
+      "subheading": "Memberi ganjaran kepada orang yang mengesahkan nombor telefon · {{period}}",
+      "end": "Tamatkan kempen",
+      "stats": {
+        "waiting": "Menunggu kelulusan",
+        "reviewThem": "Semak mereka ↓",
+        "given": "Ganjaran diberi",
+        "spent": "{{amount}} setakat ini",
+        "codesLeft": "Kod baucar tinggal",
+        "manage": "Urus →",
+        "entries": "Penyertaan cabutan bertuah"
+      },
+      "whatNext": "Apa yang perlu dibuat seterusnya",
+      "confirm": {
+        "live": {
+          "title": "Sambung kempen?",
+          "body": "Ganjaran mula diberikan semula serta-merta.",
+          "button": "Sambung"
+        },
+        "pause": {
+          "title": "Jeda kempen?",
+          "body": "Tiada sesiapa yang mendapat ganjaran semasa ia dijeda. Orang ramai kekal dengan apa yang mereka sudah ada, dan anda boleh menyambungnya bila-bila masa.",
+          "button": "Jeda"
+        },
+        "end": {
+          "title": "Tamatkan kempen?",
+          "body": "Tiada orang baharu yang mendapat ganjaran selepas ini, dan ia tidak boleh dimulakan semula. Anda masih boleh meluluskan orang yang sedang menunggu dan memilih pemenang cabutan bertuah.",
+          "button": "Tamatkan kempen"
+        },
+        "delete": {
+          "title": "Padam kempen ini?",
+          "body": "Kempen dan kod baucarnya dibuang untuk selama-lamanya. Belum ada sesiapa yang mendapat ganjaran daripadanya.",
+          "button": "Padam"
+        }
+      },
+      "pickTitle": "Pilih pemenang?",
+      "pickBody_other": "Memilih {{count}} secara rawak daripada {{entries}} penyertaan — setiap orang mempunyai peluang yang sama. Belum ada sesiapa yang dimaklumkan: anda boleh menukar sesiapa sebelum mengesahkan.",
+      "announceTitle": "Sahkan & umumkan?",
+      "announceBody": "Pemenang dan semua peserta lain akan melihat keputusan di halaman Ganjaran Saya mereka. Tindakan ini tidak boleh dibatalkan.",
+      "codesTitle": {
+        "employer": "Kod baucar untuk majikan",
+        "jobseeker": "Kod baucar untuk pencari kerja"
+      },
+      "codesSummary": "{{ready}} sedia · {{waiting}} menunggu kelulusan · {{given}} diberi",
+      "done": "Selesai",
+      "addMoreCodes": "Tambah lagi kod"
+    },
+    "people": {
+      "title": "Peserta",
+      "waitingTab": "Menunggu kelulusan ({{count}})",
+      "everyoneTab": "Semua ({{count}})",
+      "searchPlaceholder": "Cari mengikut nama, e-mel, telefon atau kod...",
+      "searchLabel": "Cari peserta",
+      "peopleWaiting_other": "{{count}} orang sedang menunggu baucar mereka.",
+      "approveAll": "Luluskan kesemua {{count}}",
+      "nobodyYet": "Belum ada sesiapa yang mendapat ganjaran. Orang akan muncul di sini apabila mereka mengesahkan telefon.",
+      "allCaughtUp": "✅ Semua selesai — tiada sesiapa yang menunggu kelulusan.",
+      "noMatch": "Tiada yang sepadan.",
+      "pickedNotAnnounced": "Dipilih — belum diumumkan",
+      "checks": {
+        "deleted": "Akaun dipadam",
+        "joinedToday": "Menyertai hari ini",
+        "joined_other": "Menyertai {{count}} hari lalu",
+        "resume": "Ada resume",
+        "noResume": "Belum ada resume",
+        "ssm": "SSM disahkan",
+        "noSsm": "SSM belum disahkan"
+      },
+      "code": "Kod {{code}}",
+      "rejectedBy": "Ditolak oleh {{email}}",
+      "approvedBy": "Diluluskan oleh {{email}}",
+      "reject": "Tolak",
+      "approve": "Luluskan",
+      "approving": "Meluluskan…",
+      "rejecting": "Menolak…",
+      "approvedNote_other": "{{count}} diluluskan — mereka boleh melihat kod mereka di Ganjaran Saya.",
+      "rejectedNote": "Ditolak — kod dikembalikan ke dalam stok.",
+      "rejectLabel": "Tolak baucar ini?",
+      "rejectTitle": "Tolak {{name}}?",
+      "thisPerson": "orang ini",
+      "rejectBody": "Mereka tidak akan mendapat baucar, dan kod dikembalikan ke dalam stok untuk orang lain.",
+      "reason": "Sebab",
+      "reasonHint": "(pilihan — mereka akan melihatnya)",
+      "reasonPlaceholder": "cth. Ini kelihatan seperti akaun pendua.",
+      "approveAllLabel": "Luluskan semua yang menunggu?",
+      "approveAllTitle": "Luluskan kesemua {{count}}?",
+      "approveAllBody": "Setiap orang melihat kod baucar mereka di Ganjaran Saya serta-merta."
+    },
+    "codes": {
+      "fileTooLarge": "Fail itu terlalu besar (maksimum 2 MB).",
+      "skipped": "{{count}} dilangkau — sudah ditambah",
+      "invalidLines_other": "{{count}} baris tidak kelihatan seperti kod",
+      "added_other": "{{count}} kod ditambah.",
+      "placeholder": "Tampal kod anda di sini, satu setiap baris:\nTNG-8F2K-11QA\nTNG-9XL3-72PB",
+      "label": "Kod baucar, satu setiap baris",
+      "uploadCsv": "Atau muat naik fail CSV",
+      "addExpiry": "Tambah tarikh luput",
+      "found_other": "{{count}} kod dijumpai",
+      "repeated": "{{count}} berulang (ditambah sekali)",
+      "linesSkipped_other": "{{count}} baris dilangkau",
+      "expireOn": "Kod ini luput pada",
+      "expiryHint": "Orang melihatnya di sebelah kod mereka. Kod yang telah luput tidak pernah diberikan.",
+      "adding": "Menambah…",
+      "addN_other": "Tambah {{count}} kod",
+      "add": "Tambah kod",
+      "uploadNote": "Kod yang sudah ditambah dilangkau secara automatik. Sehingga {{max}} pada satu masa.",
+      "allCodes": "Semua kod",
+      "find": "Cari kod atau e-mel",
+      "removeUnused": "Buang yang tidak digunakan",
+      "removeConfirm_other": "Buang {{count}} kod yang belum diterima sesiapa? Kod yang telah diberi kekal.",
+      "keep": "Kekalkan",
+      "removing": "Membuang…",
+      "remove": "Buang",
+      "loadError": "Kod tidak dapat dimuatkan.",
+      "none": "Belum ada kod.",
+      "noMatch": "Tiada kod yang sepadan.",
+      "expires": "Luput {{date}}",
+      "state": {
+        "available": "Belum diberi",
+        "reserved": "Menunggu kelulusan",
+        "given": "Diberi",
+        "expired": "Luput"
+      },
+      "removeOne": "Buang {{code}}",
+      "showMore": "Tunjuk lagi ({{count}} lagi)"
+    },
+    "wizard": {
+      "moreOptions": "Lagi pilihan",
+      "placeholderTitle": {
+        "voucher": "baucar",
+        "draw": "hadiah"
+      },
+      "who": {
+        "employer": "Pemilik syarikat yang mengesahkan nombor telefon mereka.",
+        "jobseeker": "Pencari kerja yang mengesahkan nombor telefon mereka."
+      },
+      "giveReward": {
+        "employer": "Beri ganjaran kepada majikan",
+        "jobseeker": "Beri ganjaran kepada pencari kerja"
+      },
+      "noReward": {
+        "employer": "Tiada ganjaran untuk majikan. Hidupkan untuk memberi mereka ganjaran.",
+        "jobseeker": "Tiada ganjaran untuk pencari kerja. Hidupkan untuk memberi mereka ganjaran."
+      },
+      "voucherCode": "Kod baucar",
+      "voucherHint": "Setiap orang mendapat kod, cth. Touch 'n Go RM5.",
+      "drawHint": "Setiap orang mendapat satu penyertaan. Pemenang dipilih pada akhirnya.",
+      "typeLocked": "Sudah ada orang yang mendapat ganjaran ini, jadi jenisnya tidak boleh diubah.",
+      "whatGet": "Apa yang mereka dapat?",
+      "whatPrize": "Apakah hadiahnya?",
+      "voucherPlaceholder": "cth. Baucar eWallet Touch 'n Go RM5",
+      "prizePlaceholder": "cth. iPhone 16 (128GB)",
+      "howManyWinners": "Berapa ramai pemenang?",
+      "howToUse": "Cara menggunakan baucar",
+      "aboutPrize": "Tentang hadiah",
+      "howToUsePlaceholder": "cth. Buka aplikasi TNG eWallet → Reload → Reload PIN, kemudian masukkan kod.",
+      "aboutPrizePlaceholder": "cth. Dihantar ke rumah pemenang.",
+      "value": "Nilai satu baucar, untuk bajet anda",
+      "onlyYou": "Hanya anda yang melihat ini.",
+      "steps": {
+        "basics": "Nama & tarikh",
+        "rewards": "Siapa dapat apa",
+        "codes": "Kod baucar",
+        "reviewLive": "Semak & aktifkan",
+        "reviewSave": "Semak & simpan"
+      },
+      "problems": {
+        "name": "Beri kempen satu nama.",
+        "endPassed": "Tarikh tamat sudah berlalu.",
+        "endBeforeStart": "Tarikh tamat adalah sebelum tarikh mula.",
+        "noSide": "Hidupkan ganjaran untuk majikan, pencari kerja atau kedua-duanya.",
+        "title": "Nyatakan apa yang {{side}} dapat.",
+        "winners": "Masukkan berapa ramai {{side}} yang menang.",
+        "codes": "Tambah sekurang-kurangnya satu kod baucar untuk {{side}}."
+      },
+      "name": "Nama kempen",
+      "namePlaceholder": "cth. Sahkan & Dapatkan Ganjaran",
+      "nameHint": "Orang melihat nama ini pada ganjaran mereka.",
+      "triggerTitle": "Memberi ganjaran kepada orang yang mengesahkan nombor telefon",
+      "triggerHint": "Termasuk orang yang telah mengesahkan sebelum ini — mereka mendapatnya apabila membuka JobGiga seterusnya. Satu ganjaran setiap orang.",
+      "whenEnd": "Bila ia tamat?",
+      "whenIEnd": "Apabila saya menamatkannya",
+      "whenIEndHint": "Berjalan sehingga anda klik Tamatkan kempen.",
+      "onADate": "Pada satu tarikh",
+      "onADateHint": "Tamat sendiri pada hujung hari itu.",
+      "malaysiaTime": "Waktu Malaysia.",
+      "startLater": "Mula pada tarikh kemudian",
+      "startDate": "Tarikh mula",
+      "startsBy": "Bermula sendiri pada {{date}}.",
+      "startNow": "Mula serta-merta sebaliknya",
+      "startEmpty": "Biarkan kosong untuk bermula sebaik sahaja anda mengaktifkannya.",
+      "codesReady_other": "{{count}} kod sedia",
+      "noCodesYet": "Belum ada kod",
+      "codesIntro": "Setiap orang mendapat satu kod. Apabila kod habis, tiada orang lain yang mendapat baucar sehingga anda menambah lagi — jadi tambah secukupnya.",
+      "starts": "Bermula {{date}}",
+      "startsOnLive": "Bermula sebaik sahaja anda mengaktifkannya",
+      "endsAfter": "tamat selepas {{date}}",
+      "runsUntil": "berjalan sehingga anda menamatkannya",
+      "reviewNoReward": "tiada ganjaran",
+      "reviewVoucher": "{{title}} — {{count}} kod sedia",
+      "reviewDraw_other": "Cabutan bertuah untuk {{title}} — {{count}} pemenang",
+      "barNote": "Inilah yang akan dipaparkan oleh bar “Sahkan telefon anda”. Selepas mengesahkan, mereka mendapat pop-up 🎉 dan ganjaran disimpan di Ganjaran Saya.",
+      "approval": "Semak setiap baucar sebelum ia diberi",
+      "approvalHint": "Disyorkan. Orang dimaklumkan anda akan menyemaknya dalam masa 3 hari bekerja. Matikan untuk memberi kod serta-merta.",
+      "terms": "Terma & syarat",
+      "starterTerms": "Guna terma permulaan",
+      "termsHint": "Dipaparkan bersama setiap ganjaran. Terma permulaan meliputi satu ganjaran setiap orang dan data peribadi (PDPA).",
+      "back": "← Kembali",
+      "next": "Seterusnya →",
+      "saveDraft": "Simpan sebagai draf",
+      "goingLive": "Mengaktifkan…",
+      "schedule": "Jadualkan untuk bermula {{date}}",
+      "goLive": "Aktifkan",
+      "saveChanges": "Simpan perubahan"
+    }
+  },
+  "rewards": {
+    "heading": "Ganjaran Saya",
+    "subheading": "Baucar dan penyertaan cabutan bertuah yang anda perolehi di JobGiga.",
+    "none": "Belum ada ganjaran",
+    "noneHint": "Apabila JobGiga menjalankan kempen ganjaran — contohnya, baucar kerana mengesahkan nombor telefon anda — apa yang anda perolehi dipaparkan di sini.",
+    "earned": "Diperolehi {{date}}",
+    "viewMine": "Lihat Ganjaran Saya",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "reason": "Sebab: {{reason}}",
+    "useBy": "Gunakan sebelum {{date}}.",
+    "terms": "Terma & syarat",
+    "hideTerms": "Sembunyikan terma & syarat",
+    "state": {
+      "reviewing": "Sedang disemak",
+      "ready": "Sedia digunakan",
+      "not_eligible": "Tidak layak",
+      "in_draw": "Dalam cabutan",
+      "won": "Anda menang!",
+      "not_won": "Tidak dipilih"
+    },
+    "headline": {
+      "reviewing": "Anda layak untuk {{title}} anda!",
+      "ready": "Inilah {{title}} anda",
+      "in_draw": "Anda dalam cabutan bertuah!",
+      "won": "Anda memenangi {{title}}!",
+      "not_won": "Keputusan cabutan bertuah"
+    },
+    "message": {
+      "reviewing": "Terima kasih kerana mengesahkan nombor telefon anda. Kami sedang menyemak tuntutan anda — anda akan mendapat maklum balas dalam masa 3 hari bekerja, di sini di Ganjaran Saya.",
+      "ready": "Terima kasih kerana mengesahkan nombor telefon anda. Gunakan kod di bawah.",
+      "in_draw": "Terima kasih kerana mengesahkan nombor telefon anda. Hadiah: {{title}}. {{when}} Semak di sini untuk melihat jika anda menang.",
+      "won": "Tahniah! Kami akan menghubungi anda tentang hadiah anda.",
+      "not_won": "Anda tidak dipilih kali ini — terima kasih kerana menyertai!",
+      "notEligible": "Maaf — ganjaran ini tidak diluluskan.",
+      "notEligibleDraw": "Penyertaan cabutan bertuah anda tidak layak."
+    },
+    "drawAfter": "Pemenang dipilih selepas {{date}}.",
+    "drawAtEnd": "Pemenang dipilih apabila kempen tamat.",
+    "verifyBar": {
+      "title": "Dapatkan lencana Telefon disahkan.",
+      "detail": {
+        "jobseeker": "Sahkan nombor anda dengan kod sekali guna — majikan melihat meterai hijau pada profil anda dan tahu anda mudah dihubungi.",
+        "employer": "Sahkan nombor anda dengan kod sekali guna — pencari kerja melihat hubungan yang disahkan di halaman syarikat anda dan tahu anda tulen."
+      },
+      "alsoBadge": "Anda juga akan mendapat lencana Telefon disahkan.",
+      "close": "Tutup notis ini"
     }
   }
 }

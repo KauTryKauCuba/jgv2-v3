@@ -488,7 +488,7 @@ export function ApplicantDetailModal({
               canManage={applicant.canManage !== false}
             />
             <div>
-              <p className="text-xs text-[#141B2E]">{t("applicants.modal.candidateDetails")}</p>
+              <p data-db="employer.applicants.profile" className="text-xs text-[#141B2E]">{t("applicants.modal.candidateDetails")}</p>
               <div className="mt-[10px] grid grid-cols-1 gap-x-[16px] gap-y-[10px] sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.location")}</p>
@@ -768,7 +768,7 @@ export function ApplicantDetailModal({
           <div className="flex min-h-0 flex-col gap-[10px] overflow-y-auto border-t border-black/[0.06] bg-[#F8FAFB] px-[18px] pt-[18px] pb-[40px] sm:basis-1/3 sm:border-t-0 sm:border-l">
             {showInterviewForm ? (
               <div className="flex flex-col gap-[8px]">
-                <p className="text-xs text-[#141B2E]">{t("applicants.interviewForm.title")}</p>
+                <p data-db="employer.applicants.interview" className="text-xs text-[#141B2E]">{t("applicants.interviewForm.title")}</p>
 
                 <div>
                   <label className="text-xs text-[#9AA3B2]">{t("applicants.interviewForm.round")}</label>
@@ -1076,7 +1076,7 @@ export function ApplicantDetailModal({
 
                 {existing && onSaveEvaluation && isAtOrPastInterviewStage && !interviewHasHappened && (
                   <div className="rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px]">
-                    <p className="text-xs text-[#141B2E]">{t("applicants.evaluation.title")}</p>
+                    <p data-db="employer.applicants.evaluation" className="text-xs text-[#141B2E]">{t("applicants.evaluation.title")}</p>
                     <p className="mt-[4px] text-xs text-[#9AA3B2]">
                       {applicant.application.interviewResponseStatus === "attended"
                         ? t("applicants.evaluation.waitingConfirm")
@@ -1089,7 +1089,7 @@ export function ApplicantDetailModal({
 
                 {readyToStartEvaluation && !canManage && onSaveEvaluation && (
                   <div className="rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px]">
-                    <p className="text-xs text-[#141B2E]">{t("applicants.evaluation.title")}</p>
+                    <p data-db="employer.applicants.evaluation" className="text-xs text-[#141B2E]">{t("applicants.evaluation.title")}</p>
                     <p className="mt-[4px] text-xs text-[#9AA3B2]">{t("applicants.evaluation.panelWait")}</p>
                   </div>
                 )}
@@ -1141,7 +1141,7 @@ export function ApplicantDetailModal({
                     return (
                       <div className="rounded-[14px] border border-[#EAEDF2] bg-white p-[14px]">
                         <div className="flex items-center justify-between gap-[8px]">
-                          <p className="text-xs text-[#141B2E]">{t("applicants.evaluation.panelTitle")}</p>
+                          <p data-db="employer.applicants.evaluation" className="text-xs text-[#141B2E]">{t("applicants.evaluation.panelTitle")}</p>
                           {summary && (
                             <span
                               className={`shrink-0 rounded-full px-[9px] py-[2px] text-xs ${
@@ -1328,7 +1328,7 @@ export function ApplicantDetailModal({
 
                 {!canManage && (
                   <div className="rounded-[14px] border border-[#E1D6F5] bg-white p-[14px]">
-                    <p className="text-xs text-[#141B2E]">{t("applicants.stage.title")}</p>
+                    <p data-db="employer.applicants.move" className="text-xs text-[#141B2E]">{t("applicants.stage.title")}</p>
                     <p className={`mt-[6px] inline-flex rounded-full px-[10px] py-[3px] text-xs ${color.bg} ${color.text}`}>
                       {statusLabel(t, status)}
                     </p>
@@ -1339,7 +1339,7 @@ export function ApplicantDetailModal({
                 {canManage && (
                   <>
                     <div>
-                      <p className="text-xs text-[#141B2E]">{t("applicants.stage.title")}</p>
+                      <p data-db="employer.applicants.move" className="text-xs text-[#141B2E]">{t("applicants.stage.title")}</p>
                       <p className="mt-[1px] text-xs text-[#9AA3B2]">{t("applicants.stage.hint")}</p>
                     </div>
 
@@ -1396,7 +1396,7 @@ export function ApplicantDetailModal({
                           status === "interview" &&
                           (existing && new Date(existing.scheduledAt).getTime() <= openedAt ? (
                             <div className="flex flex-col gap-[6px]">
-                              <p className="text-xs text-[#141B2E]">{t("applicants.attendance.title")}</p>
+                              <p data-db="employer.interviews.response" className="text-xs text-[#141B2E]">{t("applicants.attendance.title")}</p>
                               <button
                                 type="button"
                                 disabled={updating}
@@ -1470,7 +1470,7 @@ export function ApplicantDetailModal({
                     )}
 
                     <div className="mt-[4px] border-t border-black/[0.06] pt-[10px]">
-                      <p className="text-xs text-[#9AA3B2]">{t("applicants.stage.notMovingForward")}</p>
+                      <p data-db="employer.applicants.reject" className="text-xs text-[#9AA3B2]">{t("applicants.stage.notMovingForward")}</p>
                       <button
                         type="button"
                         disabled={updating}

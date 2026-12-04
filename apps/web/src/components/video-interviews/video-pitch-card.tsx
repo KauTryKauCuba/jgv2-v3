@@ -104,7 +104,7 @@ function VideoPitchCardBody({
   }
 
   return (
-    <div id="video-pitch" data-testid="video-pitch-card" className={`scroll-mt-[100px] animate-fade-in-up ${gradientFrameClass("gold")}`}>
+    <div id="video-pitch" data-testid="video-pitch-card" data-db="jobseeker.videoPitch" className={`scroll-mt-[100px] animate-fade-in-up ${gradientFrameClass("gold")}`}>
       <div className="flex flex-col gap-[14px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
         {!pitch ? (
           <>

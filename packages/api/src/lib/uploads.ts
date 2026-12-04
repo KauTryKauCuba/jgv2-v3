@@ -21,7 +21,11 @@ export type UploadCategory =
 	| "job-ads"
 	// The jobseeker's video pitch, and AI interview answers (+ their speech-to-text WAVs).
 	| "video-pitches"
-	| "ai-interviews";
+	| "ai-interviews"
+	// The landing pages' welcome popup images (public, like logos).
+	| "welcome"
+	// A site theme's banner picture (public, like logos).
+	| "themes";
 
 const EXTENSION_BY_MIME: Record<string, string> = {
 	"image/png": "png",

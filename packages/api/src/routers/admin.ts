@@ -21,6 +21,26 @@ import { namesByJob, postingFromRow } from "../lib/jobs/posting";
 import { loadPostingRows } from "../lib/jobs/public-postings";
 import { inChunks, loadEmployerResponsiveness } from "../lib/jobs/queries";
 import { fileUrl } from "../lib/uploads";
+import { mediaUrl } from "../lib/video-interviews/video-pitch";
+import {
+	createTheme,
+	deleteTheme,
+	listThemes,
+	removeThemeBannerImage,
+	setThemeActive,
+	setThemeBannerImage,
+	THEME_BANNER_IMAGE_MAX_BYTES,
+	updateTheme,
+} from "../lib/site/themes";
+import { findPreset, parseThemeInput, THEME_AUDIENCES } from "../shared/site-themes";
+import { getMatchMap, getPostingMatchDetail, getSeekerMatchDetail } from "../lib/superadmin/match-map";
+import {
+	getWelcomeImages,
+	resetWelcomeImage,
+	setWelcomeImage,
+	WELCOME_IMAGE_MAX_BYTES,
+	WELCOME_ROLES,
+} from "../lib/site/welcome-images";
 import { toIso, toPostingStatus, v1StatusesFor } from "../shared/application-status";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
@@ -83,6 +103,50 @@ async function reportRows(db: AnyDb) {
 		companyName: r.companyName as string,
 		reporterName: ((r.fullName as string | null) || (r.accountName as string | null)) ?? "",
 	}));
+}
+
+function isOwner(context: { session: { user: { email: string } }; superadminOwnerEmails: string[] }) {
+	return context.superadminOwnerEmails.includes(context.session.user.email.toLowerCase());
+}
+
+type AdminEntry = {
+	/** The account's id, or null for an owner email nobody has signed up with yet. */
+	userId: string | null;
+	email: string;
+	kind: "owner" | "admin";
+	account: { name: string; avatarUrl: string | null } | null;
+	/** An owner whose account isn't role "admin" yet can't open the panel. */
+	hasAdminRole: boolean;
+};
+
+/** The redesign's listSuperadmins: owners first (in SUPERADMIN_EMAILS order), then admins by name. */
+async function loadAdmins(db: AnyDb, origin: string, ownerEmails: string[]): Promise<AdminEntry[]> {
+	const adminRows = (await db
+		.select({ id: user.id, email: user.email, name: user.name, image: user.image, role: user.role })
+		.from(user)
+		.where(eq(user.role, "admin"))) as AnyDb[];
+	const ownerRows = ownerEmails.length
+		? ((await db
+				.select({ id: user.id, email: user.email, name: user.name, image: user.image, role: user.role })
+				.from(user)
+				.where(inArray(sql`lower(${user.email})`, ownerEmails))) as AnyDb[])
+		: [];
+	const entry = (row: AnyDb, kind: "owner" | "admin"): AdminEntry => ({
+		userId: row.id,
+		email: (row.email as string).toLowerCase(),
+		kind,
+		account: { name: (row.name as string) || "", avatarUrl: fileUrl(origin, row.image) },
+		hasAdminRole: row.role === "admin",
+	});
+	const owners = ownerEmails.map((email) => {
+		const row = ownerRows.find((r) => (r.email as string).toLowerCase() === email);
+		return row ? entry(row, "owner") : { userId: null, email, kind: "owner" as const, account: null, hasAdminRole: false };
+	});
+	const admins = adminRows
+		.filter((r) => !ownerEmails.includes((r.email as string).toLowerCase()))
+		.map((r) => entry(r, "admin"))
+		.sort((a, b) => (a.account?.name || a.email).localeCompare(b.account?.name || b.email));
+	return [...owners, ...admins];
 }
 
 export const adminRouter = {
@@ -435,4 +499,370 @@ export const adminRouter = {
 				isSuperAdmin: true,
 			}),
 		),
+	// The redesign's getJobseekersForSuperadmin (lib/superadmin-accounts.ts)
+	// on v1's tables: every jobseeker profile, newest first, with how many
+	// applications, saved jobs and cover letters each has, and their video
+	// pitch (watching it here is never recorded as a view).
+	listJobseekers: adminProcedure.handler(async ({ context }) => {
+		const db = context.db as AnyDb;
+		const [rows, applicationCounts, savedCounts, coverLetterCounts, pitches] = await Promise.all([
+			db
+				.select({
+					id: jobseekerProfile.id,
+					userId: user.id,
+					fullName: jobseekerProfile.fullName,
+					accountName: user.name,
+					avatarKey: jobseekerProfile.avatarKey,
+					accountImage: user.image,
+					email: user.email,
+					phone: jobseekerProfile.mobileNumber,
+					location: jobseekerProfile.location,
+					targetRole: jobseekerProfile.jobTitle,
+					jobAlertsEnabled: jobseekerProfile.jobAlertsEnabled,
+					createdAt: jobseekerProfile.createdAt,
+				})
+				.from(jobseekerProfile)
+				.innerJoin(user, eq(jobseekerProfile.userId, user.id))
+				.orderBy(desc(jobseekerProfile.createdAt)),
+			// v1 keys applications and saved jobs by user, not profile.
+			db.select({ userId: application.userId, value: count() }).from(application).groupBy(application.userId),
+			db.select({ userId: savedJob.userId, value: count() }).from(savedJob).groupBy(savedJob.userId),
+			db
+				.select({ profileId: coverLetters.jobseekerProfileId, value: count() })
+				.from(coverLetters)
+				.groupBy(coverLetters.jobseekerProfileId),
+			db
+				.select({
+					profileId: videoPitches.jobseekerProfileId,
+					id: videoPitches.id,
+					mediaKey: videoPitches.mediaKey,
+					durationSeconds: videoPitches.durationSeconds,
+					visible: videoPitches.visible,
+					intro: videoPitches.intro,
+					updatedAt: videoPitches.updatedAt,
+				})
+				.from(videoPitches),
+		]);
+		const byKey = (list: { value: number }[], key: string) =>
+			new Map(list.map((r) => [(r as Record<string, unknown>)[key] as string, Number(r.value)]));
+		const applicationsByUser = byKey(applicationCounts, "userId");
+		const savedByUser = byKey(savedCounts, "userId");
+		const coverLettersByProfile = byKey(coverLetterCounts, "profileId");
+		const pitchByProfile = new Map(
+			(pitches as AnyDb[]).map((p) => {
+				const updatedAt = toIso(p.updatedAt);
+				return [
+					p.profileId as string,
+					{
+						id: p.id as string,
+						durationSeconds: p.durationSeconds as number,
+						visible: Boolean(p.visible),
+						intro: (p.intro as string | null) ?? null,
+						updatedAt,
+						videoUrl: `${mediaUrl(context.origin, p.mediaKey)}?v=${encodeURIComponent(updatedAt)}`,
+					},
+				];
+			}),
+		);
+		return (rows as AnyDb[]).map((r) => ({
+			id: r.id as string,
+			fullName: ((r.fullName as string) || (r.accountName as string) || "") as string,
+			avatarUrl: fileUrl(context.origin, r.avatarKey) ?? (r.accountImage as string | null) ?? null,
+			email: r.email as string,
+			phone: (r.phone as string | null) || null,
+			location: (r.location as string) ?? "",
+			targetRole: (r.targetRole as string | null) ?? "",
+			jobAlertsEnabled: Boolean(r.jobAlertsEnabled),
+			createdAt: toIso(r.createdAt),
+			applicationCount: applicationsByUser.get(r.userId) ?? 0,
+			savedJobCount: savedByUser.get(r.userId) ?? 0,
+			coverLetterCount: coverLettersByProfile.get(r.id) ?? 0,
+			videoPitch: pitchByProfile.get(r.id) ?? null,
+		}));
+	}),
+	// The redesign's Admins page (lib/superadmin-admins.ts) on v1's
+	// user.role: owners are SUPERADMIN_EMAILS (set on the server, can't be
+	// removed here, the only ones who can add or remove admins); admins are
+	// every other account with role "admin". v1 keeps no record of who
+	// granted the role or when, so the list doesn't show it.
+	listAdmins: adminProcedure.handler(async ({ context }) => {
+		return {
+			admins: await loadAdmins(context.db as AnyDb, context.origin, context.superadminOwnerEmails),
+			canManage: isOwner(context),
+		};
+	}),
+
+	addAdmin: adminProcedure.input(z.object({ email: z.string() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		if (!isOwner(context)) throw new ORPCError("FORBIDDEN", { message: "Only owners can add admins." });
+		const email = input.email.trim().toLowerCase();
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ORPCError("BAD_REQUEST", { message: "Enter a valid email." });
+		const [account] = (await db
+			.select({ id: user.id, role: user.role })
+			.from(user)
+			.where(sql`lower(${user.email}) = ${email}`)
+			.limit(1)) as { id: string; role: string | null }[];
+		// v1's role lives on the account, so the person must sign up first
+		// (the redesign could list an email ahead of sign-up).
+		if (!account) {
+			throw new ORPCError("NOT_FOUND", { message: "No account uses that email yet. Ask them to sign up first, then add them." });
+		}
+		if (account.role === "admin" && !context.superadminOwnerEmails.includes(email)) {
+			throw new ORPCError("CONFLICT", { message: "That person is already an admin." });
+		}
+		await db.update(user).set({ role: "admin" }).where(eq(user.id, account.id));
+		return { admins: await loadAdmins(db, context.origin, context.superadminOwnerEmails) };
+	}),
+
+	removeAdmin: adminProcedure.input(z.object({ userId: z.string() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		if (!isOwner(context)) throw new ORPCError("FORBIDDEN", { message: "Only owners can remove admins." });
+		const [account] = (await db
+			.select({ id: user.id, email: user.email, role: user.role })
+			.from(user)
+			.where(eq(user.id, input.userId))
+			.limit(1)) as { id: string; email: string; role: string | null }[];
+		if (!account || account.role !== "admin") throw new ORPCError("NOT_FOUND", { message: "That admin was already removed." });
+		if (context.superadminOwnerEmails.includes(account.email.toLowerCase())) {
+			throw new ORPCError("BAD_REQUEST", { message: "Owners are set on the server and can't be removed here." });
+		}
+		// Back to Better-Auth's default role; their employer or jobseeker account is untouched.
+		await db.update(user).set({ role: "user" }).where(eq(user.id, account.id));
+		return { admins: await loadAdmins(db, context.origin, context.superadminOwnerEmails) };
+	}),
+	// The redesign's getPlatformAiUsage (lib/ai-usage.ts) on v1's ai_usage:
+	// every AI call in the last 7 / 30 / 90 days by Malaysian day, by feature
+	// and by person, with estimated cost (the logged real cost when there is one).
+	aiUsage: adminProcedure.input(z.object({ days: z.union([z.literal(7), z.literal(30), z.literal(90)]) })).handler(
+		async ({ context, input }) => {
+			const db = context.db as AnyDb;
+			const days = input.days;
+			const since = sqliteTime(Date.now() - days * DAY);
+			const rows = (await db
+				.select({
+					// The Malaysian calendar day (UTC+8) of each call.
+					day: sql<string>`strftime('%Y-%m-%d', ${aiUsage.createdAt}, '+8 hours')`,
+					feature: aiUsage.feature,
+					provider: aiUsage.provider,
+					userId: aiUsage.userId,
+					rowCount: sql<number>`count(*)`,
+					promptTokens: sql<number>`coalesce(sum(${aiUsage.promptTokens}), 0)`,
+					completionTokens: sql<number>`coalesce(sum(${aiUsage.completionTokens}), 0)`,
+					totalTokens: sql<number>`coalesce(sum(${aiUsage.totalTokens}), 0)`,
+					callCount: sql<number>`coalesce(sum(${aiUsage.callCount}), 0)`,
+					cachedTokens: sql<number>`coalesce(sum(${aiUsage.cachedTokens}), 0)`,
+					actualCost: sql<number | null>`sum(${aiUsage.actualCostUsd})`,
+				})
+				.from(aiUsage)
+				.where(gt(aiUsage.createdAt, since))
+				.groupBy(sql`1`, aiUsage.feature, aiUsage.provider, aiUsage.userId)) as AnyDb[];
+
+			type Totals = { calls: number; tokens: number; costUsd: number };
+			const empty = (): Totals => ({ calls: 0, tokens: 0, costUsd: 0 });
+			const addTo = (t: Totals, calls: number, tokens: number, cost: number) => {
+				t.calls += calls;
+				t.tokens += tokens;
+				t.costUsd += cost;
+			};
+			const totals = empty();
+			const byDay = new Map<string, Totals>();
+			const byFeature = new Map<string, Totals>();
+			const byUser = new Map<string, Totals>();
+			for (const r of rows) {
+				// "none" = a no-op lookup that never reached a provider; "stub" = dev sample data.
+				if (!r.provider || r.provider === "none" || r.provider === "stub") continue;
+				const calls = r.provider === "perplexity" ? Number(r.callCount) : Number(r.rowCount);
+				const tokens = Number(r.totalTokens);
+				const cost =
+					r.actualCost ??
+					estimateCostUsd(r.provider, Number(r.promptTokens), Number(r.completionTokens), calls, Number(r.cachedTokens)) ??
+					0;
+				addTo(totals, calls, tokens, cost);
+				for (const [map, key] of [
+					[byDay, r.day as string],
+					[byFeature, r.feature as string],
+					[byUser, (r.userId as string | null) ?? ""],
+				] as const) {
+					if (!map.has(key)) map.set(key, empty());
+					addTo(map.get(key)!, calls, tokens, cost);
+				}
+			}
+
+			// Every day in the window, including quiet ones, oldest first.
+			const series: ({ day: string } & Totals)[] = [];
+			const todayMy = Date.now() + 8 * 60 * 60 * 1000;
+			for (let i = days - 1; i >= 0; i--) {
+				const d = new Date(todayMy - i * DAY).toISOString().slice(0, 10);
+				series.push({ day: d, ...(byDay.get(d) ?? empty()) });
+			}
+
+			// Top 10 people, with who they are. v1 has no single role column:
+			// an admin, someone on a company team (employer) or a jobseeker.
+			const top = [...byUser.entries()]
+				.map(([userId, t]) => ({ userId, ...t }))
+				.sort((a, b) => b.costUsd - a.costUsd || b.calls - a.calls)
+				.slice(0, 10);
+			const ids = top.map((u) => u.userId).filter(Boolean);
+			const [people, memberIds, profileIds] = ids.length
+				? await Promise.all([
+						db.select({ id: user.id, email: user.email, name: user.name, role: user.role }).from(user).where(inArray(user.id, ids)) as Promise<
+							AnyDb[]
+						>,
+						db.select({ userId: member.userId }).from(member).where(inArray(member.userId, ids)) as Promise<AnyDb[]>,
+						db
+							.select({ userId: jobseekerProfile.userId, fullName: jobseekerProfile.fullName })
+							.from(jobseekerProfile)
+							.where(inArray(jobseekerProfile.userId, ids)) as Promise<AnyDb[]>,
+					])
+				: [[], [], []];
+			const personById = new Map(people.map((p: AnyDb) => [p.id as string, p]));
+			const employers = new Set(memberIds.map((m: AnyDb) => m.userId as string));
+			const seekerNames = new Map(profileIds.map((p: AnyDb) => [p.userId as string, (p.fullName as string) || ""]));
+
+			return {
+				days,
+				totals,
+				today: series[series.length - 1]!,
+				series,
+				features: [...byFeature.entries()]
+					.map(([feature, t]) => ({ feature, ...t }))
+					.sort((a, b) => b.costUsd - a.costUsd || b.calls - a.calls),
+				topUsers: top.map((u) => {
+					const person = personById.get(u.userId);
+					const role: "admin" | "employer" | "jobseeker" | null = !person
+						? null
+						: person.role === "admin"
+							? "admin"
+							: employers.has(u.userId)
+								? "employer"
+								: seekerNames.has(u.userId)
+									? "jobseeker"
+									: null;
+					return {
+						...u,
+						email: (person?.email as string | undefined) ?? null,
+						name: ((person?.name as string | undefined) || seekerNames.get(u.userId) || null) as string | null,
+						role,
+					};
+				}),
+			};
+		},
+	),
+	// The redesign's Welcome Popup page (api/superadmin/welcome-images):
+	// replace a landing page's popup image, or go back to the built-in one.
+	welcomeImages: adminProcedure.handler(async ({ context }) => getWelcomeImages(context.db as AnyDb, context.origin)),
+
+	setWelcomeImage: adminProcedure
+		.input(z.object({ role: z.enum(WELCOME_ROLES), image: z.instanceof(File) }))
+		.handler(async ({ context, input }) => {
+			const file = input.image;
+			if (!file || file.size === 0) throw new ORPCError("BAD_REQUEST", { message: "Choose an image to upload." });
+			if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new ORPCError("BAD_REQUEST", { message: "Upload a JPG, PNG or WebP image." });
+			if (file.size > WELCOME_IMAGE_MAX_BYTES) {
+				throw new ORPCError("PAYLOAD_TOO_LARGE", { message: "That image is too large (max 10 MB)." });
+			}
+			if (!context.storage) throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "File storage isn't set up." });
+			await setWelcomeImage(context.db as AnyDb, context.storage, input.role, new Uint8Array(await file.arrayBuffer()), file.type);
+			return getWelcomeImages(context.db as AnyDb, context.origin);
+		}),
+
+	resetWelcomeImage: adminProcedure.input(z.object({ role: z.enum(WELCOME_ROLES) })).handler(async ({ context, input }) => {
+		await resetWelcomeImage(context.db as AnyDb, context.storage, input.role);
+		return getWelcomeImages(context.db as AnyDb, context.origin);
+	}),
+	// The redesign's Matching page (lib/match-map.ts, api/superadmin/matching/*):
+	// the map of every live job × jobseeker, then one job against every
+	// jobseeker, or one jobseeker against every live job, with the why.
+	matchMap: adminProcedure.handler(async ({ context }) => getMatchMap(context.db as AnyDb, context.origin)),
+
+	matchJob: adminProcedure.input(z.object({ jobId: z.string() })).handler(async ({ context, input }) => {
+		const detail = await getPostingMatchDetail(context.db as AnyDb, context.origin, input.jobId);
+		if (!detail) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+		return detail;
+	}),
+
+	matchSeeker: adminProcedure.input(z.object({ seekerId: z.string() })).handler(async ({ context, input }) => {
+		const detail = await getSeekerMatchDetail(context.db as AnyDb, context.origin, input.seekerId);
+		if (!detail) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+		return detail;
+	}),
+	// The redesign's Themes page (lib/site-themes.ts, api/superadmin/themes/*):
+	// a look for one side of the site — colours, a banner and an effect.
+	themes: adminProcedure.handler(async ({ context }) => listThemes(context.db as AnyDb, context.origin)),
+
+	// A new, switched-off theme; presetKey null starts from the current design.
+	createTheme: adminProcedure
+		.input(z.object({ audience: z.enum(THEME_AUDIENCES), presetKey: z.string().nullable() }))
+		.handler(async ({ context, input }) => {
+			if (input.presetKey !== null && !findPreset(input.presetKey)) {
+				throw new ORPCError("BAD_REQUEST", { message: "That ready-made theme doesn't exist." });
+			}
+			const db = context.db as AnyDb;
+			const theme = await createTheme(db, context.origin, input.audience, input.presetKey, context.session.user.id);
+			return { theme, themes: await listThemes(db, context.origin) };
+		}),
+
+	// Save the editor: name, colours, banner text/link, effect.
+	updateTheme: adminProcedure.input(z.object({ id: z.string(), theme: z.unknown() })).handler(async ({ context, input }) => {
+		const parsed = parseThemeInput(input.theme);
+		if ("error" in parsed) throw new ORPCError("BAD_REQUEST", { message: parsed.error });
+		const db = context.db as AnyDb;
+		const theme = await updateTheme(db, context.origin, input.id, parsed.value);
+		if (!theme) throw new ORPCError("NOT_FOUND", { message: "That theme no longer exists." });
+		return { theme, themes: await listThemes(db, context.origin) };
+	}),
+
+	// A live theme can be deleted too — its side goes back to the default design.
+	deleteTheme: adminProcedure.input(z.object({ id: z.string() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		if (!(await deleteTheme(db, context.storage, input.id))) {
+			throw new ORPCError("NOT_FOUND", { message: "That theme no longer exists." });
+		}
+		return { themes: await listThemes(db, context.origin) };
+	}),
+
+	// The on/off switch — turning one on turns off whichever was live on the same side.
+	setThemeActive: adminProcedure.input(z.object({ id: z.string(), active: z.boolean() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		try {
+			const theme = await setThemeActive(db, context.origin, input.id, input.active);
+			if (!theme) throw new ORPCError("NOT_FOUND", { message: "That theme no longer exists." });
+		} catch (err) {
+			if (err instanceof ORPCError) throw err;
+			// Two switches flipped at the same moment — the one-live-per-side index wins.
+			throw new ORPCError("CONFLICT", { message: "Another theme was just turned on — refresh and try again." });
+		}
+		return { themes: await listThemes(db, context.origin) };
+	}),
+
+	// The small picture beside the banner text (JPG, PNG or WebP).
+	setThemeBannerImage: adminProcedure
+		.input(z.object({ id: z.string(), image: z.instanceof(File) }))
+		.handler(async ({ context, input }) => {
+			const file = input.image;
+			if (!file || file.size === 0) throw new ORPCError("BAD_REQUEST", { message: "Choose an image to upload." });
+			if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new ORPCError("BAD_REQUEST", { message: "Upload a JPG, PNG or WebP image." });
+			if (file.size > THEME_BANNER_IMAGE_MAX_BYTES) {
+				throw new ORPCError("PAYLOAD_TOO_LARGE", { message: "That image is too large (max 5 MB)." });
+			}
+			if (!context.storage) throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "File storage isn't set up." });
+			const db = context.db as AnyDb;
+			const theme = await setThemeBannerImage(
+				db,
+				context.storage,
+				context.origin,
+				input.id,
+				new Uint8Array(await file.arrayBuffer()),
+				file.type,
+			);
+			if (!theme) throw new ORPCError("NOT_FOUND", { message: "That theme no longer exists." });
+			return { theme, themes: await listThemes(db, context.origin) };
+		}),
+
+	removeThemeBannerImage: adminProcedure.input(z.object({ id: z.string() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		const theme = await removeThemeBannerImage(db, context.storage, context.origin, input.id);
+		if (!theme) throw new ORPCError("NOT_FOUND", { message: "That theme no longer exists." });
+		return { theme, themes: await listThemes(db, context.origin) };
+	}),
 };

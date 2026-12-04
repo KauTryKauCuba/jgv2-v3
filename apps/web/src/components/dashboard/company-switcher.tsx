@@ -101,6 +101,7 @@ export function CompanySwitcher({ collapsed = false }: { collapsed?: boolean }) 
 	return (
 		<div
 			ref={menuRef}
+			data-db="employer.companySwitcher"
 			className={`emp-company-switcher relative shrink-0 rounded-[14px] border border-[#EAEDF2] bg-white py-[22px] ${
 				collapsed ? "xl:h-[150px] xl:px-[6px]" : "px-[22px]"
 			}`}
@@ -254,6 +255,7 @@ export function AddCompanyButton() {
 	return (
 		<button
 			type="button"
+			data-db="employer.addCompany"
 			disabled={!canAdd}
 			title={canAdd ? undefined : t("companySwitcher.atLimit", { limit: limit?.limit ?? 0 })}
 			onClick={() => guardNavigation(() => navigate({ to: "/employer/companies/new" }))}

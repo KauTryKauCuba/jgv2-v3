@@ -18,7 +18,10 @@
 		"LOGO_DEV_API_KEY": "",
 		"TWILIO_API_KEY_SID": "",
 		"TWILIO_API_KEY_SECRET": "",
-		"TWILIO_VERIFY_SERVICE_SID": ""
+		"TWILIO_VERIFY_SERVICE_SID": "",
+		// Superadmin owners (comma-separated emails): who can add and remove
+		// admins on /superadmin/admins.
+		"SUPERADMIN_EMAILS": ""
 	},
 	// Local dev uses a local D1 database. Replace database_id with the real
 	// Cloudflare D1 id before deploying.

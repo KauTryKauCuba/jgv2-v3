@@ -153,7 +153,7 @@ export function JobseekerApplicationsView() {
             </div>
 
             <div className="mt-[24px]">
-              <p className="text-sm text-[#141B2E]">{t("myApplications.all")}</p>
+              <p data-db="jobseeker.applications.list" className="text-sm text-[#141B2E]">{t("myApplications.all")}</p>
               {responseError && <p className="mt-[6px] text-xs text-red-500">{responseError}</p>}
 
               {rows.length === 0 ? (
@@ -247,7 +247,7 @@ export function JobseekerApplicationsView() {
                             {details.notes && <p className="mt-[4px] text-xs text-[#4B5468]">{details.notes}</p>}
 
                             {responseStatus === "pending" && (
-                              <div className="mt-[10px] flex flex-wrap gap-[6px]">
+                              <div data-db="jobseeker.applications.interview" className="mt-[10px] flex flex-wrap gap-[6px]">
                                 <button
                                   type="button"
                                   disabled={busy}
@@ -286,6 +286,7 @@ export function JobseekerApplicationsView() {
                                   <button
                                     type="button"
                                     disabled={busy || !interviewTimeHasPassed}
+                                    data-db="jobseeker.applications.interview"
                                     onClick={() => confirmAttendance(application.id)}
                                     className="flex h-[30px] items-center justify-center rounded-full bg-brand-gold-dark px-[14px] text-sm text-[#141B2E] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                                   >

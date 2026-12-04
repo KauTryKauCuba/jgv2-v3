@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,7 @@ import {
 import { Navbar } from "@/components/landing/navbar";
 import { useCenterActiveTab } from "@/hooks/use-center-active-tab";
 import { showComingSoon } from "@/lib/coming-soon";
+import { orpc } from "@/utils/orpc";
 
 export type SuperadminNavKey =
   | "overview"
@@ -42,23 +44,16 @@ const NAV_PENDING_TIMEOUT_MS = 10_000;
 const NAV_ITEMS = [
   { key: "overview", href: "/superadmin/dashboard", icon: HomeIcon, ready: true },
   { key: "job-postings", href: "/superadmin/job-postings", icon: BriefcaseIcon, ready: true },
-  // TODO(route): /superadmin/jobseekers
-  { key: "jobseekers", href: "/superadmin/jobseekers", icon: UserIcon, ready: false },
+  { key: "jobseekers", href: "/superadmin/jobseekers", icon: UserIcon, ready: true },
   { key: "employers", href: "/superadmin/employers", icon: UsersIcon, ready: true },
-  // TODO(route): /superadmin/matching
-  { key: "matching", href: "/superadmin/matching", icon: ConnectionsIcon, ready: false },
+  { key: "matching", href: "/superadmin/matching", icon: ConnectionsIcon, ready: true },
   { key: "company-ads", href: "/superadmin/company-ads", icon: MegaphoneIcon, ready: true },
   { key: "job-ads", href: "/superadmin/job-ads", icon: ImageIcon, ready: true },
-  // TODO(route): /superadmin/welcome-popup
-  { key: "welcome-popup", href: "/superadmin/welcome-popup", icon: StarIcon, ready: false },
-  // TODO(route): /superadmin/themes
-  { key: "themes", href: "/superadmin/themes", icon: PaletteIcon, ready: false },
-  // TODO(route): /superadmin/campaigns
-  { key: "campaigns", href: "/superadmin/campaigns", icon: GiftIcon, ready: false },
-  // TODO(route): /superadmin/ai-usage
-  { key: "ai-usage", href: "/superadmin/ai-usage", icon: TrendUpIcon, ready: false },
-  // TODO(route): /superadmin/admins
-  { key: "admins", href: "/superadmin/admins", icon: UserCheckIcon, ready: false },
+  { key: "welcome-popup", href: "/superadmin/welcome-popup", icon: StarIcon, ready: true },
+  { key: "themes", href: "/superadmin/themes", icon: PaletteIcon, ready: true },
+  { key: "campaigns", href: "/superadmin/campaigns", icon: GiftIcon, ready: true },
+  { key: "ai-usage", href: "/superadmin/ai-usage", icon: TrendUpIcon, ready: true },
+  { key: "admins", href: "/superadmin/admins", icon: UserCheckIcon, ready: true },
 ] as const satisfies readonly { key: SuperadminNavKey; href: string; icon: unknown; ready: boolean }[];
 
 /**
@@ -67,9 +62,8 @@ const NAV_ITEMS = [
  * /superadmin route layout swaps the brand-teal-* colours) so it's never
  * mistaken for the employer side.
  *
- * Not in v3 yet: the number of campaign rewards waiting for approval beside
- * "Campaigns" (the redesign fetches /api/superadmin/campaigns/pending-count)
- * — campaigns don't exist in v3, so there's no badge.
+ * Beside "Campaigns": how many rewards are waiting for a superadmin
+ * (campaigns.pendingCount — the redesign's /api/superadmin/campaigns/pending-count).
  */
 export function SuperadminDashboardShell({
   active,
@@ -89,6 +83,8 @@ export function SuperadminDashboardShell({
   const barRef = useCenterActiveTab<HTMLElement>();
   const routerLoading = useRouterState({ select: (s) => s.status === "pending" });
   const [clickedKey, setClickedKey] = useState<SuperadminNavKey | null>(null);
+  const pendingQuery = useQuery({ ...orpc.campaigns.pendingCount.queryOptions(), meta: { suppressErrorToast: true } });
+  const pendingRewards = pendingQuery.data?.count ?? 0;
   useEffect(() => {
     if (clickedKey === null) return;
     const timer = setTimeout(() => setClickedKey(null), NAV_PENDING_TIMEOUT_MS);
@@ -128,6 +124,14 @@ export function SuperadminDashboardShell({
               >
                 <NavLinkIcon icon={item.icon} pending={routerLoading && clickedKey === item.key} />
                 {t(`superadmin.nav.${item.key}`)}
+                {item.key === "campaigns" && pendingRewards > 0 && (
+                  <span
+                    className="ml-auto rounded-full bg-brand-teal-dark px-[7px] py-[1px] text-[11px] text-white"
+                    aria-label={t("campaigns.waitingBadge", { count: pendingRewards })}
+                  >
+                    {pendingRewards}
+                  </span>
+                )}
               </a>
             ))}
           </aside>

@@ -254,7 +254,7 @@ export function AiInterviewPanel({
     if (!canSend) return null;
     return (
       <div className="rounded-[14px] border border-[#BFEAEC] bg-[#F2FCFC] p-[14px]" data-testid="ai-interview-panel">
-        <p className="text-xs text-[#141B2E]">{t("aiInterview.panel.title")}</p>
+        <p data-db="employer.aiInterview" className="text-xs text-[#141B2E]">{t("aiInterview.panel.title")}</p>
         <p className="mt-[4px] text-xs leading-[18px] text-[#4B5468]">
           {t("aiInterview.panel.pitch", { name: nameOr("aiInterview.panel.thisApplicant") })}
         </p>
@@ -284,7 +284,7 @@ export function AiInterviewPanel({
   return (
     <div className="rounded-[14px] border border-[#BFEAEC] bg-[#F2FCFC] p-[14px]" data-testid="ai-interview-panel">
       <div className="flex flex-wrap items-center justify-between gap-[8px]">
-        <p className="text-xs text-[#141B2E]">{t("aiInterview.panel.title")}</p>
+        <p data-db="employer.aiInterview" className="text-xs text-[#141B2E]">{t("aiInterview.panel.title")}</p>
         <span className={`rounded-full px-[10px] py-[2px] text-xs ${statusTone}`} data-testid="ai-interview-status">
           {t(`aiInterview.status.${interview.status}`)}
         </span>

@@ -215,7 +215,7 @@ export function EmployerJobAdsView({ data }: { data: AdsPageData }) {
             <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
               <div className="rounded-[19px] bg-white p-[16px] text-left sm:p-[22px]">
                 <div className="flex flex-wrap items-center justify-between gap-[8px]">
-                  <h2 className="text-xl font-semibold text-[#141B2E]">{t("advertisement.job.bookingsTitle")}</h2>
+                  <h2 data-db="employer.ads.jobAd" className="text-xl font-semibold text-[#141B2E]">{t("advertisement.job.bookingsTitle")}</h2>
                   <span className="text-xs text-[#9AA3B2]">
                     {t("advertisement.activeCount", { used: ownBookings.length, max: rules.maxActivePerCompany })}
                   </span>
@@ -365,7 +365,7 @@ export function EmployerJobAdsView({ data }: { data: AdsPageData }) {
                   <div className="mt-[18px] flex gap-[12px]">
                     <StepNumber n={1} />
                     <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
-                      <p className="text-sm text-[#141B2E]">
+                      <p data-db="employer.ads.jobAd" className="text-sm text-[#141B2E]">
                         {t("advertisement.job.jobLabel")} <span className="text-[#E5484D]">*</span>
                       </p>
                       {jobs.length === 0 ? (
@@ -397,7 +397,7 @@ export function EmployerJobAdsView({ data }: { data: AdsPageData }) {
                   <div className="mt-[16px] flex gap-[12px]">
                     <StepNumber n={2} />
                     <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
-                      <p className="text-sm text-[#141B2E]">
+                      <p data-db="employer.ads.media" className="text-sm text-[#141B2E]">
                         {t("advertisement.job.artworkLabel")} <span className="text-[#E5484D]">*</span>
                       </p>
                       <input

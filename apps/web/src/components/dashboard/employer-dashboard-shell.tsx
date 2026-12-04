@@ -10,6 +10,7 @@ import {
   BuildingIcon,
   CalendarIcon,
   ChevronDownIcon,
+  GiftIcon,
   HomeIcon,
   MegaphoneIcon,
   UserIcon,
@@ -18,6 +19,8 @@ import {
 import { Navbar } from "@/components/landing/navbar";
 import { useCenterActiveTab } from "@/hooks/use-center-active-tab";
 import { showComingSoon } from "@/lib/coming-soon";
+import { PhoneVerifyBanner } from "@/components/rewards/phone-verify-banner";
+import { RewardPopup } from "@/components/rewards/reward-popup";
 import { CompanySwitcher } from "./company-switcher";
 import { SampleDataBanner } from "./sample-data-banner";
 import { orpc } from "@/utils/orpc";
@@ -31,7 +34,8 @@ export type EmployerNavKey =
   | "company"
   | "advertisement"
   | "team"
-  | "profile";
+  | "profile"
+  | "rewards";
 
 // Remembered per browser, like the redesign.
 const SIDEBAR_COLLAPSED_KEY = "jobgiga:employerSidebarCollapsed";
@@ -49,6 +53,8 @@ const NAV_ITEMS = [
   { key: "team", href: "/employer/team", icon: UsersIcon, ready: true },
   { key: "profile", href: "/employer/profile", icon: UserIcon, ready: true },
 ] as const;
+// Only once someone has a campaign reward. Rewards belong to the person, so every team role sees it.
+const REWARDS_ITEM = { key: "rewards", href: "/employer/rewards", icon: GiftIcon, ready: true } as const;
 
 // Hiring managers work on their assigned jobs only; Panel members only on
 // the interviews they're on (the pages themselves enforce the same).
@@ -67,9 +73,11 @@ function Sidebar({
   canManage,
   collapsed,
   onToggleCollapsed,
+  hasRewards,
 }: {
   active: EmployerNavKey;
   canManage: boolean;
+  hasRewards: boolean;
   // Icon-only, xl+ only — below that it's already the compact pill row.
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -91,7 +99,10 @@ function Sidebar({
   const membershipQuery = useQuery({ ...orpc.team.myMembership.queryOptions(), meta: { suppressErrorToast: true } });
   const teamRole: TeamRole | null = membershipQuery.data?.role ?? (canManage ? null : "panel");
   const allowed = teamRole ? LIMITED_NAV[teamRole] : undefined;
-  const items = allowed ? NAV_ITEMS.filter((item) => allowed.includes(item.key)) : NAV_ITEMS;
+  const baseItems: readonly { key: EmployerNavKey; href: string; icon: typeof HomeIcon; ready: boolean }[] = allowed
+    ? NAV_ITEMS.filter((item) => allowed.includes(item.key))
+    : NAV_ITEMS;
+  const items = hasRewards ? [...baseItems, REWARDS_ITEM] : baseItems;
   const itemClass = (selected: boolean) =>
     `${NAV_ITEM} ${selected ? `${NAV_ITEM_SELECTED} animate-fade-in-up` : ""} ${collapsed ? "xl:justify-center xl:px-0" : ""}`;
 
@@ -156,10 +167,11 @@ function readCollapsed() {
  * colour. v3 is a single-page app, so the collapsed state is read before
  * the first paint without the redesign's before-paint script.
  *
- * Not in v3 yet (they come with their own pages and features): the AI
- * assistant bar and its Dashboard / Chat switch, the company switcher (it
- * only shows for someone in more than one company), the "Get sample data"
- * and phone-verify bars, the reward popup and "My Rewards".
+ * Under the navbar: the "Get sample data" bar, then the "Verify your phone
+ * number" bar (with a campaign's reward, if one runs), and the reward popup;
+ * "My Rewards" joins the sidebar once someone has a reward (rewards.hints).
+ *
+ * Not in v3 yet: the AI assistant bar and its Dashboard / Chat switch.
  */
 export function EmployerDashboardShell({
   active,
@@ -194,6 +206,12 @@ export function EmployerDashboardShell({
   }, []);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readCollapsed);
+  const hintsQuery = useQuery({
+    ...orpc.rewards.hints.queryOptions({ input: { audience: "employer" } }),
+    meta: { suppressErrorToast: true },
+  });
+  const hints = hintsQuery.data;
+  const hasRewards = !!hints?.hasRewards || active === "rewards";
   function toggleSidebarCollapsed() {
     setSidebarCollapsed((prev) => {
       const next = !prev;
@@ -214,6 +232,8 @@ export function EmployerDashboardShell({
         </div>
         {/* The redesign's "Get sample data" bar: below the navbar, not sticky. */}
         <SampleDataBanner />
+        <PhoneVerifyBanner role="employer" show={!!hints?.showVerifyBar} offer={hints?.verifyOffer ?? null} />
+        <RewardPopup reward={hints?.popup} />
 
         <div className="flex flex-1 flex-col">
           <div className="app-shell pt-[20px]">
@@ -235,6 +255,7 @@ export function EmployerDashboardShell({
                   canManage={canManage}
                   collapsed={sidebarCollapsed}
                   onToggleCollapsed={toggleSidebarCollapsed}
+                  hasRewards={hasRewards}
                 />
               </div>
 

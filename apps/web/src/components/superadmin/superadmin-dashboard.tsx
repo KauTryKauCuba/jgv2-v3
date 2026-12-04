@@ -10,7 +10,7 @@ type Tile = {
   label: string;
   value: string | number;
   urgent?: boolean;
-  href?: "/superadmin/job-postings" | "/superadmin/employers";
+  href?: "/superadmin/job-postings" | "/superadmin/employers" | "/superadmin/jobseekers" | "/superadmin/ai-usage";
   hash?: string;
 };
 
@@ -72,8 +72,7 @@ export function SuperadminDashboard() {
           href: "/superadmin/employers",
           hash: "deletion-requests",
         },
-        // TODO(route): /superadmin/jobseekers — link this tile once the page exists.
-        { label: t("superadmin.dashboard.tiles.jobseekers"), value: data.jobseekers },
+        { label: t("superadmin.dashboard.tiles.jobseekers"), value: data.jobseekers, href: "/superadmin/jobseekers" },
       ]
     : [];
 
@@ -89,12 +88,10 @@ export function SuperadminDashboard() {
           urgent: data.waitingLong > 0,
           href: "/superadmin/employers",
         },
-        // TODO(route): /superadmin/jobseekers — link this tile once the page exists.
-        { label: t("superadmin.dashboard.tiles.videoPitches"), value: data.videoPitches },
+        { label: t("superadmin.dashboard.tiles.videoPitches"), value: data.videoPitches, href: "/superadmin/jobseekers" },
         { label: t("superadmin.dashboard.tiles.savedJobs"), value: data.savedJobs },
         { label: t("superadmin.dashboard.tiles.coverLetters"), value: data.coverLetters },
-        // TODO(route): /superadmin/ai-usage — link this tile once the page exists.
-        { label: t("superadmin.dashboard.tiles.aiCost"), value: `$${data.aiCostUsd.toFixed(2)}` },
+        { label: t("superadmin.dashboard.tiles.aiCost"), value: `$${data.aiCostUsd.toFixed(2)}`, href: "/superadmin/ai-usage" },
       ]
     : [];
 

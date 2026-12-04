@@ -28,3 +28,9 @@ export * from "./ads";
 export * from "./jobseeker-tools";
 // The redesign's video pitches and AI interviews, in v1's style (see video-interviews.ts).
 export * from "./video-interviews";
+// v1's key/value settings (the redesign's site_settings — see app-settings.ts).
+export * from "./app-settings";
+// The redesign's site themes, in v1's style (see site-themes.ts).
+export * from "./site-themes";
+// The redesign's reward campaigns, in v1's style (see campaigns.ts).
+export * from "./campaigns";

@@ -87,7 +87,7 @@ export function SidebarResumeCard({ initialResume }: { initialResume: { fileName
   const reading = t("dashboard.resume.reading", { seconds: (elapsedMs / 1000).toFixed(1) });
 
   return (
-    <div className={`w-full ${gradientFrameClass("gold")}`}>
+    <div data-db="jobseeker.resume" className={`w-full ${gradientFrameClass("gold")}`}>
       <div className="rounded-[19px] bg-white p-[16px] text-left">
         <h2 className="text-xs font-semibold text-[#141B2E]">{t("dashboard.resume.title")}</h2>
         <p className="mt-[3px] text-xs leading-[16px] text-[#4B5468]">{t("dashboard.resume.subtitle")}</p>

@@ -1577,7 +1577,8 @@
       "coverLetters": "Cover Letters",
       "resumeDesigner": "Resume Designer",
       "resumeReview": "Resume Review",
-      "profile": "My Profile"
+      "profile": "My Profile",
+      "rewards": "My Rewards"
     },
     "employerNav": {
       "overview": "Dashboard",
@@ -1588,7 +1589,8 @@
       "advertisement": "Advertisement",
       "team": "Team",
       "profile": "My Profile",
-      "myJobs": "My jobs"
+      "myJobs": "My jobs",
+      "rewards": "My Rewards"
     },
     "status": {
       "applied": "Applied",
@@ -2534,6 +2536,529 @@
         "cancel": "Cancel booking"
       },
       "keep": "Keep it"
+    },
+    "jobseekers": {
+      "subheading": "Every jobseeker account on the platform — and which features they're using.",
+      "allTitle": "All jobseekers",
+      "withPitchCount_one": "{{count}} with a video pitch",
+      "withPitchCount_other": "{{count}} with a video pitch",
+      "searchPlaceholder": "Search by name, email, phone, role or location...",
+      "searchLabel": "Search jobseekers",
+      "show": "Show",
+      "filter": {
+        "all": "All jobseekers",
+        "pitch": "With a video pitch",
+        "noApplications": "Haven't applied yet"
+      },
+      "none": "No jobseekers have signed up yet.",
+      "noMatch": "No jobseekers match these filters.",
+      "noTargetRole": "No target role set",
+      "noLocation": "Location not set",
+      "videoPitch": "Video pitch ({{duration}})",
+      "hidden": "hidden",
+      "saved_one": "{{count}} saved",
+      "saved_other": "{{count}} saved",
+      "coverLetters_one": "{{count}} cover letter",
+      "coverLetters_other": "{{count}} cover letters",
+      "alertsOn": "Job alerts on",
+      "alertsOff": "Job alerts off",
+      "applications_one": "{{count}} application",
+      "applications_other": "{{count}} applications",
+      "joined": "Joined {{date}}",
+      "pitchTitle": "{{name}}'s video pitch",
+      "moderationNote": "Moderation view — watching here is never shown to the jobseeker or counted as an employer view.",
+      "hiddenNote": "This pitch is currently hidden from employers."
+    },
+    "admins": {
+      "subheading": "Who can use this superadmin panel. Owners are set on the server and can add or remove admins; admins can use everything else.",
+      "addTitle": "Add an admin",
+      "addHint": "They'll have full access to this panel, except adding or removing admins. They need a JobGiga account with this exact email — it works on their next page load.",
+      "emailLabel": "Admin email",
+      "addButton": "Add admin",
+      "saving": "Saving…",
+      "added": "{{email}} now has superadmin access.",
+      "error": "Something went wrong — please try again.",
+      "ownersOnly": "Only owners can add or remove admins.",
+      "count_one": "{{count}} person has access",
+      "count_other": "{{count}} people have access",
+      "owner": "Owner",
+      "admin": "Admin",
+      "you": "(you)",
+      "hasAccount": "Has an account",
+      "noAccount": "No account yet — they need to sign up with this email",
+      "notAdminYet": "Not an admin yet — run admin:grant for this email",
+      "ownerNote": "Set on the server — can't be removed here",
+      "remove": "Remove",
+      "removeLabel": "Remove admin",
+      "removeTitle": "Remove admin access?",
+      "removeBody": "{{name}} will lose access to the superadmin panel on their next page load. Their own employer or jobseeker account isn't affected.",
+      "removeConfirm": "Remove access"
+    },
+    "aiUsage": {
+      "subheading": "Every AI call across the platform — what it's used for, who uses it most, and roughly what it costs.",
+      "rangeDays_one": "{{count}} day",
+      "rangeDays_other": "{{count}} days",
+      "tiles": {
+        "cost": "Estimated cost · last {{days}} days",
+        "calls": "AI calls · last {{days}} days",
+        "tokens": "Tokens · last {{days}} days",
+        "today": "Today"
+      },
+      "calls_one": "{{count}} call",
+      "calls_other": "{{count}} calls",
+      "costPerDay": "Estimated cost per day",
+      "callsPerDay": "AI calls per day",
+      "today": "Today",
+      "byFeature": "By feature",
+      "topUsers": "Top users",
+      "none": "No AI calls in this period.",
+      "deletedAccount": "Deleted account",
+      "roles": {
+        "admin": "admin",
+        "employer": "employer",
+        "jobseeker": "jobseeker"
+      },
+      "note": "Costs are estimates from published list prices (MiMo's rate is unverified) — check each provider's own dashboard for real spend. A company lookup also counts its Perplexity web searches.",
+      "features": {
+        "company_lookup": "Company lookup",
+        "job_posting_suggestion": "Job posting writer",
+        "salary_suggestion": "Salary suggestions",
+        "salary_insight": "Salary insight",
+        "resume_parse": "Resume parsing",
+        "skill_suggestion": "Skill suggestions",
+        "match_scoring": "Match scoring",
+        "cover_letter": "Cover letters",
+        "poster_generation": "Poster generation",
+        "assistant_chat": "AI assistant chat",
+        "ai_interview_questions": "AI interview questions",
+        "ai_interview_transcription": "AI interview transcription",
+        "ai_interview_scoring": "AI interview scoring",
+        "resume_review": "Resume review"
+      }
+    },
+    "welcome": {
+      "subheading": "The square image that welcomes signed-out visitors to the employer and jobseeker landing pages (shown once per browser).",
+      "title": {
+        "employer": "Employer page",
+        "jobseeker": "Jobseeker page"
+      },
+      "custom": "Custom image · updated {{date}}",
+      "default": "Default image",
+      "viewPage": "View page",
+      "imageAlt": "{{title}} welcome image",
+      "saving": "Saving…",
+      "upload": "Upload new image",
+      "reset": "Reset to default",
+      "keep": "Keep current image",
+      "hint": "Square (1:1) works best — other shapes are cropped from the centre. JPG, PNG or WebP, up to 10 MB. Keep the top-right corner clear for the close button.",
+      "wrongType": "Upload a JPG, PNG or WebP image.",
+      "tooLarge": "That image is too large (max 10 MB).",
+      "error": "Something went wrong — please try again.",
+      "resetTitle": "Reset to the default image?",
+      "resetBody": {
+        "employer": "The employer page's welcome popup goes back to the built-in picture, and the uploaded one is deleted.",
+        "jobseeker": "The jobseeker page's welcome popup goes back to the built-in picture, and the uploaded one is deleted."
+      }
+    },
+    "matching": {
+      "subheading": "How live jobs and jobseekers connect — the same match score jobseekers see on job pages and in job alerts.",
+      "tiles": {
+        "jobs": "Live jobs",
+        "seekers": "Jobseekers",
+        "connections": "Connections at {{score}}%+",
+        "strong": "Strong ({{score}}%+, alert-level)"
+      },
+      "showFrom": "Show matches from",
+      "hideSample": "Hide sample data",
+      "sample": "sample",
+      "mapTitle": "Connection map",
+      "below": "below {{score}}%",
+      "mapHint": "Hover a job or jobseeker to trace their connections. Click (or tap) a job, a jobseeker or a line to see why they match.",
+      "sampleHidden_one": "No real live jobs yet — {{count}} sample job is hidden.",
+      "sampleHidden_other": "No real live jobs yet — {{count}} sample jobs are hidden.",
+      "showSample": "Show sample data",
+      "noLiveJobs": "No live jobs to match yet.",
+      "lineTitle": "{{score}}% match",
+      "noSeekerMatches": "No jobseeker matches at {{score}}%+.",
+      "showingAll": "Showing all {{count}} connected jobseekers.",
+      "showingStrongest": "Showing the {{shown}} strongest of {{count}} connected jobseekers.",
+      "showStrongest": "Show strongest {{count}}",
+      "showAll": "Show all",
+      "explorer": "Match explorer",
+      "explorerHint": "Pick a job to see every jobseeker ranked and why — or click a jobseeker on the map to see every job they match.",
+      "liveJobs": "Live jobs",
+      "noLiveJobsNow": "No live jobs right now.",
+      "pending": "Pending review",
+      "pendingHint": "— preview who they'd match before you approve them",
+      "scoringJob": "Scoring every jobseeker for this job…",
+      "scoringSeeker": "Scoring every live job for this jobseeker…",
+      "jobLoadError": "Couldn't load this job's matches. Try again.",
+      "seekerLoadError": "Couldn't load this jobseeker's matches. Try again.",
+      "tryAgain": "Try again",
+      "pendingNotLive": "Pending review — not live yet",
+      "viewJob": "View job",
+      "reviewInPostings": "Review in Job Postings",
+      "rankedSeekers": "Ranked jobseekers ({{count}})",
+      "parameters": "Matching parameters",
+      "wouldGetAlert_one": "{{count}} would get a job alert",
+      "wouldGetAlert_other": "{{count}} would get a job alert",
+      "approvingWouldSend_one": "Approving it would send {{count}} job alert",
+      "approvingWouldSend_other": "Approving it would send {{count}} job alerts",
+      "searchSeekers": "Search jobseekers",
+      "eligibleOnly": "Eligible only",
+      "seeEveryJob": "See every job {{name}} matches →",
+      "noSeekersForFilters": "No jobseekers match these filters.",
+      "showMore": "Show more ({{count}} left)",
+      "seekerView": "Jobseeker view",
+      "alertsOff": "job alerts off",
+      "matchingJobs": "Matching jobs ({{count}})",
+      "profileUsed": "Profile used for matching",
+      "strongMatches_one": "{{count}} strong match ({{score}}%+)",
+      "strongMatches_other": "{{count}} strong matches ({{score}}%+)",
+      "openJob": "Open {{title}} — every jobseeker for it →",
+      "noLiveJobsToShow": "No live jobs to show.",
+      "none": "None",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "yearsPlus_one": "{{count}}+ year",
+      "yearsPlus_other": "{{count}}+ years",
+      "mustPass": "Must pass",
+      "profileIntro": "What matching reads from this profile, and what on a job it's compared with. All three skill lists are pooled together.",
+      "profileField": "Profile field",
+      "theirProfile": "Their profile",
+      "comparedWith": "Compared with",
+      "weight": "Weight",
+      "profileFields": {
+        "workAuthorization": "Work authorization",
+        "drivingLicense": "Driving licence",
+        "skills": "Skills",
+        "softSkills": "Soft skills",
+        "otherSkills": "Other skills",
+        "yearsExperience": "Years of experience",
+        "preferredIndustry": "Preferred industry",
+        "workArrangement": "Work arrangement",
+        "employmentType": "Employment type"
+      },
+      "profileAgainst": {
+        "workAuthorization": "The job's accepted types",
+        "drivingLicense": "The job's required licence",
+        "skills": "Required, soft & nice-to-have skills",
+        "softSkills": "The same three skill lists",
+        "otherSkills": "The same three skill lists",
+        "yearsExperience": "The job's minimum years",
+        "preferredIndustry": "The job's industry",
+        "workArrangement": "The job's work arrangement",
+        "employmentType": "The job's employment type"
+      },
+      "notUsedTitle": "On the profile, but not used for matching",
+      "notUsed": {
+        "location": "Location",
+        "expectedSalary": "Expected salary",
+        "targetRole": "Target role",
+        "noticePeriod": "Notice period"
+      },
+      "parametersIntro": "What this job posting sets, and which part of a jobseeker's profile each one is compared with.",
+      "part": "Part",
+      "jobSets": "Job posting sets",
+      "comparedWithSeekers": "Compared with jobseeker's",
+      "countsFor": "Counts for",
+      "hardFilters": {
+        "workAuthorization": "Work authorization",
+        "drivingLicense": "Driving licence"
+      },
+      "hardRules": {
+        "workAuthorization": "Pass or fail: theirs must be one of the accepted types",
+        "drivingLicense": "Pass or fail: they must hold this licence"
+      },
+      "anyNotRequired": "Any — not required",
+      "notSetSkipped": "Not set — skipped",
+      "parts": {
+        "skills": "Required skills",
+        "softSkills": "Soft skills",
+        "niceToHaveSkills": "Nice-to-have skills",
+        "experience": "Experience",
+        "industry": "Industry",
+        "workArrangement": "Work arrangement",
+        "employmentType": "Employment type"
+      },
+      "rules": {
+        "skills": "Share of these the jobseeker has, from any of their skill lists (2 of 3 = 67%)",
+        "softSkills": "Share of these the jobseeker has, from any of their skill lists (2 of 3 = 67%)",
+        "niceToHaveSkills": "Share of these the jobseeker has, from any of their skill lists (2 of 3 = 67%)",
+        "experience": "Their years ÷ the minimum, capped at 100% (1 of 2 years = 50%)",
+        "industry": "All or nothing: 100% if it's the same industry, otherwise 0%",
+        "workArrangement": "All or nothing: 100% if it's the same, otherwise 0% (Remote vs Hybrid = 0%)",
+        "employmentType": "All or nothing: 100% if it's the same, otherwise 0%"
+      },
+      "comparedWithParts": {
+        "skills": "Skills, soft skills & other skills",
+        "softSkills": "Skills, soft skills & other skills",
+        "niceToHaveSkills": "Skills, soft skills & other skills",
+        "experience": "Years of experience",
+        "industry": "Preferred industry",
+        "workArrangement": "Preferred work arrangement",
+        "employmentType": "Preferred employment type"
+      },
+      "countsForNote": "\"Counts for\" is each part's real share of the 100 points: parts this job doesn't set are skipped and the rest share their weight.",
+      "companyOffNote": "\"Off for this company\": {{company}} switched that criterion off, so it's ignored in their Top Matches. It still counts in the % jobseekers see on job pages and in job alerts.",
+      "neverCompared": "Never compared: location, expected salary, target role and notice period.",
+      "offForCompany": "Off for this company",
+      "screening": {
+        "title": "Pre-screening",
+        "off": "Off for this job — applicants are judged on their profile only.",
+        "intro": "Asked when someone applies. Only affects applicants in the employer's Top Matches — not the % on job pages or job alerts. Their answers decide eligibility there instead of their profile.",
+        "noneSet": "On, but no requirements are set.",
+        "preferredAdds": "Preferred · adds points",
+        "notScored": "Not scored · read by employer",
+        "preferredNote": "Preferred ones never block anyone; meeting all of them adds up to {{points}} points, shared between them."
+      },
+      "applicant": {
+        "title": "As an applicant — employer's Top Matches",
+        "eligible": "Eligible",
+        "notEligible": "Not eligible: {{reasons}}",
+        "fromAnswers": " (from their screening answers)",
+        "fromProfile": " (from their profile — no screening on this job)",
+        "preferred": "Preferred",
+        "bonus_one": "Met {{met}} of {{total}} preferred → +{{count}} point",
+        "bonus_other": "Met {{met}} of {{total}} preferred → +{{count}} points",
+        "switches": "Score uses the company's own matching switches.",
+        "switchesBonus": "Score uses the company's own matching switches, plus the preferred bonus."
+      },
+      "badges": {
+        "applied": "Applied",
+        "passedScreening": "Passed screening",
+        "failedScreening": "Failed screening",
+        "getsAlert": "Gets alert",
+        "notEligible": "Not eligible"
+      },
+      "failsHardFilter": "Fails a hard filter, so the jobseeker sees 0% and gets no alert: {{reasons}}. Their fit score below is what they'd get otherwise.",
+      "why": "Why",
+      "match": "Match",
+      "points": "Points",
+      "fitScore": "Fit score",
+      "fitScoreNote": "(points from the parts this job sets, re-balanced to 100)",
+      "companyOffRowNote": "Parts marked \"Off for this company\" still count here, but are left out of the company's Top Matches score.",
+      "hasAlertsOff": "Has job alerts turned off.",
+      "notSetOnJob": "Not set on this job — skipped",
+      "matchedAs": "Matched their \"{{via}}\" as the same skill",
+      "as": "as {{via}}",
+      "wants": "Wants",
+      "has": "has"
+    },
+    "themes": {
+      "subheading": "Give the employer or jobseeker side a festive look — colours, a banner and an effect. Each side runs its own theme; with none on, it shows the current JobGiga design.",
+      "add": "Add theme",
+      "adding": "Adding…",
+      "saving": "Saving…",
+      "error": "Something went wrong — please try again.",
+      "previewBlocked": "This browser blocks saving the preview — allow site data, then try again.",
+      "sideLabel": "Side",
+      "sides": {
+        "employer": "Employer side",
+        "jobseeker": "Jobseeker side"
+      },
+      "withArticle": {
+        "employer": "an employer",
+        "jobseeker": "a jobseeker"
+      },
+      "liveNow": {
+        "employer": "Live now on the employer side",
+        "jobseeker": "Live now on the jobseeker side"
+      },
+      "currentDesign": "Current JobGiga design",
+      "viewPage": "View page",
+      "turnOff": "Turn off",
+      "none": {
+        "employer": "No employer themes yet.",
+        "jobseeker": "No jobseeker themes yet."
+      },
+      "noneHint": "Add a ready-made festive theme, or build your own from the current colours.",
+      "live": "Live",
+      "readyMade": "Ready-made · {{name}}",
+      "custom": "Custom",
+      "bannerOn": "Banner on",
+      "noBanner": "No banner",
+      "liveSwitch": "{{name}} live",
+      "edit": "Edit",
+      "previewOnSite": "Preview on site",
+      "delete": "Delete",
+      "addTitle": {
+        "employer": "Add an employer theme",
+        "jobseeker": "Add a jobseeker theme"
+      },
+      "addIntro": "Pick a ready-made one to start from — you can change everything after. It stays off until you switch it on.",
+      "fromScratch": "Start from scratch",
+      "fromScratchHint": "Begins with the current JobGiga colours, no banner and no effect.",
+      "turnOnTitle": "Turn on {{name}}?",
+      "turnOnBody": {
+        "employer": "Every employer page shows it right away.",
+        "jobseeker": "Every jobseeker page shows it right away."
+      },
+      "turnOnBodyReplace": {
+        "employer": "Every employer page shows it right away, and {{name}} is turned off.",
+        "jobseeker": "Every jobseeker page shows it right away, and {{name}} is turned off."
+      },
+      "turnOn": "Turn on",
+      "notYet": "Not yet",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteLive": {
+        "employer": "It's live right now — the employer side goes back to the current JobGiga design.",
+        "jobseeker": "It's live right now — the jobseeker side goes back to the current JobGiga design."
+      },
+      "cantUndo": "This can't be undone.",
+      "deleteConfirm": "Delete theme",
+      "keepIt": "Keep it",
+      "discardTitle": "Discard your changes?",
+      "discardBody": "You have unsaved changes to {{name}}.",
+      "discard": "Discard changes",
+      "keepEditing": "Keep editing",
+      "effects": {
+        "none": "No effect",
+        "confetti": "Confetti",
+        "petals": "Falling petals",
+        "snow": "Snow",
+        "sparkles": "Sparkles",
+        "lanterns": "Floating lanterns"
+      },
+      "presets": {
+        "hari-raya": {
+          "name": "Hari Raya Aidilfitri",
+          "description": "Ketupat green and gold, with floating pelita lanterns."
+        },
+        "chinese-new-year": {
+          "name": "Chinese New Year",
+          "description": "Lucky red and gold, with drifting plum-blossom petals."
+        },
+        "deepavali": {
+          "name": "Deepavali",
+          "description": "Rich purple and marigold orange, with soft sparkles."
+        },
+        "merdeka": {
+          "name": "Hari Merdeka",
+          "description": "Jalur Gemilang blue, red and yellow, with confetti."
+        },
+        "christmas": {
+          "name": "Christmas",
+          "description": "Pine green and berry red, with gentle snow."
+        }
+      },
+      "colors": {
+        "employer": {
+          "main": {
+            "label": "Main colour",
+            "hint": "Buttons, links and highlighted text"
+          },
+          "accent": {
+            "label": "Bright accent",
+            "hint": "Card frames and the ribbon"
+          },
+          "soft": {
+            "label": "Soft tint",
+            "hint": "Pills and pale tiles"
+          },
+          "page": {
+            "label": "Page background",
+            "hint": "Behind everything"
+          }
+        },
+        "jobseeker": {
+          "main": {
+            "label": "Main colour",
+            "hint": "Links, outlines and highlighted text"
+          },
+          "accent": {
+            "label": "Button colour",
+            "hint": "Main buttons and card frames"
+          },
+          "soft": {
+            "label": "Soft tint",
+            "hint": "Pills and pale tiles"
+          },
+          "page": {
+            "label": "Page background",
+            "hint": "Behind everything"
+          }
+        }
+      },
+      "warnings": {
+        "mainTooLightButton": "Main colour is too light for white button text — pick a darker shade.",
+        "mainTooLightText": "Main colour is too light to read as text on white — pick a darker shade.",
+        "buttonTooDark": "Button colour is too dark for the dark button text — pick a paler shade.",
+        "softTooDark": "Soft colour is too dark for text on it — pick a paler shade.",
+        "pageTooDark": "Page background is too dark — pick a paler shade.",
+        "gradientTooLight": "A heading gradient colour is too light to read on the page — pick deeper shades."
+      },
+      "preview": {
+        "employer": {
+          "navButton": "Post a job",
+          "pill": "Who's hiring",
+          "heading": "Go beyond the summit.",
+          "caption": "How the employer pages will look.",
+          "primary": "Get started"
+        },
+        "jobseeker": {
+          "navButton": "Sign in",
+          "pill": "Latest openings",
+          "heading": "Start With What You Already Have.",
+          "caption": "How the jobseeker pages will look.",
+          "primary": "Upload resume"
+        },
+        "learnMore": "Learn more",
+        "cardTitle": "Marketing Executive",
+        "cardRoles": "3 open roles"
+      },
+      "editor": {
+        "heading": "Edit theme",
+        "allThemes": "← All themes",
+        "subheading": "Editing {{side}} theme. Changes show in the preview straight away, and on the site once saved.",
+        "subheadingLive": "Editing {{side}} theme. Changes show in the preview straight away, and on the site once saved — this theme is live, so saving updates the site right away.",
+        "name": "Theme name",
+        "namePlaceholder": "e.g. Hari Raya 2027",
+        "nameHint": "Only superadmins see the name.",
+        "colours": "Colours",
+        "resetToPreset": "Reset to {{name}} colours",
+        "useCurrent": "Use current JobGiga colours",
+        "picker": "{{label}} picker",
+        "hexCode": "{{label}} hex code",
+        "gradient": "Heading gradient",
+        "gradientHint": "The big landing-page headings, left to right",
+        "gradientColour": "Heading gradient colour {{n}}",
+        "banner": "Banner",
+        "bannerHint": {
+          "employer": "A strip above the navbar on every employer page. Visitors can close it.",
+          "jobseeker": "A strip above the navbar on every jobseeker page. Visitors can close it."
+        },
+        "showBanner": "Show the banner",
+        "bannerEmoji": "Banner emoji",
+        "pictureInstead": "The picture shows instead of the emoji",
+        "bannerMessage": "Banner message",
+        "bannerPlaceholder": "Selamat Hari Raya! Maaf zahir dan batin.",
+        "buttonLabel": "Banner button label",
+        "buttonPlaceholder": "Button (optional)",
+        "buttonLink": "Banner button link",
+        "bannerPicture": "Banner picture",
+        "uploading": "Uploading…",
+        "replacePicture": "Replace picture",
+        "addPicture": "Add a picture",
+        "removePicture": "Remove",
+        "pictureHint": "Optional — shows small, in place of the emoji. Saved straight away.",
+        "wrongType": "Upload a JPG, PNG or WebP image.",
+        "tooLarge": "That image is too large (max 5 MB).",
+        "effect": "Effect",
+        "effectHint": "A light animation over the page. It never blocks clicks, and is skipped for visitors who turn off motion.",
+        "landingOnly": "Landing page only ({{page}})",
+        "everywhere": {
+          "employer": "Every employer page",
+          "jobseeker": "Every jobseeker page"
+        },
+        "saved": "Saved.",
+        "savedLive": "Saved — the site now shows these changes.",
+        "save": "Save changes",
+        "saveAndPreview": "Save & preview on site",
+        "undo": "Undo changes",
+        "fixFirst": "Fix the problems above, then preview.",
+        "livePreview": "Live preview"
+      }
     }
   },
   "applicants": {
@@ -4080,6 +4605,442 @@
         "previous": "Previous",
         "reviewAll": "Review all answers"
       }
+    }
+  },
+  "siteTheme": {
+    "announcement": "Announcement",
+    "dismiss": "Dismiss announcement",
+    "previewing": "Previewing",
+    "previewLive": "(live)",
+    "previewOnlyYou": "only you can see this",
+    "backToThemes": "Back to Themes",
+    "exitPreview": "Exit preview"
+  },
+  "campaigns": {
+    "error": "Something went wrong — please try again.",
+    "working": "Working…",
+    "saving": "Saving…",
+    "waitingBadge_one": "{{count}} reward waiting for approval",
+    "waitingBadge_other": "{{count}} rewards waiting for approval",
+    "side": {
+      "employer": "Employers",
+      "jobseeker": "Jobseekers"
+    },
+    "sideLower": {
+      "employer": "employers",
+      "jobseeker": "jobseekers"
+    },
+    "sideOne": {
+      "employer": "Employer",
+      "jobseeker": "Jobseeker"
+    },
+    "type": {
+      "voucher": "Voucher",
+      "draw": "Lucky draw"
+    },
+    "phase": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "running": "Live",
+      "paused": "Paused",
+      "finished": "Ended"
+    },
+    "claimStatus": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "entered": "In the draw",
+      "selected": "Picked — waiting for approval",
+      "won": "Winner",
+      "not_selected": "Not selected"
+    },
+    "period": {
+      "from": "From {{date}}, no end date",
+      "until": "Until {{date}}",
+      "none": "No set dates — runs until you end it"
+    },
+    "verifyBar": {
+      "voucher": "Verify now to get your {{title}} 🎁",
+      "draw": "Verify now to enter our lucky draw 🎁 Prize: {{title}}",
+      "button": "Verify my phone"
+    },
+    "list": {
+      "subheading": "Reward employers and jobseekers for verifying their phone number — with a voucher code or a lucky draw entry.",
+      "new": "New campaign",
+      "noReward": "No reward",
+      "notSetUp": "Not set up yet",
+      "givenLeft": "{{given}} given · {{left}} codes left",
+      "entries_one": "{{count}} entry",
+      "entries_other": "{{count}} entries",
+      "outOfCodes": "Out of codes",
+      "lowCodes": "Running low on codes",
+      "firstTitle": "Run your first campaign",
+      "firstIntro": "Give people a reason to verify their phone number. It takes a few minutes:",
+      "steps": {
+        "1": {
+          "title": "Set it up",
+          "text": "Name it, then choose what employers and jobseekers get: a voucher code or a lucky draw entry."
+        },
+        "2": {
+          "title": "Go live",
+          "text": "Everyone who verifies their phone gets the reward — including people who verified before."
+        },
+        "3": {
+          "title": "Follow “What to do next”",
+          "text": "The campaign page tells you when to approve vouchers, add codes or pick winners."
+        }
+      },
+      "create": "Create a campaign",
+      "waiting_one": "{{count}} waiting for approval",
+      "waiting_other": "{{count}} waiting for approval",
+      "pickWinners": "Pick winners",
+      "continue": "Continue setup →",
+      "open": "Open →"
+    },
+    "view": {
+      "notFound": "That campaign couldn't be found — it may have been deleted.",
+      "more": "More",
+      "winnersPicked": {
+        "employer": "Winners picked for employers",
+        "jobseeker": "Winners picked for jobseekers"
+      },
+      "winnersHint": "Nobody has been told yet. Not happy with someone? Pick someone else. Then confirm.",
+      "picking": "Picking…",
+      "pickSomeoneElse": "Pick someone else",
+      "confirmAnnounce": "Confirm & announce",
+      "setUp": "Set up “{{name}}”",
+      "newHeading": "New campaign",
+      "editHeading": "Edit campaign",
+      "allCampaigns": "← All campaigns",
+      "setUpSubheading": "A few quick steps. Nobody sees anything until you go live — and your progress is saved as you go.",
+      "editSubheading": "Change anything below, then save on the last step.",
+      "scheduledNote": "Scheduled! It starts by itself on the start date.",
+      "liveNote": "🚀 It's live!",
+      "savedNote": "Changes saved.",
+      "status": {
+        "draft": "Draft — nobody sees it yet.",
+        "scheduled": "Starts by itself on {{date}}.",
+        "runningUntil": "Running until the end of {{date}}.",
+        "running": "Running until you end it.",
+        "paused": "Paused — nobody gets a reward right now.",
+        "ended": "Ended {{date}}."
+      },
+      "tasks": {
+        "scheduled": "Starts by itself on {{date}}. Nothing to do until then.",
+        "waiting_one": "{{count}} person is waiting for their voucher",
+        "waiting_other": "{{count}} people are waiting for their voucher",
+        "waitingAction": "— check and approve.",
+        "noCodes": "No codes left for {{side}}",
+        "noCodesAction": "— new people get nothing until you add more.",
+        "fewCodes_one": "Only {{count}} code left for {{side}}",
+        "fewCodes_other": "Only {{count}} codes left for {{side}}",
+        "fewCodesAction": "— add more soon.",
+        "drawRunning_one": "Lucky draw for {{side}}: {{entries}} so far. You'll pick {{count}} winner after the campaign ends.",
+        "drawRunning_other": "Lucky draw for {{side}}: {{entries}} so far. You'll pick {{count}} winners after the campaign ends.",
+        "readyToPick": "Ready to pick the {{side}} lucky draw winners",
+        "nobodyEntered": "Nobody entered the {{side}} lucky draw.",
+        "announced": {
+          "employer": "Employers lucky draw announced. Download the list to arrange the prizes.",
+          "jobseeker": "Jobseekers lucky draw announced. Download the list to arrange the prizes."
+        },
+        "announcedWon": {
+          "employer": "Employers lucky draw announced — won by {{names}}. Download the list to arrange the prizes.",
+          "jobseeker": "Jobseekers lucky draw announced — won by {{names}}. Download the list to arrange the prizes."
+        },
+        "allDone": "All done — this campaign is finished.",
+        "allGood": "All good — nothing needs you right now. Rewards are going out by themselves."
+      },
+      "resume": "Resume",
+      "reviewNow": "Review now",
+      "addCodes": "Add codes",
+      "pickWinners": "Pick winners",
+      "resumedNote": "Resumed — rewards are going out again.",
+      "pausedNote": "Paused.",
+      "endedNote": "Campaign ended.",
+      "swappedNote": "Picked someone else at random.",
+      "swappedNoneNote": "Removed — there was nobody left to pick instead.",
+      "announcedNote": "🎉 Results announced — they show on each person's My Rewards page.",
+      "menu": {
+        "edit": "Edit settings",
+        "codes": "Voucher codes · {{side}}",
+        "pause": "Pause campaign",
+        "download": "Download list (CSV)",
+        "delete": "Delete campaign"
+      },
+      "subheading": "Rewards people who verify their phone number · {{period}}",
+      "end": "End campaign",
+      "stats": {
+        "waiting": "Waiting for approval",
+        "reviewThem": "Review them ↓",
+        "given": "Rewards given",
+        "spent": "{{amount}} so far",
+        "codesLeft": "Voucher codes left",
+        "manage": "Manage →",
+        "entries": "Lucky draw entries"
+      },
+      "whatNext": "What to do next",
+      "confirm": {
+        "live": {
+          "title": "Resume the campaign?",
+          "body": "Rewards start going out again straight away.",
+          "button": "Resume"
+        },
+        "pause": {
+          "title": "Pause the campaign?",
+          "body": "Nobody gets a reward while it's paused. People keep what they already have, and you can resume any time.",
+          "button": "Pause"
+        },
+        "end": {
+          "title": "End the campaign?",
+          "body": "Nobody new gets a reward after this, and it can't be restarted. You can still approve people who are waiting and pick lucky draw winners.",
+          "button": "End campaign"
+        },
+        "delete": {
+          "title": "Delete this campaign?",
+          "body": "It and its voucher codes are removed for good. Nobody has a reward from it yet.",
+          "button": "Delete"
+        }
+      },
+      "pickTitle": "Pick the winners?",
+      "pickBody_one": "Picks {{count}} at random from {{entries}} entries — everyone has the same chance. Nobody is told yet: you can swap anyone before you confirm.",
+      "pickBody_other": "Picks {{count}} at random from {{entries}} entries — everyone has the same chance. Nobody is told yet: you can swap anyone before you confirm.",
+      "announceTitle": "Confirm & announce?",
+      "announceBody": "Winners and everyone else who entered see the result on their My Rewards page. This can't be undone.",
+      "codesTitle": {
+        "employer": "Voucher codes for employers",
+        "jobseeker": "Voucher codes for jobseekers"
+      },
+      "codesSummary": "{{ready}} ready · {{waiting}} waiting for approval · {{given}} given",
+      "done": "Done",
+      "addMoreCodes": "Add more codes"
+    },
+    "people": {
+      "title": "People",
+      "waitingTab": "Waiting for approval ({{count}})",
+      "everyoneTab": "Everyone ({{count}})",
+      "searchPlaceholder": "Search by name, email, phone or code...",
+      "searchLabel": "Search people",
+      "peopleWaiting_one": "{{count}} person is waiting for their voucher.",
+      "peopleWaiting_other": "{{count}} people are waiting for their voucher.",
+      "approveAll": "Approve all {{count}}",
+      "nobodyYet": "Nobody has a reward yet. People show up here as they verify their phone.",
+      "allCaughtUp": "✅ All caught up — nobody is waiting for approval.",
+      "noMatch": "Nobody matches.",
+      "pickedNotAnnounced": "Picked — not announced yet",
+      "checks": {
+        "deleted": "Account deleted",
+        "joinedToday": "Joined today",
+        "joined_one": "Joined {{count}} day ago",
+        "joined_other": "Joined {{count}} days ago",
+        "resume": "Resume on file",
+        "noResume": "No resume yet",
+        "ssm": "SSM verified",
+        "noSsm": "SSM not verified"
+      },
+      "code": "Code {{code}}",
+      "rejectedBy": "Rejected by {{email}}",
+      "approvedBy": "Approved by {{email}}",
+      "reject": "Reject",
+      "approve": "Approve",
+      "approving": "Approving…",
+      "rejecting": "Rejecting…",
+      "approvedNote_one": "Approved {{count}} — they can see their code on My Rewards.",
+      "approvedNote_other": "Approved {{count}} — they can see their code on My Rewards.",
+      "rejectedNote": "Rejected — the code went back into stock.",
+      "rejectLabel": "Reject this voucher?",
+      "rejectTitle": "Reject {{name}}?",
+      "thisPerson": "this person",
+      "rejectBody": "They won't get the voucher, and the code goes back into stock for someone else.",
+      "reason": "Reason",
+      "reasonHint": "(optional — they'll see it)",
+      "reasonPlaceholder": "e.g. This looks like a duplicate account.",
+      "approveAllLabel": "Approve everyone waiting?",
+      "approveAllTitle": "Approve all {{count}}?",
+      "approveAllBody": "Each person sees their voucher code on My Rewards straight away."
+    },
+    "codes": {
+      "fileTooLarge": "That file is too large (max 2 MB).",
+      "skipped": "{{count}} skipped — already added",
+      "invalidLines_one": "{{count}} line didn't look like a code",
+      "invalidLines_other": "{{count}} lines didn't look like a code",
+      "added_one": "Added {{count}} code.",
+      "added_other": "Added {{count}} codes.",
+      "placeholder": "Paste your codes here, one per line:\nTNG-8F2K-11QA\nTNG-9XL3-72PB",
+      "label": "Voucher codes, one per line",
+      "uploadCsv": "Or upload a CSV file",
+      "addExpiry": "Add an expiry date",
+      "found_one": "{{count}} code found",
+      "found_other": "{{count}} codes found",
+      "repeated": "{{count}} repeated (added once)",
+      "linesSkipped_one": "{{count}} line skipped",
+      "linesSkipped_other": "{{count}} lines skipped",
+      "expireOn": "These codes expire on",
+      "expiryHint": "People see it next to their code. Expired codes are never given out.",
+      "adding": "Adding…",
+      "addN_one": "Add {{count}} code",
+      "addN_other": "Add {{count}} codes",
+      "add": "Add codes",
+      "uploadNote": "Codes already added are skipped automatically. Up to {{max}} at a time.",
+      "allCodes": "All codes",
+      "find": "Find a code or email",
+      "removeUnused": "Remove unused",
+      "removeConfirm_one": "Remove the {{count}} code nobody has received? Given codes stay.",
+      "removeConfirm_other": "Remove the {{count}} codes nobody has received? Given codes stay.",
+      "keep": "Keep",
+      "removing": "Removing…",
+      "remove": "Remove",
+      "loadError": "Couldn't load the codes.",
+      "none": "No codes yet.",
+      "noMatch": "No codes match.",
+      "expires": "Expires {{date}}",
+      "state": {
+        "available": "Not given yet",
+        "reserved": "Waiting for approval",
+        "given": "Given",
+        "expired": "Expired"
+      },
+      "removeOne": "Remove {{code}}",
+      "showMore": "Show more ({{count}} more)"
+    },
+    "wizard": {
+      "moreOptions": "More options",
+      "placeholderTitle": {
+        "voucher": "voucher",
+        "draw": "prize"
+      },
+      "who": {
+        "employer": "Company owners who verify their phone number.",
+        "jobseeker": "Jobseekers who verify their phone number."
+      },
+      "giveReward": {
+        "employer": "Give employers a reward",
+        "jobseeker": "Give jobseekers a reward"
+      },
+      "noReward": {
+        "employer": "No reward for employers. Switch it on to give them one.",
+        "jobseeker": "No reward for jobseekers. Switch it on to give them one."
+      },
+      "voucherCode": "Voucher code",
+      "voucherHint": "Everyone gets a code, e.g. RM5 Touch 'n Go.",
+      "drawHint": "Everyone gets an entry. Winners picked at the end.",
+      "typeLocked": "People already have this reward, so its type can't change.",
+      "whatGet": "What do they get?",
+      "whatPrize": "What's the prize?",
+      "voucherPlaceholder": "e.g. RM5 Touch 'n Go eWallet voucher",
+      "prizePlaceholder": "e.g. iPhone 16 (128GB)",
+      "howManyWinners": "How many winners?",
+      "howToUse": "How to use the voucher",
+      "aboutPrize": "About the prize",
+      "howToUsePlaceholder": "e.g. Open the TNG eWallet app → Reload → Reload PIN, then enter the code.",
+      "aboutPrizePlaceholder": "e.g. Delivered to the winner's door.",
+      "value": "Value of one voucher, for your budget",
+      "onlyYou": "Only you see this.",
+      "steps": {
+        "basics": "Name & dates",
+        "rewards": "Who gets what",
+        "codes": "Voucher codes",
+        "reviewLive": "Review & go live",
+        "reviewSave": "Review & save"
+      },
+      "problems": {
+        "name": "Give the campaign a name.",
+        "endPassed": "The end date has already passed.",
+        "endBeforeStart": "The end date is before the start date.",
+        "noSide": "Switch on a reward for employers, jobseekers or both.",
+        "title": "Say what {{side}} get.",
+        "winners": "Enter how many {{side}} win.",
+        "codes": "Add at least one voucher code for {{side}}."
+      },
+      "name": "Campaign name",
+      "namePlaceholder": "e.g. Verify & Get Rewarded",
+      "nameHint": "People see this name on their reward.",
+      "triggerTitle": "Rewards people who verify their phone number",
+      "triggerHint": "Including people who verified before — they get theirs the next time they open JobGiga. One reward per person.",
+      "whenEnd": "When does it end?",
+      "whenIEnd": "When I end it",
+      "whenIEndHint": "Runs until you click End campaign.",
+      "onADate": "On a date",
+      "onADateHint": "Ends by itself at the end of that day.",
+      "malaysiaTime": "Malaysia time.",
+      "startLater": "Start on a later date",
+      "startDate": "Start date",
+      "startsBy": "Starts by itself on {{date}}.",
+      "startNow": "Start straight away instead",
+      "startEmpty": "Leave empty to start as soon as you go live.",
+      "codesReady_one": "{{count}} code ready",
+      "codesReady_other": "{{count}} codes ready",
+      "noCodesYet": "No codes yet",
+      "codesIntro": "Each person gets one code. When the codes run out, nobody else gets a voucher until you add more — so add enough.",
+      "starts": "Starts {{date}}",
+      "startsOnLive": "Starts as soon as you go live",
+      "endsAfter": "ends after {{date}}",
+      "runsUntil": "runs until you end it",
+      "reviewNoReward": "no reward",
+      "reviewVoucher": "{{title}} — {{count}} codes ready",
+      "reviewDraw_one": "Lucky draw for {{title}} — {{count}} winner",
+      "reviewDraw_other": "Lucky draw for {{title}} — {{count}} winners",
+      "barNote": "This is what the “Verify your phone” bar will say. After verifying, they get a 🎉 popup and the reward is saved in My Rewards.",
+      "approval": "Check each voucher before it's given",
+      "approvalHint": "Recommended. People are told you'll review it within 3 working days. Turn off to give codes instantly.",
+      "terms": "Terms & conditions",
+      "starterTerms": "Use the starter terms",
+      "termsHint": "Shown with every reward. The starter terms cover one reward per person and personal data (PDPA).",
+      "back": "← Back",
+      "next": "Next →",
+      "saveDraft": "Save as draft",
+      "goingLive": "Going live…",
+      "schedule": "Schedule to start {{date}}",
+      "goLive": "Go live",
+      "saveChanges": "Save changes"
+    }
+  },
+  "rewards": {
+    "heading": "My Rewards",
+    "subheading": "Vouchers and lucky draw entries you've earned on JobGiga.",
+    "none": "No rewards yet",
+    "noneHint": "When JobGiga runs a reward campaign — for example, a voucher for verifying your phone number — what you earn shows up here.",
+    "earned": "Earned {{date}}",
+    "viewMine": "View My Rewards",
+    "copy": "Copy",
+    "copied": "Copied",
+    "reason": "Reason: {{reason}}",
+    "useBy": "Use it by {{date}}.",
+    "terms": "Terms & conditions",
+    "hideTerms": "Hide terms & conditions",
+    "state": {
+      "reviewing": "Being reviewed",
+      "ready": "Ready to use",
+      "not_eligible": "Not eligible",
+      "in_draw": "In the draw",
+      "won": "You won!",
+      "not_won": "Not selected"
+    },
+    "headline": {
+      "reviewing": "You qualify for your {{title}}!",
+      "ready": "Here's your {{title}}",
+      "in_draw": "You're in the lucky draw!",
+      "won": "You won the {{title}}!",
+      "not_won": "Lucky draw results"
+    },
+    "message": {
+      "reviewing": "Thanks for verifying your phone number. We're checking your claim — you'll hear from us within 3 working days, here on My Rewards.",
+      "ready": "Thanks for verifying your phone number. Use the code below.",
+      "in_draw": "Thanks for verifying your phone number. Prize: {{title}}. {{when}} Check back here to see if you win.",
+      "won": "Congratulations! We'll be in touch about your prize.",
+      "not_won": "You weren't picked this time — thanks for taking part!",
+      "notEligible": "Sorry — this reward wasn't approved.",
+      "notEligibleDraw": "Your lucky draw entry wasn't eligible."
+    },
+    "drawAfter": "Winners are picked after {{date}}.",
+    "drawAtEnd": "Winners are picked when the campaign ends.",
+    "verifyBar": {
+      "title": "Get the Phone verified badge.",
+      "detail": {
+        "jobseeker": "Confirm your number with a one-time code — employers see the green seal on your profile and know you're easy to reach.",
+        "employer": "Confirm your number with a one-time code — jobseekers see a verified contact on your company page and know you're real."
+      },
+      "alsoBadge": "You'll also get the Phone verified badge.",
+      "close": "Close this notice"
     }
   }
 }

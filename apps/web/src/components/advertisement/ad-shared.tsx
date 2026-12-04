@@ -210,7 +210,7 @@ export function SlotsCard({
   const { t } = useTranslation("common");
   const locale = useAdLocale();
   return (
-    <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
+    <div data-db="employer.ads.calendar" className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
       <div className="rounded-[19px] bg-white p-[16px] text-left sm:p-[22px]">
         <div className="flex flex-wrap items-end justify-between gap-[12px]">
           <div>
@@ -310,7 +310,7 @@ export function StartDateStep({
     <div className={`${className} flex gap-[12px]`}>
       <StepNumber n={n} />
       <div className="flex min-w-0 flex-1 flex-col gap-[8px]">
-        <p className="text-sm text-[#141B2E]">{t("advertisement.start.title")}</p>
+        <p data-db="employer.ads.calendar" className="text-sm text-[#141B2E]">{t("advertisement.start.title")}</p>
         <div className="grid gap-[8px] sm:grid-cols-2" role="radiogroup">
           {options.map((opt) => (
             <button

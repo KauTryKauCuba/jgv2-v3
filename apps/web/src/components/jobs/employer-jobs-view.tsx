@@ -1487,7 +1487,7 @@ const PostJobForm = forwardRef<
 
           <Field
             label={t("employerJobs.jobTitle")}
-            htmlFor="jobTitle"
+            htmlFor="jobTitle" db="postJob.title"
             hint={<MatchHint field="targetRole" />}
             required
             className="relative @[40rem]:max-w-[calc(100%-300px)]"
@@ -1504,6 +1504,7 @@ const PostJobForm = forwardRef<
               />
               <button
                 type="button"
+                data-db="postJob.fillWithAi"
                 onClick={() => handleAiFill()}
                 disabled={!title.trim() || aiFillLoading}
                 className={`flex h-[38px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-[12px] bg-[linear-gradient(45deg,var(--color-brand-teal-dark),var(--color-brand-gold))] px-[14px] text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${
@@ -1534,7 +1535,7 @@ const PostJobForm = forwardRef<
         <p className="mt-[2px] text-xs text-[#9AA3B2]">{t("employerJobs.roleDetailsHint")}</p>
       </div>
 
-      <Field label={t("employerJobs.postingName")} htmlFor="jobPostingName" hint={<NoMatchHint />}>
+      <Field label={t("employerJobs.postingName")} htmlFor="jobPostingName" db="postJob.postingName" hint={<NoMatchHint />}>
         <input
           id="jobPostingName"
           type="text"
@@ -1545,7 +1546,7 @@ const PostJobForm = forwardRef<
         />
       </Field>
 
-      <Field label={t("employerJobs.description")} htmlFor="jobDescription" hint={<MatchHint field={["bio", "workExperiences"]} />} required>
+      <Field label={t("employerJobs.description")} htmlFor="jobDescription" db="postJob.description" hint={<MatchHint field={["bio", "workExperiences"]} />} required>
         <RichTextEditor
           id="jobDescription"
           value={description}
@@ -1554,7 +1555,7 @@ const PostJobForm = forwardRef<
         />
       </Field>
 
-      <Field label={t("employerJobs.jobDescription")} htmlFor="jobResponsibilities" hint={<MatchHint field="workExperiences" />} required>
+      <Field label={t("employerJobs.jobDescription")} htmlFor="jobResponsibilities" db="postJob.responsibilities" hint={<MatchHint field="workExperiences" />} required>
         <RichTextEditor
           id="jobResponsibilities"
           value={responsibilities}
@@ -1564,7 +1565,7 @@ const PostJobForm = forwardRef<
       </Field>
 
       <div className="grid grid-cols-1 gap-x-[14px] gap-y-[12px] sm:grid-cols-2">
-        <Field label={t("employerJobs.industry")} htmlFor="jobIndustry" hint={<MatchHint field="preferredIndustry" />} required>
+        <Field label={t("employerJobs.industry")} htmlFor="jobIndustry" db="postJob.industry" hint={<MatchHint field="preferredIndustry" />} required>
           <Dropdown
             id="jobIndustry"
             label={t("employerJobs.industry")}
@@ -1579,7 +1580,7 @@ const PostJobForm = forwardRef<
           />
         </Field>
 
-        <Field label={t("employerJobs.openings")} htmlFor="openings" hint={<NoMatchHint />}>
+        <Field label={t("employerJobs.openings")} htmlFor="openings" db="postJob.openings" hint={<NoMatchHint />}>
           <input
             id="openings"
             type="number"
@@ -1593,7 +1594,7 @@ const PostJobForm = forwardRef<
 
       <Field
         label={t("employerJobs.languages")}
-        htmlFor="languageInput"
+        htmlFor="languageInput" db="postJob.languages"
         hint={<MatchHint field="jobseekerLanguages" />}
       >
         <div className="flex flex-wrap gap-[8px] sm:flex-nowrap">
@@ -1696,7 +1697,7 @@ const PostJobForm = forwardRef<
       </div>
 
       <div className="grid grid-cols-1 gap-x-[14px] gap-y-[12px] sm:grid-cols-2 lg:grid-cols-3">
-        <Field label={t("employerJobs.jobType")} htmlFor="jobEmploymentType" hint={<MatchHint field="employmentType" />} required>
+        <Field label={t("employerJobs.jobType")} htmlFor="jobEmploymentType" db="postJob.employmentType" hint={<MatchHint field="employmentType" />} required>
           <Dropdown
             id="jobEmploymentType"
             label={t("employerJobs.jobType")}
@@ -1712,7 +1713,7 @@ const PostJobForm = forwardRef<
           />
         </Field>
 
-        <Field label={t("employerJobs.where")} htmlFor="jobWorkArrangement" hint={<MatchHint field="workArrangement" />} required>
+        <Field label={t("employerJobs.where")} htmlFor="jobWorkArrangement" db="postJob.workArrangement" hint={<MatchHint field="workArrangement" />} required>
           <Dropdown
             id="jobWorkArrangement"
             label={t("employerJobs.where")}
@@ -1723,7 +1724,7 @@ const PostJobForm = forwardRef<
         </Field>
 
         {workArrangement === "hybrid" && (
-          <Field label={t("employerJobs.daysInOffice")} htmlFor="jobOfficeDays" hint={<NoMatchHint />}>
+          <Field label={t("employerJobs.daysInOffice")} htmlFor="jobOfficeDays" db="postJob.officeDays" hint={<NoMatchHint />}>
             <Dropdown
               id="jobOfficeDays"
               label={t("employerJobs.daysInOffice")}
@@ -1740,7 +1741,7 @@ const PostJobForm = forwardRef<
 
       <Field
         label={workArrangement === "remote" ? t("employerJobs.officeAddressOptional") : t("employerJobs.location")}
-        htmlFor="jobAddressLine1"
+        htmlFor="jobAddressLine1" db="postJob.address"
         hint={<MatchHint field="location" />}
         required={workArrangement !== "remote"}
       >
@@ -1918,7 +1919,7 @@ const PostJobForm = forwardRef<
       )}
 
       <div className="grid grid-cols-1 gap-x-[14px] gap-y-[12px] sm:grid-cols-2 lg:grid-cols-3">
-        <Field label={t("employerJobs.payPeriod")} htmlFor="salaryPeriod" hint={<NoMatchHint />}>
+        <Field label={t("employerJobs.payPeriod")} htmlFor="salaryPeriod" db="postJob.salaryPeriod" hint={<NoMatchHint />}>
           <Dropdown
             id="salaryPeriod"
             label={t("employerJobs.payPeriod")}
@@ -1928,7 +1929,7 @@ const PostJobForm = forwardRef<
           />
         </Field>
 
-        <Field label={t("employerJobs.salaryMin")} htmlFor="salaryMin" hint={<MatchHint field="expectedSalaryMin" />}>
+        <Field label={t("employerJobs.salaryMin")} htmlFor="salaryMin" db="postJob.salaryMin" hint={<MatchHint field="expectedSalaryMin" />}>
           <input
             id="salaryMin"
             type="number"
@@ -1940,7 +1941,7 @@ const PostJobForm = forwardRef<
           />
         </Field>
 
-        <Field label={t("employerJobs.salaryMax")} htmlFor="salaryMax" hint={<MatchHint field="expectedSalaryMax" />}>
+        <Field label={t("employerJobs.salaryMax")} htmlFor="salaryMax" db="postJob.salaryMax" hint={<MatchHint field="expectedSalaryMax" />}>
           <input
             id="salaryMax"
             type="number"
@@ -2029,7 +2030,7 @@ const PostJobForm = forwardRef<
         </p>
       )}
 
-      <Field label={t("employerJobs.skillsRequired")} htmlFor="skillInput" hint={<MatchHint field="professionalSkills" />} required>
+      <Field label={t("employerJobs.skillsRequired")} htmlFor="skillInput" db="postJob.skills" hint={<MatchHint field="professionalSkills" />} required>
         <input
           id="skillInput"
           type="text"
@@ -2082,7 +2083,7 @@ const PostJobForm = forwardRef<
         )}
       </Field>
 
-      <Field label={t("employerJobs.softSkillsOptional")} htmlFor="softSkillInput" hint={<MatchHint field="softSkills" />}>
+      <Field label={t("employerJobs.softSkillsOptional")} htmlFor="softSkillInput" db="postJob.softSkills" hint={<MatchHint field="softSkills" />}>
         <input
           id="softSkillInput"
           type="text"
@@ -2137,7 +2138,7 @@ const PostJobForm = forwardRef<
 
       <Field
         label={t("employerJobs.niceToHaveOptional")}
-        htmlFor="niceToHaveSkillInput"
+        htmlFor="niceToHaveSkillInput" db="postJob.niceToHave"
         hint={<MatchHint field="niceToHaveSkills" />}
       >
         <input
@@ -2202,7 +2203,7 @@ const PostJobForm = forwardRef<
       </div>
 
       <div className="grid grid-cols-1 gap-x-[14px] gap-y-[16px] sm:grid-cols-2">
-        <Field label={t("jobDetails.startDate")} htmlFor="jobStartAvailability" hint={<NoMatchHint />}>
+        <Field label={t("jobDetails.startDate")} htmlFor="jobStartAvailability" db="postJob.startDate" hint={<NoMatchHint />}>
           <Dropdown
             id="jobStartAvailability"
             label={t("jobDetails.startDate")}
@@ -2216,7 +2217,7 @@ const PostJobForm = forwardRef<
         </Field>
       </div>
 
-      <Field label={t("jobDetails.workingHours")} htmlFor="jobWorkingHours" hint={<NoMatchHint />}>
+      <Field label={t("jobDetails.workingHours")} htmlFor="jobWorkingHours" db="postJob.workingHours" hint={<NoMatchHint />}>
         <input
           id="jobWorkingHours"
           type="text"
@@ -2244,7 +2245,7 @@ const PostJobForm = forwardRef<
         </div>
       </Field>
 
-      <Field label={t("jobDetails.benefits")} htmlFor="jobBenefitInput" hint={<NoMatchHint />}>
+      <Field label={t("jobDetails.benefits")} htmlFor="jobBenefitInput" db="postJob.benefits" hint={<NoMatchHint />}>
         {companyBenefits.length > 0 && !editingId && (
           <p className="mb-[8px] text-xs text-[#9AA3B2]">{t("employerJobs.benefitsPrefilled")}</p>
         )}
@@ -2309,7 +2310,7 @@ const PostJobForm = forwardRef<
         )}
       </Field>
 
-      <Field label={t("employerJobs.contactPerson")} htmlFor="jobContactPerson" hint={<NoMatchHint />}>
+      <Field label={t("employerJobs.contactPerson")} htmlFor="jobContactPerson" db="postJob.contactPerson" hint={<NoMatchHint />}>
         <Dropdown
           id="jobContactPerson"
           label={t("employerJobs.contactPerson")}
@@ -2326,7 +2327,7 @@ const PostJobForm = forwardRef<
         <p className="mt-[4px] text-xs text-[#9AA3B2]">{t("employerJobs.contactPersonHint")}</p>
       </Field>
 
-      <Field label={t("employerJobs.hiringManagersOptional")} htmlFor="jobHiringManagers">
+      <Field label={t("employerJobs.hiringManagersOptional")} htmlFor="jobHiringManagers" db="postJob.hiringManagers">
         <div id="jobHiringManagers" className="flex flex-wrap gap-[6px]">
             {allHiringManagers.map((m) => {
               const selected = hiringManagerIds.includes(m.teamMemberId);
@@ -2432,7 +2433,7 @@ const PostJobForm = forwardRef<
       <div className="flex flex-col gap-[12px]">
         <Field
           label={t("employerJobs.minExperienceYears")}
-          htmlFor="minYearsExperience"
+          htmlFor="minYearsExperience" db="postJob.minExperience"
           hint={<><MatchHint field="yearsExperience" /><PriorityToggle preferred={screeningPreferred.includes("yearsExperience")} onChange={(p) => setRequirementPreferred("yearsExperience", p)} disabled={!askMinExperience} /><AskToggle checked={askMinExperience} onChange={setAskMinExperience} label={t("employerJobs.askThis")} /></>}
         >
           <input
@@ -2449,7 +2450,7 @@ const PostJobForm = forwardRef<
 
         <Field
           label={t("jobDetails.minimumEducation")}
-          htmlFor="minQualificationTier"
+          htmlFor="minQualificationTier" db="postJob.minEducation"
           hint={<><MatchHint field="qualificationTier" /><PriorityToggle preferred={screeningPreferred.includes("qualificationTier")} onChange={(p) => setRequirementPreferred("qualificationTier", p)} disabled={!askMinEducation} /><AskToggle checked={askMinEducation} onChange={setAskMinEducation} label={t("employerJobs.askThis")} /></>}
         >
           <Dropdown
@@ -2467,7 +2468,7 @@ const PostJobForm = forwardRef<
 
         <Field
           label={t("employerJobs.drivingLicenseOptional")}
-          htmlFor="drivingLicense"
+          htmlFor="drivingLicense" db="postJob.drivingLicense"
           hint={<><MatchHint field="drivingLicense" /><PriorityToggle preferred={screeningPreferred.includes("drivingLicense")} onChange={(p) => setRequirementPreferred("drivingLicense", p)} disabled={!askDrivingLicense} /><AskToggle checked={askDrivingLicense} onChange={setAskDrivingLicense} label={t("employerJobs.askThis")} /></>}
         >
           <Dropdown
@@ -2509,7 +2510,7 @@ const PostJobForm = forwardRef<
 
       <Field
         label={t("landing.jobs.workAuthorization")}
-        htmlFor="workAuthorizations"
+        htmlFor="workAuthorizations" db="postJob.workAuthorization"
         hint={<><MatchHint field="workAuthorization" /><PriorityToggle preferred={screeningPreferred.includes("workAuthorization")} onChange={(p) => setRequirementPreferred("workAuthorization", p)} disabled={!askWorkAuthorizations} /><AskToggle checked={askWorkAuthorizations} onChange={setAskWorkAuthorizations} label={t("employerJobs.askThis")} /></>}
       >
         <div id="workAuthorizations" className="flex flex-col gap-[8px]">
@@ -2538,7 +2539,7 @@ const PostJobForm = forwardRef<
       {screeningEnabled && (
       <div className={gradientFrameClass("teal")}>
       <div className="flex flex-col gap-[16px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-      <Field label={t("employerJobs.customQuestionsOptional")} htmlFor="customQuestionInput">
+      <Field label={t("employerJobs.customQuestionsOptional")} htmlFor="customQuestionInput" db="postJob.screeningQuestions">
         <div className="flex flex-col gap-[8px] sm:flex-row">
           <div className="w-full shrink-0 sm:w-[150px]">
             <Dropdown
@@ -3511,6 +3512,7 @@ function PostingActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("employerJobs.actionsFor", { title: posting.title })}
+        data-db="employer.jobs.actions"
         className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full text-[#9AA3B2] hover:bg-black/[0.06] hover:text-[#141B2E]"
       >
         <DotsIcon className="h-[14px] w-[14px]" />
@@ -4058,6 +4060,7 @@ function JobPostingsPanel({ initialPostings, canManage }: { initialPostings: DbJ
                     className="flex w-full items-center gap-[8px] text-left"
                   >
                     <span
+                      data-db="employer.jobs.status"
                       className={`rounded-full px-[10px] py-[3px] text-xs ${STATUS_TILE_COLOR[status].bg} ${STATUS_TILE_COLOR[status].text}`}
                     >
                       {statusText(t, status)}
@@ -4093,7 +4096,7 @@ function JobPostingsPanel({ initialPostings, canManage }: { initialPostings: DbJ
                         <div className="flex flex-col gap-[8px] @[36rem]:flex-row @[36rem]:items-center @[36rem]:justify-between">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-[8px]">
-                            <p className="truncate text-sm text-[#141B2E]">{posting.title}</p>
+                            <p data-db="employer.jobs.list" className="truncate text-sm text-[#141B2E]">{posting.title}</p>
                           </div>
                           <div className="mt-[4px] flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-xs text-[#4B5468]">
                             <span>{posting.location}</span>

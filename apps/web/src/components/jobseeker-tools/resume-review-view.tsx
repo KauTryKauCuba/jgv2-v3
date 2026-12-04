@@ -133,6 +133,7 @@ export function ResumeReviewView() {
 	return (
 		<JobseekerDashboardShell
 			active="resumeReview"
+			headingDb="jobseeker.resumeReview"
 			heading={t("resumeReview.heading")}
 			subheading={t("resumeReview.subheading")}
 			resume={resumeQuery.data ?? null}

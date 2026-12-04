@@ -247,7 +247,7 @@ function ApplicantsContent({
 
           <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
             <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-              <p className="mb-[12px] text-sm text-[#141B2E]">{t("applicants.atAGlance")}</p>
+              <p data-db="employer.dash.funnel" className="mb-[12px] text-sm text-[#141B2E]">{t("applicants.atAGlance")}</p>
               <div className="grid grid-cols-2 gap-[12px] sm:grid-cols-4">
                 <button
                   type="button"
@@ -331,7 +331,7 @@ function ApplicantsContent({
 
               <div id="applicants-list" className="mt-[24px] scroll-mt-[100px]">
                 <div className="flex flex-wrap items-center justify-between gap-[8px]">
-                  <p className="text-sm text-[#141B2E]">{t("applicants.groupedByPosting")}</p>
+                  <p data-db="employer.applicants.list" className="text-sm text-[#141B2E]">{t("applicants.groupedByPosting")}</p>
                   <div className="flex items-center gap-[12px]">
                     {hasActiveFilter && (
                       <button

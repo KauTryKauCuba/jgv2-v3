@@ -384,7 +384,7 @@ function TeamContent({ data }: { data: TeamData }) {
       <div className={`relative z-20 animate-fade-in-up ${gradientFrameClass("teal")}`}>
         <div className="flex flex-col gap-[14px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
           <div>
-            <p className="text-sm text-[#141B2E]">{t("team.invite.title")}</p>
+            <p data-db="employer.team.invite" className="text-sm text-[#141B2E]">{t("team.invite.title")}</p>
             <p className="mt-[2px] text-xs text-[#4B5468]">{t("team.invite.hint")}</p>
           </div>
           <form onSubmit={handleInvite} className="flex flex-col gap-[10px]">
@@ -469,7 +469,7 @@ function TeamContent({ data }: { data: TeamData }) {
       <div className={`relative z-10 animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
         <div className="flex flex-col gap-[14px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
           <div className="flex flex-wrap items-center justify-between gap-[10px]">
-            <p className="text-sm text-[#141B2E]">
+            <p data-db="employer.team.members" className="text-sm text-[#141B2E]">
               {searchTerm
                 ? t("team.memberCountOf", { shown: visibleMembers.length, count: inTab.length })
                 : t("team.memberCount", { count: inTab.length })}
@@ -540,7 +540,7 @@ function TeamContent({ data }: { data: TeamData }) {
                       </p>
                     </div>
 
-                    <div className="order-last flex w-full flex-wrap items-center gap-[8px] @[34rem]:order-none @[34rem]:w-auto">
+                    <div data-db="employer.team.role" className="order-last flex w-full flex-wrap items-center gap-[8px] @[34rem]:order-none @[34rem]:w-auto">
                       {member.status === "pending" && (
                         <div className="flex items-center gap-[6px]">
                           {inviteExpired && !resentIds.has(member.id) ? (
@@ -606,6 +606,7 @@ function TeamContent({ data }: { data: TeamData }) {
                       )}
                       <button
                         type="button"
+                        data-db="employer.team.jobs"
                         onClick={() => {
                           setJobsError(null);
                           setEditingJobs({ member, jobIds: jobs.map((j) => j.id) });
@@ -752,7 +753,7 @@ function TeamContent({ data }: { data: TeamData }) {
       {activity.length > 0 && (
         <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "120ms" }}>
           <div className="flex flex-col gap-[10px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-            <p className="text-sm text-[#141B2E]">{t("team.activityTitle")}</p>
+            <p data-db="employer.team.activity" className="text-sm text-[#141B2E]">{t("team.activityTitle")}</p>
             <div className="flex flex-col gap-[8px]">
               {activity.map((entry) => (
                 <div key={entry.id} className="flex items-start justify-between gap-[12px] text-xs">

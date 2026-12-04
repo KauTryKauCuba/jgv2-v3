@@ -21,6 +21,7 @@ export function AiInterviewApplicationCard({
   return (
     <div
       data-testid="ai-interview-card"
+      data-db="jobseeker.aiInterview"
       className="flex flex-col gap-[8px] rounded-[12px] bg-brand-gold-soft p-[12px] sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">

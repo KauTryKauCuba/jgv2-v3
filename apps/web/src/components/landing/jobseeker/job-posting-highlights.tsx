@@ -666,6 +666,7 @@ export function JobPostingHighlights({
                     ) : (
                       <button
                         type="button"
+                        data-db="jobseeker.jobs.report"
                         onClick={() => setReportingPostingId(selectedPosting.id)}
                         className="mt-[10px] text-sm text-[#9AA3B2] underline hover:text-[#141B2E]"
                       >

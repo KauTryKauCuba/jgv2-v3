@@ -438,7 +438,7 @@ function InterviewsContent({
         style={{ animationDelay: "60ms" }}
       >
         <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-          <p className="mb-[12px] text-sm text-[#141B2E]">{t("interviews.statusTitle")}</p>
+          <p data-db="employer.interviews.response" className="mb-[12px] text-sm text-[#141B2E]">{t("interviews.statusTitle")}</p>
           <div className="grid grid-cols-2 gap-[12px] sm:grid-cols-3 lg:grid-cols-6">
             {INTERVIEW_RESPONSE_STATUS_ORDER.map((responseStatus) => {
               const count = rows.filter((row) => row.application.interviewResponseStatus === responseStatus).length;
@@ -589,7 +589,7 @@ function InterviewsContent({
           <div className="flex flex-col gap-[16px] lg:sticky lg:top-[85px] lg:w-[300px] lg:shrink-0">
             <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "120ms" }}>
               <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-                <p className="mb-[12px] text-sm text-[#141B2E]">{t("interviews.calendar.title")}</p>
+                <p data-db="employer.interviews.list" className="mb-[12px] text-sm text-[#141B2E]">{t("interviews.calendar.title")}</p>
                 <div className="flex flex-col gap-[12px]">
                   {(["today", "thisWeek", "thisMonth"] as const).map((key) => (
                     <div key={key} className="flex flex-col gap-[4px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px]">

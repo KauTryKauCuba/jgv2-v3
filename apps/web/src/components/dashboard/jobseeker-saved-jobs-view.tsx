@@ -61,7 +61,7 @@ export function JobseekerSavedJobsView() {
               <BellIcon className="h-[16px] w-[16px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-[#141B2E]">{t("savedJobs.alertsTitle")}</p>
+              <p data-db="jobseeker.jobAlerts" className="text-sm text-[#141B2E]">{t("savedJobs.alertsTitle")}</p>
               <p className="mt-[2px] text-xs text-[#4B5468]">{t("savedJobs.alertsBody")}</p>
               {alertsError && <p className="mt-[6px] text-xs text-red-500">{alertsError}</p>}
             </div>
@@ -88,7 +88,7 @@ export function JobseekerSavedJobsView() {
         <div className={`animate-fade-in-up ${gradientFrameClass("gold")}`} style={{ animationDelay: "60ms" }}>
           <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
             <div className="flex items-center gap-[8px]">
-              <p className="text-sm text-[#141B2E]">{t("savedJobs.listTitle")}</p>
+              <p data-db="jobseeker.jobs.save" className="text-sm text-[#141B2E]">{t("savedJobs.listTitle")}</p>
               <span
                 data-testid="saved-count"
                 className="rounded-full bg-brand-gold-soft px-[10px] py-[3px] text-xs text-brand-gold-dark"

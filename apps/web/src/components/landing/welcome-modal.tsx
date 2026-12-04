@@ -1,5 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { orpc } from "@/utils/orpc";
 import { XIcon } from "./icons";
 import { Modal } from "./modal";
 
@@ -7,10 +9,18 @@ import { Modal } from "./modal";
 const storageKey = (role: string) => `jobgiga-welcome-seen-${role}`;
 const SHOW_AFTER_MS = 700;
 
-/** Welcome pop-up for signed-out visitors: a single square image. */
+/**
+ * Welcome pop-up for signed-out visitors: a single square image — the one a
+ * superadmin uploaded on Welcome Popup (site.welcomeImages), else `image`,
+ * the built-in picture.
+ */
 export function WelcomeModal({ role, image }: { role: "employer" | "jobseeker"; image: string }) {
   const { t } = useTranslation("common");
   const [open, setOpen] = useState(false);
+  const imagesQuery = useQuery({ ...orpc.site.welcomeImages.queryOptions(), meta: { suppressErrorToast: true } });
+  // Wait for the answer, so the built-in picture never flashes before an uploaded one.
+  const settled = !imagesQuery.isPending;
+  const shown = imagesQuery.data?.[role] ?? image;
 
   useEffect(() => {
     let seen = false;
@@ -33,12 +43,12 @@ export function WelcomeModal({ role, image }: { role: "employer" | "jobseeker"; 
     }
   }
 
-  if (!open) return null;
+  if (!open || !settled) return null;
 
   return (
     <Modal wide ariaLabel={t("landing.welcome.title")} onClose={close}>
       <div className="relative aspect-square w-full bg-[#F1F4F8]">
-        <img src={image} alt={t("landing.welcome.title")} className="h-full w-full object-cover" />
+        <img src={shown} alt={t("landing.welcome.title")} className="h-full w-full object-cover" />
         <button
           type="button"
           onClick={close}

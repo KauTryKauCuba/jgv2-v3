@@ -141,6 +141,34 @@
       "when": 1795889056876,
       "tag": "0019_video_pitch_ai_interview",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796393979163,
+      "tag": "0020_app_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796394704142,
+      "tag": "0021_site_themes",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796395227471,
+      "tag": "0022_campaigns",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796395755255,
+      "tag": "0023_phone_banner",
+      "breakpoints": true
     }
   ]
 }

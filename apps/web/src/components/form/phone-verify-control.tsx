@@ -113,6 +113,8 @@ export function PhoneVerifyControl({
 			// So the navbar's avatar (and anything else showing it) picks up its seal.
 			void queryClient.invalidateQueries({ queryKey: orpc.phone.key() });
 			void queryClient.invalidateQueries({ queryKey: orpc.auth.me.key() });
+			// The "Verify your phone number" bar goes, and a campaign reward may be earned.
+			void queryClient.invalidateQueries({ queryKey: orpc.rewards.key() });
 		} catch (err) {
 			setError(errorMessage(err, t("form.phone.checkError")));
 			setStep("code");

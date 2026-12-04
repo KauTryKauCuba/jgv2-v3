@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,13 +9,17 @@ import {
   CheckCircleIcon,
   DraftIcon,
   FileIcon,
+  GiftIcon,
   HeartIcon,
   HomeIcon,
   UserIcon,
 } from "@/components/landing/icons";
 import { Navbar } from "@/components/landing/navbar";
 import { useCenterActiveTab } from "@/hooks/use-center-active-tab";
+import { PhoneVerifyBanner } from "@/components/rewards/phone-verify-banner";
+import { RewardPopup } from "@/components/rewards/reward-popup";
 import { showComingSoon } from "@/lib/coming-soon";
+import { orpc } from "@/utils/orpc";
 import { NavLinkIcon } from "./nav-link-icon";
 import { SidebarResumeCard } from "./sidebar-resume-card";
 
@@ -25,7 +30,8 @@ export type JobseekerNavKey =
   | "coverLetters"
   | "resumeDesigner"
   | "resumeReview"
-  | "profile";
+  | "profile"
+  | "rewards";
 
 // A sidebar spinner clears itself after this long even if the page never arrives.
 const NAV_PENDING_TIMEOUT_MS = 10_000;
@@ -41,14 +47,18 @@ const NAV_ITEMS = [
   { key: "resumeReview", href: "/jobseeker/resume-review", icon: CheckCircleIcon, ready: true },
   { key: "profile", href: "/jobseeker/profile", icon: UserIcon, ready: true },
 ] as const;
+// Only once someone has a campaign reward.
+const REWARDS_ITEM = { key: "rewards", href: "/jobseeker/rewards", icon: GiftIcon, ready: true } as const;
 
 // Split out so useUnsavedChangesGuard() runs inside the boundary the shell renders.
 function Sidebar({
   active,
   resume,
+  hasRewards,
 }: {
   active: JobseekerNavKey;
   resume: { fileName: string; fileSize: number | null } | null;
+  hasRewards: boolean;
 }) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
@@ -70,7 +80,7 @@ function Sidebar({
         ref={barRef}
         className="scrollbar-hide flex shrink-0 flex-row gap-[4px] overflow-x-auto rounded-full bg-[#F1F4F8] p-[4px] xl:flex-col xl:gap-[2px] xl:rounded-[14px] xl:border xl:border-[#EAEDF2] xl:bg-white xl:p-[10px]"
       >
-        {NAV_ITEMS.map((item) => (
+        {(hasRewards ? [...NAV_ITEMS, REWARDS_ITEM] : NAV_ITEMS).map((item) => (
           <a
             key={item.key}
             href={item.href}
@@ -108,9 +118,11 @@ function Sidebar({
  * The redesign's JobseekerDashboardShell: navbar, sidebar, the page's
  * heading and content, and the ribbon — gold, the jobseeker's colour.
  *
- * Not in v3 yet (they come with their own pages and features): the floating
- * AI assistant, the phone-verify bar (it opens My Profile), the reward popup
- * and the "My Rewards" item.
+ * Under the navbar: the "Verify your phone number" bar (it opens My
+ * Profile; with a campaign's reward, if one runs) and the reward popup; "My
+ * Rewards" joins the sidebar once someone has a reward (rewards.hints).
+ *
+ * Not in v3 yet: the floating AI assistant.
  */
 export function JobseekerDashboardShell({
   active,
@@ -118,6 +130,7 @@ export function JobseekerDashboardShell({
   headerAction,
   subheading,
   resume = null,
+  headingDb,
   children,
 }: {
   active: JobseekerNavKey;
@@ -125,22 +138,31 @@ export function JobseekerDashboardShell({
   headerAction?: React.ReactNode;
   subheading: React.ReactNode;
   resume?: { fileName: string; fileSize: number | null } | null;
+  // Development-only DB map key for the page heading (src/dev/db-map).
+  headingDb?: string;
   children: React.ReactNode;
 }) {
+  const hintsQuery = useQuery({
+    ...orpc.rewards.hints.queryOptions({ input: { audience: "jobseeker" } }),
+    meta: { suppressErrorToast: true },
+  });
+  const hints = hintsQuery.data;
   return (
     <UnsavedChangesGuardBoundary>
       <main className="flex min-h-[100svh] flex-col overflow-x-clip bg-brand-gold-page pb-[92px]">
         <div className="lg:sticky lg:top-0 lg:z-30 lg:bg-brand-gold-page">
           <Navbar pageRole="jobseeker" appShell />
         </div>
+        <PhoneVerifyBanner role="jobseeker" show={!!hints?.showVerifyBar} offer={hints?.verifyOffer ?? null} />
+        <RewardPopup reward={hints?.popup} />
 
         <div className="app-shell pt-[20px]">
           <div className="flex flex-col gap-[24px] xl:flex-row xl:items-start">
-            <Sidebar active={active} resume={resume} />
+            <Sidebar active={active} resume={resume} hasRewards={!!hints?.hasRewards || active === "rewards"} />
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-[12px]">
-                <h1 className="font-sans text-xl font-semibold text-[#141B2E]" style={{ lineHeight: 1.15, letterSpacing: "-0.02em" }}>
+                <h1 data-db={headingDb} className="font-sans text-xl font-semibold text-[#141B2E]" style={{ lineHeight: 1.15, letterSpacing: "-0.02em" }}>
                   {heading}
                 </h1>
                 {headerAction}

@@ -32,12 +32,15 @@ export type CreateContextOptions = {
 	// Twilio Verify config, or null to fall back to the dev-mode stub (see
 	// packages/api/src/lib/phone/verify.ts).
 	phone?: TwilioConfig;
+	// The redesign's superadmin owners (SUPERADMIN_EMAILS), lower-cased: the
+	// platform admins who can add and remove other admins.
+	superadminOwnerEmails?: string[];
 };
 
 // Built once per request and passed to every procedure. Reads the signed-in
 // session (if any) via Better-Auth, as v1 does — protectedProcedure (see
 // ../index.ts) rejects when this is null.
-export async function createContext({ context, db, ai, auth, storage, phone }: CreateContextOptions) {
+export async function createContext({ context, db, ai, auth, storage, phone, superadminOwnerEmails }: CreateContextOptions) {
 	const session = auth ? await auth.api.getSession({ headers: context.req.raw.headers }) : null;
 	// v1's session.active_organization_id: the company this session has picked
 	// in the company switcher (null = the person's first company). Read
@@ -77,6 +80,7 @@ export async function createContext({ context, db, ai, auth, storage, phone }: C
 		activeOrganizationId,
 		storage,
 		phone: phone ?? null,
+		superadminOwnerEmails: superadminOwnerEmails ?? [],
 	};
 }
 

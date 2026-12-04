@@ -36,6 +36,10 @@ export type AppEnv = {
 	TWILIO_API_KEY_SID?: string;
 	TWILIO_API_KEY_SECRET?: string;
 	TWILIO_VERIFY_SERVICE_SID?: string;
+	// The redesign's superadmin owners: comma-separated emails. Owners can add
+	// and remove platform admins on /superadmin/admins (admins are v1's
+	// user.role = "admin"); everyone else with that role can't.
+	SUPERADMIN_EMAILS?: string;
 	// The drizzle instance the entrypoint built (D1 on Cloudflare, SQLite
 	// file on Bun/VPS). Typed loosely until the schema has real tables —
 	// narrow this once routers need to query it.
@@ -91,6 +95,10 @@ export function createApp(env: AppEnv) {
 				},
 				auth,
 				storage: env.storage,
+				superadminOwnerEmails: (env.SUPERADMIN_EMAILS ?? "")
+					.split(",")
+					.map((email) => email.trim().toLowerCase())
+					.filter(Boolean),
 				phone:
 					env.TWILIO_API_KEY_SID && env.TWILIO_API_KEY_SECRET && env.TWILIO_VERIFY_SERVICE_SID
 						? {

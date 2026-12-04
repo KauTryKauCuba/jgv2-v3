@@ -189,6 +189,7 @@ export function EmployerMemberProfileForm({
               <div className="flex items-center gap-[10px]">
                 <button
                   type="button"
+                  data-db="employer.me.avatar"
                   onClick={() => avatarInputRef.current?.click()}
                   className="rounded-full bg-[#F1F4F8] px-[12px] py-[6px] text-sm text-[#141B2E] hover:bg-black/[0.08]"
                 >
@@ -212,7 +213,7 @@ export function EmployerMemberProfileForm({
             </div>
           </div>
 
-          <Field label={t("employerOnboarding.fullName")} htmlFor="memberName" required>
+          <Field label={t("employerOnboarding.fullName")} htmlFor="memberName" db="employer.me.name" required>
             <input
               id="memberName"
               type="text"
@@ -226,7 +227,7 @@ export function EmployerMemberProfileForm({
           </Field>
 
           {/* Same fields, order and options as the registrant's About you. */}
-          <Field required label={t("employerOnboarding.yourRole")} htmlFor="memberRole">
+          <Field required label={t("employerOnboarding.yourRole")} htmlFor="memberRole" db="employer.me.contactRole">
             <Dropdown
               id="memberRole"
               label={t("employerOnboarding.yourRole")}
@@ -242,7 +243,7 @@ export function EmployerMemberProfileForm({
             />
           </Field>
 
-          <Field required label={t("employerOnboarding.position")} htmlFor="memberPosition">
+          <Field required label={t("employerOnboarding.position")} htmlFor="memberPosition" db="employer.me.position">
             <Dropdown
               id="memberPosition"
               label={t("employerOnboarding.position")}
@@ -261,7 +262,7 @@ export function EmployerMemberProfileForm({
             />
           </Field>
           {positionPick === OTHER_POSITION && (
-            <Field required label={t("employerOnboarding.yourPosition")} htmlFor="memberPositionOther">
+            <Field required label={t("employerOnboarding.yourPosition")} htmlFor="memberPositionOther" db="employer.me.position">
               <input
                 id="memberPositionOther"
                 type="text"
@@ -279,6 +280,7 @@ export function EmployerMemberProfileForm({
           <PhoneInput
             required
             id="memberPhone"
+            db="employer.me.phone"
             label={t("employerOnboarding.phoneNumber")}
             accent="teal"
             value={phone}
@@ -289,7 +291,7 @@ export function EmployerMemberProfileForm({
             }}
           />
 
-          <Field label={t("employerOnboarding.emailAddress")} htmlFor="memberEmail">
+          <Field label={t("employerOnboarding.emailAddress")} htmlFor="memberEmail" db="employer.me.email">
             <input
               id="memberEmail"
               type="email"

@@ -51,6 +51,7 @@ export function SaveJobButton({
     return (
       <button
         type="button"
+        data-db="jobseeker.jobs.save"
         onClick={toggle}
         aria-pressed={saved}
         aria-label={label}
@@ -65,6 +66,7 @@ export function SaveJobButton({
   return (
     <button
       type="button"
+      data-db="jobseeker.jobs.save"
       onClick={toggle}
       aria-pressed={saved}
       aria-label={label}

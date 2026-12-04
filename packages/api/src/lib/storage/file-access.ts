@@ -63,7 +63,9 @@ export function isAdMediaKey(key: string) {
 
 /** Company logos are public too — the landing pages' ads and companies show them to everyone. */
 export function isPublicFileKey(key: string) {
-	return key.startsWith("logos/");
+	// Company logos, the landing pages' welcome popup images and site themes' banner
+	// pictures (all shown to signed-out visitors).
+	return key.startsWith("logos/") || key.startsWith("welcome/") || key.startsWith("themes/");
 }
 
 /** The ad this file belongs to, if any: whether it's approved, and its company. */

@@ -48,6 +48,9 @@ export const user = sqliteTable("user", {
 	// the "Get sample data" bar under the employer navbar (it stays closed on
 	// every device). Null = not closed.
 	sampleDataBannerDismissedAt: text("sample_data_banner_dismissed_at"),
+	// v3: the redesign's users.phoneBannerDismissedAt — when they closed the
+	// "Verify your phone number" bar under the dashboard navbar (on every device).
+	phoneBannerDismissedAt: text("phone_banner_dismissed_at"),
 });
 
 export const session = sqliteTable(

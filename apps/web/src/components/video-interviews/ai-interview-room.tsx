@@ -312,7 +312,7 @@ function AiInterviewRoom({ initialInterview }: { initialInterview: JobseekerAiIn
     const allAnswered = answeredCount === total;
     return (
       <Card>
-        <p className="text-sm text-[#141B2E]">{t("aiInterview.room.review.title")}</p>
+        <p data-db="jobseeker.aiInterview" className="text-sm text-[#141B2E]">{t("aiInterview.room.review.title")}</p>
         <p className="mt-[4px] text-xs text-[#4B5468]">
           {allAnswered ? t("aiInterview.room.review.allRecorded") : t("aiInterview.room.review.answerEvery")}
         </p>

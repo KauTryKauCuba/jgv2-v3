@@ -58,7 +58,7 @@ export function JobseekerDashboard() {
             <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
               <div className="flex items-center justify-between gap-[8px]">
                 <div className="flex items-center gap-[8px]">
-                  <p className="text-sm text-[#141B2E]">{t("dashboard.jobseeker.myApplications")}</p>
+                  <p data-db="jobseeker.applications.list" className="text-sm text-[#141B2E]">{t("dashboard.jobseeker.myApplications")}</p>
                   <span className="rounded-full bg-brand-gold-soft px-[10px] py-[3px] text-xs text-brand-gold-dark">
                     {applications.length}
                   </span>
@@ -113,7 +113,7 @@ export function JobseekerDashboard() {
           <div className={`${gradientFrameClass("gold")} animate-fade-in-up`} style={{ animationDelay: "60ms" }}>
             <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
               <div className="flex items-center gap-[8px]">
-                <p className="text-sm text-[#141B2E]">{t("dashboard.jobseeker.jobsHiringNow")}</p>
+                <p data-db="jobseeker.jobs.list" className="text-sm text-[#141B2E]">{t("dashboard.jobseeker.jobsHiringNow")}</p>
                 <span className="rounded-full bg-brand-gold-soft px-[10px] py-[3px] text-xs text-brand-gold-dark">
                   {activePostings.length}
                 </span>

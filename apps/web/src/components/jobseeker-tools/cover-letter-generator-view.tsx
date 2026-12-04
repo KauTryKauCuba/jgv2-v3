@@ -396,6 +396,7 @@ export function CoverLetterGeneratorView() {
 	return (
 		<JobseekerDashboardShell
 			active="coverLetters"
+			headingDb="jobseeker.coverLetters"
 			resume={resumeQuery.data ?? null}
 			heading={t("coverLetters.heading")}
 			subheading={t("coverLetters.subheading")}

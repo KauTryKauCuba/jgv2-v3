@@ -497,6 +497,7 @@ export function ResumeDesignerPage() {
 		return (
 			<JobseekerDashboardShell
 				active="resumeDesigner"
+				headingDb="jobseeker.resumeDesigner"
 				heading={t("resumeDesigner.heading")}
 				subheading={t("resumeDesigner.subheading")}
 				resume={resumeQuery.data ?? null}
@@ -1017,6 +1018,7 @@ function ResumeDesignerView({
 	return (
 		<JobseekerDashboardShell
 			active="resumeDesigner"
+			headingDb="jobseeker.resumeDesigner"
 			heading={t("resumeDesigner.heading")}
 			subheading={t("resumeDesigner.subheading")}
 			resume={resume}

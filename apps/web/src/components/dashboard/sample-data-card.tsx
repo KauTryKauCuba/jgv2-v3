@@ -73,6 +73,7 @@ export function SampleDataCard() {
     // id = the target of the "Get sample data" bar under the navbar.
     <div
       id="sample-data"
+      data-db="employer.sampleData"
       ref={cardRef}
       className={`animate-fade-in-up scroll-mt-[100px] ${gradientFrameClass("teal")}`}
       style={{ animationDelay: "160ms" }}

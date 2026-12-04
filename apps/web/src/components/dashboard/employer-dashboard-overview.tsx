@@ -51,16 +51,19 @@ function SectionCard({
   viewAllHref,
   children,
   animationDelayMs = 0,
+  db,
 }: {
   title: string;
   viewAllHref?: string;
   children: React.ReactNode;
   animationDelayMs?: number;
+  // Development-only DB map key (src/dev/db-map).
+  db?: string;
 }) {
   const { t } = useTranslation("common");
   const navigate = useNavigate();
   return (
-    <div className={`h-full animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: `${animationDelayMs}ms` }}>
+    <div data-db={db} className={`h-full animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: `${animationDelayMs}ms` }}>
       <div className="flex h-full flex-col gap-[14px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
         <div className="flex items-center justify-between gap-[8px]">
           <p className="text-sm text-[#141B2E]">{title}</p>
@@ -396,7 +399,7 @@ export function EmployerDashboardOverview({
         </div>
       )}
 
-      <div className={`${gradientFrameClass("teal")} animate-fade-in-up`}>
+      <div data-db="employer.dash.tiles" className={`${gradientFrameClass("teal")} animate-fade-in-up`}>
         <div className="flex flex-col gap-[14px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
           <div className="flex items-center justify-between gap-[8px]">
             <p className="text-sm text-[#141B2E]">{t("dashboard.employer.overview")}</p>
@@ -499,7 +502,7 @@ export function EmployerDashboardOverview({
 
       <div className="grid grid-cols-1 gap-[20px] lg:grid-cols-2">
         <div id="upcoming-interviews" className="scroll-mt-[100px]">
-          <SectionCard title={t("dashboard.employer.upcomingInterviews")} viewAllHref="/employer/interviews" animationDelayMs={0}>
+          <SectionCard title={t("dashboard.employer.upcomingInterviews")} viewAllHref="/employer/interviews" db="employer.dash.upcomingInterviews" animationDelayMs={0}>
             {data.upcomingInterviews.length === 0 ? (
               <EmptyRow>{t("dashboard.employer.noInterviews")}</EmptyRow>
             ) : (
@@ -531,14 +534,14 @@ export function EmployerDashboardOverview({
           </SectionCard>
         </div>
 
-        <SectionCard title={t("dashboard.matches.title")} animationDelayMs={60}>
+        <SectionCard title={t("dashboard.matches.title")} db="employer.dash.topMatches" animationDelayMs={60}>
           <TopMatchesCard initialEnabled={initialSmartMatchEnabled} initialCriteria={initialCriteria} canEditSettings={canManage} />
         </SectionCard>
       </div>
 
       <div className="grid grid-cols-1 gap-[20px] lg:grid-cols-2">
         <div id="recent-applicants" className="scroll-mt-[100px]">
-          <SectionCard title={t("dashboard.employer.recentApplicants")} viewAllHref="/employer/applicants" animationDelayMs={120}>
+          <SectionCard title={t("dashboard.employer.recentApplicants")} viewAllHref="/employer/applicants" db="employer.dash.recentApplicants" animationDelayMs={120}>
             {data.recentApplicants.length === 0 ? (
               <EmptyRow>{t("dashboard.employer.noApplicants")}</EmptyRow>
             ) : (
@@ -588,7 +591,7 @@ export function EmployerDashboardOverview({
           </SectionCard>
         </div>
 
-        <SectionCard title={t("dashboard.employer.whereApplicantsStand")} animationDelayMs={180}>
+        <SectionCard title={t("dashboard.employer.whereApplicantsStand")} db="employer.dash.funnel" animationDelayMs={180}>
           <div className="flex flex-col gap-[8px]">
             {data.funnel.map((stage) => (
               <div key={stage.stage} className="flex items-center gap-[10px]">
@@ -606,7 +609,7 @@ export function EmployerDashboardOverview({
 
       <div className="grid grid-cols-1 gap-[20px] lg:grid-cols-2">
         <div id="posting-performance" className="scroll-mt-[100px]">
-          <SectionCard title={t("dashboard.employer.perPosting")} viewAllHref="/employer/jobs" animationDelayMs={240}>
+          <SectionCard title={t("dashboard.employer.perPosting")} viewAllHref="/employer/jobs" db="employer.dash.postingPerformance" animationDelayMs={240}>
             {data.postingPerformance.length === 0 ? (
               <EmptyRow>{t("dashboard.employer.noPostings")}</EmptyRow>
             ) : (
@@ -652,7 +655,7 @@ export function EmployerDashboardOverview({
           </SectionCard>
         </div>
 
-        <SectionCard title={t("dashboard.employer.hiringTrend")} animationDelayMs={300}>
+        <SectionCard title={t("dashboard.employer.hiringTrend")} db="employer.dash.hiringTrend" animationDelayMs={300}>
           {data.avgTimeToHireDays === null ? (
             <EmptyRow>{t("dashboard.employer.noHires")}</EmptyRow>
           ) : (

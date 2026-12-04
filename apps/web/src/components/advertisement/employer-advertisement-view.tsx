@@ -213,7 +213,7 @@ export function EmployerAdvertisementView({ data }: { data: AdsPageData }) {
             <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
               <div className="rounded-[19px] bg-white p-[16px] text-left sm:p-[22px]">
                 <div className="flex flex-wrap items-center justify-between gap-[8px]">
-                  <h2 className="text-xl font-semibold text-[#141B2E]">{t("advertisement.company.bookingsTitle")}</h2>
+                  <h2 data-db="employer.ads.bookings" className="text-xl font-semibold text-[#141B2E]">{t("advertisement.company.bookingsTitle")}</h2>
                   <span className="text-xs text-[#9AA3B2]">
                     {t("advertisement.activeCount", { used: ownBookings.length, max: rules.maxActivePerCompany })}
                   </span>
@@ -341,7 +341,7 @@ export function EmployerAdvertisementView({ data }: { data: AdsPageData }) {
                   <div className="mt-[18px] flex gap-[12px]">
                     <StepNumber n={1} />
                     <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
-                      <p className="text-sm text-[#141B2E]">
+                      <p data-db="employer.ads.media" className="text-sm text-[#141B2E]">
                         {t("advertisement.company.mediaLabel")} <span className="text-[#E5484D]">*</span>
                       </p>
                       <input
@@ -372,7 +372,7 @@ export function EmployerAdvertisementView({ data }: { data: AdsPageData }) {
                   <div className="mt-[16px] flex gap-[12px]">
                     <StepNumber n={2} />
                     <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
-                      <label htmlFor="adHeadline" className="text-sm text-[#141B2E]">
+                      <label htmlFor="adHeadline" data-db="employer.ads.headline" className="text-sm text-[#141B2E]">
                         {t("advertisement.company.headlineLabel")} <span className="text-[#E5484D]">*</span>
                       </label>
                       <input

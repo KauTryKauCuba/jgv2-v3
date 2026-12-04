@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `phone_banner_dismissed_at` text;

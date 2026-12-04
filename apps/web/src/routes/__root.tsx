@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
+import { SiteThemeLayer } from "@/components/site-theme/site-theme-layer";
 import { Toaster } from "@/components/ui/sonner";
 import type { orpc } from "@/utils/orpc";
 import "../index.css";
@@ -41,6 +42,8 @@ function RootComponent() {
 		<>
 			<HeadContent />
 			<div className="flex min-h-svh flex-col">
+				{/* The side's live site theme (colours, banner, effect), if any — see components/site-theme. */}
+				<SiteThemeLayer />
 				<Outlet />
 			</div>
 			<Toaster richColors />
