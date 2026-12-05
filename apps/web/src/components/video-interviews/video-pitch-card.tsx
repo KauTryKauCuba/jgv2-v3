@@ -151,7 +151,7 @@ function VideoPitchCardBody({
             <div className="flex flex-wrap items-start justify-between gap-[8px]">
               <div>
                 <p className="text-lg font-semibold text-[#141B2E]">🎥 {t("videoPitch.card.yourPitch")}</p>
-                <p className="mt-[2px] text-xs text-[#9AA3B2]" data-testid="pitch-watched-count">
+                <p className="mt-[2px] text-xs text-[#9AA3B2]" data-testid="pitch-watched-count" data-db="videoPitch.views">
                   {pitch.watchedByCount > 0
                     ? t("videoPitch.card.watchedBy", { count: pitch.watchedByCount })
                     : t("videoPitch.card.notWatched")}
@@ -162,6 +162,7 @@ function VideoPitchCardBody({
                 <button
                   type="button"
                   role="switch"
+                  data-db="videoPitch.visible"
                   aria-checked={pitch.visible}
                   aria-label={t("videoPitch.card.showToEmployers")}
                   disabled={saving}
@@ -190,6 +191,7 @@ function VideoPitchCardBody({
               <video
                 // Cache-busted by updatedAt so a replaced video never shows the old one.
                 key={pitch.updatedAt}
+                data-db="videoPitch.file"
                 src={pitch.videoUrl}
                 controls
                 playsInline
@@ -209,6 +211,7 @@ function VideoPitchCardBody({
                   </div>
                   <input
                     id="pitchIntro"
+                    data-db="videoPitch.intro"
                     value={intro}
                     maxLength={MAX_PITCH_INTRO}
                     onChange={(e) => setIntro(e.target.value)}
@@ -219,7 +222,7 @@ function VideoPitchCardBody({
 
                 <div>
                   <div className="mb-[6px] flex items-baseline justify-between gap-[8px]">
-                    <p className="text-xs text-[#4B5468]">{t("videoPitch.card.strengthsLabel", { max: MAX_PITCH_STRENGTHS })}</p>
+                    <p data-db="videoPitch.strengths" className="text-xs text-[#4B5468]">{t("videoPitch.card.strengthsLabel", { max: MAX_PITCH_STRENGTHS })}</p>
                     {skills.length > 0 && (
                       <button
                         type="button"

@@ -190,7 +190,7 @@ export function ApplicationFormFill({ applicationId, onClose }: { applicationId:
           {sections.map((s) => {
             const isOpen = !!open[s.slug];
             return (
-              <section key={s.slug} className="rounded-[14px] border border-[#EAEDF2]">
+              <section key={s.slug} data-db="applicationForm.fill.section" className="rounded-[14px] border border-[#EAEDF2]">
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -205,7 +205,7 @@ export function ApplicationFormFill({ applicationId, onClose }: { applicationId:
             );
           })}
 
-          <section className="flex flex-col gap-[12px] rounded-[14px] bg-[#FFF8E6] p-[14px]">
+          <section data-db="applicationForm.fill.declarations" className="flex flex-col gap-[12px] rounded-[14px] bg-[#FFF8E6] p-[14px]">
             {(["criminalOffence", "prolongedIllness", "mentalHealthIssue", "ngoInvolvement"] as const).map((k) => (
               <div key={k}>
                 {field(
@@ -261,6 +261,7 @@ export function ApplicationFormFill({ applicationId, onClose }: { applicationId:
               {t("applicationForm.fill.later")}
             </button>
             <button
+              data-db="applicationForm.fill.send"
               type="submit"
               disabled={submit.isPending}
               className="h-[36px] rounded-full bg-brand-gold-dark px-[16px] text-sm text-[#141B2E] hover:opacity-90 disabled:opacity-60"

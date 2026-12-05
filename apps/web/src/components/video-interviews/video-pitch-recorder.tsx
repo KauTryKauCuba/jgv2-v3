@@ -307,7 +307,7 @@ export function VideoPitchRecorder({
         className="relative flex w-full max-w-[560px] flex-col overflow-y-auto bg-white sm:max-h-[92svh] sm:rounded-[20px]"
       >
         <div className="flex items-center justify-between border-b border-black/[0.06] px-[16px] py-[12px]">
-          <p className="text-sm text-[#141B2E]">{t("videoPitch.recorder.title")}</p>
+          <p data-db="jobseeker.videoPitch" className="text-sm text-[#141B2E]">{t("videoPitch.recorder.title")}</p>
           <div className="flex items-center gap-[8px]">
             <div className="flex rounded-full border border-black/[0.1] p-[2px] text-xs">
               {(["en", "ms"] as const).map((lang) => (
@@ -378,7 +378,7 @@ export function VideoPitchRecorder({
                   </li>
                 ))}
               </ul>
-              <label className="flex items-center gap-[8px] text-xs text-[#4B5468]">
+              <label data-db="videoPitch.skipGuide" className="flex items-center gap-[8px] text-xs text-[#4B5468]">
                 <input
                   type="checkbox"
                   checked={skipGuideNextTime}
@@ -498,6 +498,7 @@ export function VideoPitchRecorder({
           {(step === "preview" || step === "uploading") && recorded && (
             <>
               <video
+                data-db="videoPitch.file"
                 src={recorded.url}
                 controls
                 playsInline
@@ -516,6 +517,7 @@ export function VideoPitchRecorder({
                   <button
                     type="button"
                     onClick={() => void submit()}
+                    data-db="videoPitch.upload"
                     className="flex h-[42px] items-center justify-center rounded-full bg-brand-gold text-sm text-[#141B2E] hover:opacity-90"
                   >
                     {t("videoPitch.recorder.useVideo")}

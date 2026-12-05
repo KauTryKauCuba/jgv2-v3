@@ -150,7 +150,7 @@ export function InvitePage({ token, declined: declinedFromUrl }: { token: string
     const description = t(`team.roleDescriptions.${invite.role}`);
     body = (
       <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
-        <div className="rounded-[19px] bg-white p-[22px] text-center sm:p-[28px]">
+        <div data-db="invite.company" className="rounded-[19px] bg-white p-[22px] text-center sm:p-[28px]">
           {invite.companyLogoUrl ? (
             <img
               src={invite.companyLogoUrl}
@@ -169,12 +169,12 @@ export function InvitePage({ token, declined: declinedFromUrl }: { token: string
             ) : (
               <>
                 {invite.inviterName ? t("invite.invitedBy", { name: invite.inviterName }) : t("invite.youveBeenInvited")}{" "}
-                {t("invite.toJoinAs")} <span className="font-semibold text-[#141B2E]">{t(`team.roles.${invite.role}`)}</span> —{" "}
+                {t("invite.toJoinAs")} <span data-db="invite.role" className="font-semibold text-[#141B2E]">{t(`team.roles.${invite.role}`)}</span> —{" "}
                 {description.charAt(0).toLowerCase() + description.slice(1)}
               </>
             )}
           </p>
-          <p className="mt-[10px] text-xs text-[#9AA3B2]">{t("invite.inviteFor", { email: inviteEmail })}</p>
+          <p data-db="invite.email" className="mt-[10px] text-xs text-[#9AA3B2]">{t("invite.inviteFor", { email: inviteEmail })}</p>
 
           {signedInEmail && !isInvitee && (
             <p className="mt-[16px] rounded-[12px] border border-[#FBE7B3] bg-brand-gold-soft p-[12px] text-left text-xs leading-[18px] text-[#141B2E]">
@@ -187,7 +187,7 @@ export function InvitePage({ token, declined: declinedFromUrl }: { token: string
           {error && <p className="mt-[12px] text-xs text-red-500">{error}</p>}
 
           <div className="mt-[20px] flex flex-col gap-[8px]">
-            <button type="button" disabled={busy} onClick={handleMain} className={primaryButton}>
+            <button type="button" data-db="invite.accept" disabled={busy} onClick={handleMain} className={primaryButton}>
               {accepted
                 ? isInvitee
                   ? t("invite.goToDashboard")
@@ -199,7 +199,7 @@ export function InvitePage({ token, declined: declinedFromUrl }: { token: string
                     : t("invite.acceptAndSignIn")}
             </button>
             {!accepted && (
-              <button type="button" disabled={busy} onClick={handleDecline} className={secondaryButton}>
+              <button type="button" data-db="invite.decline" disabled={busy} onClick={handleDecline} className={secondaryButton}>
                 {t("invite.decline")}
               </button>
             )}

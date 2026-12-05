@@ -46,11 +46,11 @@ export function MatchSettingsPanel({
 
   return (
     <div className="flex flex-col gap-[10px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]">
-      <p className="text-xs text-[#141B2E]">{t("dashboard.matches.settingsTitle")}</p>
+      <p data-db="employer.matchSettings" className="text-xs text-[#141B2E]">{t("dashboard.matches.settingsTitle")}</p>
       <p className="-mt-[6px] text-xs text-[#9AA3B2]">{t("dashboard.matches.settingsHint")}</p>
       <div className="flex flex-col gap-[10px]">
         {CRITERIA.map(({ key, weight }) => (
-          <label key={key} className="flex cursor-pointer items-start gap-[10px]">
+          <label key={key} data-db="employer.matchSettings.criterion" className="flex cursor-pointer items-start gap-[10px]">
             <input
               type="checkbox"
               checked={criteria[key]}

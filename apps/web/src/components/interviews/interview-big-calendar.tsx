@@ -180,6 +180,7 @@ export function InterviewBigCalendar({
                     <button
                       key={interview.applicationId}
                       type="button"
+                      data-db="interview.calendarEvent"
                       onClick={() => onSelectInterview(interview.applicationId)}
                       title={`${interview.applicantName} — ${interview.jobPostingTitle}`}
                       className={`truncate rounded-[6px] px-[6px] py-[3px] text-left text-[11px] ${chip.bg} ${chip.text} hover:opacity-80`}

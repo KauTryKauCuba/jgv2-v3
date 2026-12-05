@@ -59,8 +59,8 @@ export function EmployerWelcomePage() {
                         </span>
                       )}
                       <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-[#141B2E]">{data.company.name}</p>
-                        <p className="text-xs leading-[16px] text-[#4B5468]">
+                        <p data-db="invite.company" className="truncate text-base font-semibold text-[#141B2E]">{data.company.name}</p>
+                        <p data-db="welcome.companyFacts" className="text-xs leading-[16px] text-[#4B5468]">
                           {[
                             data.company.industry,
                             data.company.companySize ? t("teamWelcome.employees", { size: data.company.companySize }) : null,
@@ -75,12 +75,12 @@ export function EmployerWelcomePage() {
                       {data.inviterName && (
                         <div className="flex items-start justify-between gap-[12px]">
                           <dt className="text-[#9AA3B2]">{t("teamWelcome.invitedBy")}</dt>
-                          <dd className="text-right text-[#141B2E]">{data.inviterName}</dd>
+                          <dd data-db="invite.inviter" className="text-right text-[#141B2E]">{data.inviterName}</dd>
                         </div>
                       )}
                       <div className="flex items-start justify-between gap-[12px]">
                         <dt className="text-[#9AA3B2]">{t("teamWelcome.yourRole")}</dt>
-                        <dd>
+                        <dd data-db="invite.role">
                           <span className={`rounded-full px-[9px] py-[2px] text-xs ${TEAM_ROLE_PILL[data.role].bg} ${TEAM_ROLE_PILL[data.role].text}`}>
                             {t(`team.roles.${data.role}`)}
                           </span>
@@ -89,13 +89,13 @@ export function EmployerWelcomePage() {
                       {data.company.location && (
                         <div className="flex items-start justify-between gap-[12px]">
                           <dt className="text-[#9AA3B2]">{t("teamWelcome.basedIn")}</dt>
-                          <dd className="text-right text-[#141B2E]">{data.company.location}</dd>
+                          <dd data-db="welcome.location" className="text-right text-[#141B2E]">{data.company.location}</dd>
                         </div>
                       )}
                       {data.company.contactName && (
                         <div className="flex items-start justify-between gap-[12px]">
                           <dt className="text-[#9AA3B2]">{t("teamWelcome.mainContact")}</dt>
-                          <dd className="text-right text-[#141B2E]">{data.company.contactName}</dd>
+                          <dd data-db="welcome.mainContact" className="text-right text-[#141B2E]">{data.company.contactName}</dd>
                         </div>
                       )}
                     </dl>

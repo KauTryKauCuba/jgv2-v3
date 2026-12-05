@@ -193,6 +193,7 @@ export function AiInterviewComposer({
                   {t("aiInterview.composer.questionLabel", { n: i + 1 })}
                 </label>
                 <textarea
+                  data-db="aiInterview.question"
                   id={`aiq-${i}`}
                   value={q.question}
                   onChange={(e) => update(i, { question: e.target.value })}
@@ -205,6 +206,7 @@ export function AiInterviewComposer({
                   {q.keyPoints.map((point, p) => (
                     <div key={p} className="flex items-center gap-[6px]">
                       <input
+                        data-db="aiInterview.keyPoints"
                         type="text"
                         value={point}
                         aria-label={t("aiInterview.composer.keyPointLabel", { n: i + 1, p: p + 1 })}
@@ -240,6 +242,7 @@ export function AiInterviewComposer({
 
           <button
             type="button"
+            data-db="aiInterview.draft"
             onClick={() => {
               if (!edited || window.confirm(t("aiInterview.composer.confirmRedraft"))) void draft();
             }}
@@ -248,7 +251,7 @@ export function AiInterviewComposer({
             {t("aiInterview.composer.redraft")}
           </button>
 
-          <div className="mt-[16px] flex flex-wrap gap-x-[28px] gap-y-[12px] border-t border-black/[0.06] pt-[14px]">
+          <div data-db="aiInterview.settings" className="mt-[16px] flex flex-wrap gap-x-[28px] gap-y-[12px] border-t border-black/[0.06] pt-[14px]">
             <Segmented
               label={t("aiInterview.composer.timePerAnswer")}
               value={answerSeconds}
@@ -274,6 +277,7 @@ export function AiInterviewComposer({
               type="button"
               disabled={!valid || sending}
               onClick={() => void send()}
+              data-db="aiInterview.send"
               className="flex h-[42px] items-center justify-center rounded-full bg-brand-teal-dark px-[22px] text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {sending

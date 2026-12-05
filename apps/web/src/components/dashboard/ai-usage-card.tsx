@@ -71,7 +71,7 @@ export function AiUsageCard() {
     <div className={`animate-fade-in-up ${gradientFrameClass("teal")}`} style={{ animationDelay: "60ms" }}>
       <div className="flex h-full flex-col gap-[14px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
         <div className="flex items-center justify-between gap-[8px]">
-          <p className="text-sm text-[#141B2E]">{t("dashboard.aiUsage.title")}</p>
+          <p data-db="ai.usage" className="text-sm text-[#141B2E]">{t("dashboard.aiUsage.title")}</p>
           {aiUsage.length > 0 && (
             <span className="text-xs text-[#4B5468]">
               ~${totalCostUsd.toFixed(2)}
@@ -94,7 +94,7 @@ export function AiUsageCard() {
                     {meta.label}
                   </span>
                   {rows.map((usage) => (
-                    <div key={usage.model ?? "unknown"} className="flex items-center justify-between gap-[8px] pl-[2px]">
+                    <div key={usage.model ?? "unknown"} data-db="ai.usage.row" className="flex items-center justify-between gap-[8px] pl-[2px]">
                       <span className="text-xs text-[#4B5468]">{usage.model ?? t("dashboard.aiUsage.unknownModel")}</span>
                       <span className="shrink-0 text-xs text-[#9AA3B2]">
                         {t("dashboard.aiUsage.calls", { count: usage.calls })}

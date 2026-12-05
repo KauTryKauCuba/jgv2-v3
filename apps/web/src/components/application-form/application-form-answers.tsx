@@ -29,7 +29,7 @@ export function ApplicationFormAnswers({ data }: { data: ApplicationFormData }) 
           if (!text(value)) return null;
           return (
             <div key={section.slug}>
-              <p className="text-xs text-[#4B5468]">{title}</p>
+              <p data-db="applicationForm.answers.section" className="text-xs text-[#4B5468]">{title}</p>
               <p className="mt-[4px] text-sm text-[#141B2E]">{text(value)}</p>
             </div>
           );
@@ -40,7 +40,7 @@ export function ApplicationFormAnswers({ data }: { data: ApplicationFormData }) 
           if (filled.length === 0) return null;
           return (
             <div key={section.slug}>
-              <p className="text-xs text-[#4B5468]">{title}</p>
+              <p data-db="applicationForm.answers.section" className="text-xs text-[#4B5468]">{title}</p>
               <dl className="mt-[6px] grid grid-cols-1 gap-x-[16px] gap-y-[8px] sm:grid-cols-2">
                 {filled.map((f) => (
                   <div key={f}>
@@ -56,7 +56,7 @@ export function ApplicationFormAnswers({ data }: { data: ApplicationFormData }) 
         if (rows.length === 0) return null;
         return (
           <div key={section.slug}>
-            <p className="text-xs text-[#4B5468]">{title}</p>
+            <p data-db="applicationForm.answers.section" className="text-xs text-[#4B5468]">{title}</p>
             <div className="mt-[6px] flex flex-col gap-[8px]">
               {rows.map((row, i) => (
                 <div key={i} className="rounded-[12px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]">
@@ -78,7 +78,7 @@ export function ApplicationFormAnswers({ data }: { data: ApplicationFormData }) 
       })}
       {declarations.length > 0 && (
         <div>
-          <p className="text-xs text-[#4B5468]">{t("applicationForm.declarationsTitle")}</p>
+          <p data-db="applicationForm.answers.declarations" className="text-xs text-[#4B5468]">{t("applicationForm.declarationsTitle")}</p>
           <dl className="mt-[6px] flex flex-col gap-[8px]">
             {declarations.map((k) => (
               <div key={k}>

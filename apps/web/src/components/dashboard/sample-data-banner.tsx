@@ -37,7 +37,7 @@ export function SampleDataBanner() {
     <div className="bg-brand-teal-dark text-white">
       <div className="app-shell flex items-center gap-[12px] py-[10px]">
         <p className="min-w-0 flex-1 text-sm leading-[20px]">
-          <span className="font-semibold">{t("dashboard.sampleDataBar.title")}</span>{" "}
+          <span data-db="employer.sampleData" className="font-semibold">{t("dashboard.sampleDataBar.title")}</span>{" "}
           {/* The detail line is dropped on phones so the button keeps its room. */}
           <span className="hidden text-white/85 sm:inline">{t("dashboard.sampleDataBar.body")}</span>
         </p>
@@ -51,6 +51,7 @@ export function SampleDataBanner() {
         <button
           type="button"
           onClick={dismiss}
+          data-db="employer.sampleData.dismissBar"
           aria-label={t("dashboard.sampleDataBar.close")}
           className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
         >

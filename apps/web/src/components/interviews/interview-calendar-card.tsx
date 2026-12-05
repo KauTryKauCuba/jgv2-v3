@@ -134,7 +134,7 @@ export function InterviewCalendarCard({
               >
                 {cell.day}
               </button>
-              <span className={`h-[4px] w-[4px] rounded-full ${hasInterview && !isSelected ? "bg-[#7C5CD1]" : "bg-transparent"}`} />
+              <span data-db={hasInterview ? "interview.calendarDay" : undefined} className={`h-[4px] w-[4px] rounded-full ${hasInterview && !isSelected ? "bg-[#7C5CD1]" : "bg-transparent"}`} />
             </div>
           );
         })}
@@ -166,16 +166,16 @@ export function InterviewCalendarCard({
             <div className="mt-[10px] flex flex-col gap-[8px]">
               {selectedInterviews.map((interview) => (
                 <div key={interview.applicationId} className="rounded-[10px] bg-[#F8FAFB] p-[10px]">
-                  <p className="truncate text-xs text-[#141B2E]">{interview.applicantName}</p>
-                  <p className="mt-[1px] truncate text-xs text-[#4B5468]">{interview.jobPostingTitle}</p>
-                  <p className="mt-[6px] flex items-center gap-[5px] text-xs text-[#7C5CD1]">
+                  <p data-db="onboarding.jobseeker.fullName" className="truncate text-xs text-[#141B2E]">{interview.applicantName}</p>
+                  <p data-db="job.title" className="mt-[1px] truncate text-xs text-[#4B5468]">{interview.jobPostingTitle}</p>
+                  <p data-db="interview.roundMode" className="mt-[6px] flex items-center gap-[5px] text-xs text-[#7C5CD1]">
                     <CalendarIcon className="h-[11px] w-[11px]" />
                     {t("interviews.roundMode", {
                       round: interview.details.round,
                       mode: t(`dashboard.interviewModes.${interview.details.mode}`),
                     })}
                   </p>
-                  <p className="mt-[2px] text-xs text-[#4B5468]">
+                  <p data-db="interview.when" className="mt-[2px] text-xs text-[#4B5468]">
                     {timeLabel(locale, interview.details.scheduledAt)}
                     {interview.details.durationMinutes
                       ? ` · ${t("applicants.interview.minutes", { count: interview.details.durationMinutes })}`

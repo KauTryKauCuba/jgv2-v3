@@ -194,7 +194,7 @@ export function AiAnswerRecorder({
     <div className="flex max-w-[520px] flex-col gap-[12px]">
       {phase === "idle" && (
         <>
-          <div role="group" aria-label={t("aiInterview.recorder.howToAnswer")} className="flex w-fit items-center rounded-full bg-[#F1F4F8] p-[3px] text-sm">
+          <div role="group" data-db="aiInterview.answerKind" aria-label={t("aiInterview.recorder.howToAnswer")} className="flex w-fit items-center rounded-full bg-[#F1F4F8] p-[3px] text-sm">
             {([true, false] as const).map((video) => (
               <button
                 key={String(video)}
@@ -219,7 +219,7 @@ export function AiAnswerRecorder({
             {t("aiInterview.recorder.start", { seconds })}
           </button>
           {takesLeft !== "unlimited" && (
-            <p className="text-xs text-[#9AA3B2]">
+            <p data-db="aiInterview.attempts" className="text-xs text-[#9AA3B2]">
               {takesLeft > 0 ? t("aiInterview.recorder.triesLeft", { count: takesLeft }) : t("aiInterview.recorder.noTriesLeft")}
             </p>
           )}
@@ -281,6 +281,7 @@ export function AiAnswerRecorder({
             type="button"
             disabled={busy}
             onClick={() => onUse(preview.blob, preview.isVideo)}
+            data-db="aiInterview.answer"
             className="flex h-[42px] items-center justify-center rounded-full bg-brand-gold text-sm text-[#141B2E] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? t("aiInterview.recorder.saving") : useLabel}

@@ -12,7 +12,7 @@ export function CompanyBadgesCard({ earnedBadges }: { earnedBadges: Partial<Reco
 	return (
 		<div className={`animate-fade-in-up ${gradientFrameClass("teal")}`}>
 			<div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-				<p className="text-sm text-[#141B2E]">{t("companies.badgesCard.title")}</p>
+				<p data-db="company.badges" className="text-sm text-[#141B2E]">{t("companies.badgesCard.title")}</p>
 				<p className="mt-[2px] text-xs text-[#9AA3B2]">{t("companies.badgesCard.subtitle")}</p>
 				<div className="mt-[14px] grid grid-cols-2 gap-[14px] sm:grid-cols-4 lg:grid-cols-8">
 					{BADGE_DEFINITIONS.map((badge, index) => {
@@ -39,7 +39,7 @@ export function CompanyBadgesCard({ earnedBadges }: { earnedBadges: Partial<Reco
 									/>
 								</span>
 								<BadgeMedal badge={badge} earned={earned} />
-								<span className="text-center text-[11px] text-[#9AA3B2]">
+								<span data-db="company.badges.earnedAt" className="text-center text-[11px] text-[#9AA3B2]">
 									{earnedAt
 										? earnedAt.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })
 										: t("companies.badgesCard.locked")}
