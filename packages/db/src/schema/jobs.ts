@@ -279,6 +279,14 @@ export const job = sqliteTable(
 		rejectionReason: text("rejection_reason"),
 		flagReason: text("flag_reason"),
 		flaggedAt: text("flagged_at"),
+		// v3: the redesign's Poster generator (job_postings.poster*). The
+		// latest poster's storage key; while one generates, when it started
+		// (ISO), icreat.ai's task id and the style asked for. One poster per
+		// company generates at a time.
+		posterKey: text("poster_key"),
+		posterGeneratingSince: text("poster_generating_since"),
+		posterTaskId: text("poster_task_id"),
+		posterPendingStyle: text("poster_pending_style"),
 	},
 	(table) => [
 		index("job_organizationId_idx").on(table.organizationId),
@@ -721,4 +729,27 @@ export const jobReport = sqliteTable(
 		index("jobReport_createdAt_idx").on(table.createdAt),
 		unique("jobReport_unique").on(table.jobId, table.userId),
 	],
+);
+
+// ============================================
+// Job posters (v3: the redesign's job_posting_posters)
+// ============================================
+
+// One row per generated poster, so earlier ones stay browsable and
+// downloadable; job.poster_key mirrors the latest.
+export const jobPosters = sqliteTable(
+	"job_posters",
+	{
+		id: text("id").primaryKey(),
+		jobId: text("job_id")
+			.notNull()
+			.references(() => job.id, { onDelete: "cascade" }),
+		posterKey: text("poster_key").notNull(),
+		style: text("style").notNull(), // playful | photo_corporate
+		createdByUserId: text("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+		createdAt: text("created_at")
+			.default(sql`(datetime('now'))`)
+			.notNull(),
+	},
+	(table) => [index("job_posters_job_created_idx").on(table.jobId, table.createdAt)],
 );

@@ -19,6 +19,7 @@ import { namesByJob } from "../jobs/posting";
 import type { Storage } from "../storage/types";
 import { hasSpeech, scoreInterview, transcribeAnswer } from "./ai-interview-ai";
 import { deleteStoredMedia, mediaUrl } from "./video-pitch";
+import { applicationNotificationContext, jobNotificationRecipients, notify } from "../notifications/notify";
 
 // The redesign's src/lib/ai-interview.ts on v3's tables and storage:
 // - Expiry is applied whenever an interview is read (no background job).
@@ -26,8 +27,7 @@ import { deleteStoredMedia, mediaUrl } from "./video-pitch";
 // - Processing (transcribe every answer, score all five in one call) runs
 //   after the response — `waitUntil` on Cloudflare, a plain promise on Bun —
 //   and a run the server lost is picked up again when the employer looks.
-// Not ported: the "report ready" notification (v3 has no notifications)
-// and the orphaned-folder sweep (the storage module can't list files).
+// Not ported: the orphaned-folder sweep (the storage module can't list files).
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -360,8 +360,25 @@ export async function processInterview(db: AnyDb, ai: AiKeys, storage: Storage |
 				})
 				.where(and(eq(aiInterviews.id, interviewId), eq(aiInterviews.status, AI_INTERVIEW_STATUS.PROCESSING))),
 		]);
-		// The redesign tells the hiring team "AI interview report ready" here —
-		// v3 has no notifications yet.
+		// The redesign tells the hiring team "AI interview report ready" — only
+		// when this run is the one that finished it.
+		const [done] = (await db
+			.select({ applicationId: aiInterviews.applicationId, completedAt: aiInterviews.completedAt })
+			.from(aiInterviews)
+			.where(and(eq(aiInterviews.id, interviewId), eq(aiInterviews.status, AI_INTERVIEW_STATUS.COMPLETED)))
+			.limit(1)) as { applicationId: string; completedAt: string | null }[];
+		if (done && done.completedAt === sqliteTime(now)) {
+			const ctx = await applicationNotificationContext(db, done.applicationId);
+			if (ctx) {
+				await notify(db, await jobNotificationRecipients(db, ctx.organizationId, ctx.jobId), "employer", {
+					type: "ai_interview_ready",
+					params: { applicant: ctx.applicantName, job: ctx.jobTitle },
+					link: `/employer/applicants?applicantId=${done.applicationId}`,
+					jobId: ctx.jobId,
+					applicationId: done.applicationId,
+				});
+			}
+		}
 	} catch (err) {
 		console.error("AI interview processing failed", err);
 		await failInterview(db, interviewId, "Something went wrong while analysing the answers.").catch(() => {});

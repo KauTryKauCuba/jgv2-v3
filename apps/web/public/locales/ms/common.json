@@ -90,7 +90,8 @@
         "gettingStarted": "Baru bermula",
         "interviewingFor": "Temu duga untuk {{jobTitle}}",
         "shortlistedFor": "Disenarai pendek untuk {{jobTitle}}",
-        "joinList": "Sertai senarai"
+        "joinList": "Sertai senarai",
+        "manageJobs": "Urus kerja anda"
       },
       "companies": {
         "eyebrow": "Siapa yang mengambil pekerja",
@@ -853,7 +854,8 @@
         "range": "RM{{min}}–{{max}}/{{unit}}",
         "from": "Dari RM{{min}}/{{unit}}",
         "upTo": "Sehingga RM{{max}}/{{unit}}"
-      }
+      },
+      "viewJob": "Lihat & mohon →"
     },
     "notFound": {
       "title": "Syarikat tidak ditemui",
@@ -2308,7 +2310,8 @@
         "aiCost": "Kos AI · 30 hari lepas (anggaran)",
         "deletionRequests": "Permintaan padam akaun",
         "coverLetters": "Surat iringan ditulis",
-        "videoPitches": "Video pitch"
+        "videoPitches": "Video pitch",
+        "notificationsThisWeek": "Pemberitahuan dihantar minggu ini"
       }
     },
     "jobPostings": {
@@ -4912,6 +4915,257 @@
       },
       "alsoBadge": "Anda juga akan mendapat lencana Telefon disahkan.",
       "close": "Tutup notis ini"
+    }
+  },
+  "notifications": {
+    "title": "Pemberitahuan",
+    "markAllRead": "Tandai semua sudah dibaca",
+    "loading": "Memuatkan…",
+    "empty": "Tiada yang baharu — makluman tentang permohonan dan temu duga anda akan dipaparkan di sini.",
+    "justNow": "baru sahaja",
+    "minutesAgo_other": "{{count}} min lalu",
+    "hoursAgo_other": "{{count}} jam lalu",
+    "daysAgo_other": "{{count}} hari lalu",
+    "bellUnread_other": "Pemberitahuan, {{count}} belum dibaca",
+    "kinds": {
+      "new_application": {
+        "title": "Pemohon baharu untuk {{job}}",
+        "body": "{{applicant}} baru sahaja memohon."
+      },
+      "added_to_panel": {
+        "title": "Anda menemu duga {{applicant}}",
+        "body": "{{job}} · Pusingan {{round}} · {{interviewAt}}"
+      },
+      "evaluation_due": {
+        "title": "Penilaian anda diperlukan: {{applicant}}",
+        "body": "Hantar kad skor anda untuk {{job}}."
+      },
+      "interview_accepted": {
+        "title": "{{applicant}} menerima temu duga",
+        "body": "{{job}}"
+      },
+      "interview_declined": {
+        "title": "{{applicant}} menolak temu duga",
+        "body": "{{job}}"
+      },
+      "interview_reschedule": {
+        "title": "{{applicant}} meminta temu duga dijadualkan semula",
+        "body": "{{job}}"
+      },
+      "ai_interview_ready": {
+        "title": "Laporan temu duga AI sedia: {{applicant}}",
+        "body": "{{applicant}} telah selesai menjawab temu duga AI untuk {{job}}. Lihat sejauh mana mereka memahami kerja ini."
+      },
+      "hiring_manager_assigned": {
+        "title": "Anda pengurus pengambilan untuk {{job}}",
+        "body": "{{company}} · anda akan dimaklumkan apabila ada yang memohon."
+      },
+      "ssm_verified": {
+        "title": "Perniagaan anda telah disahkan",
+        "body": "Dokumen SSM {{company}} telah disahkan — lencana disahkan kini dipaparkan pada logo anda."
+      },
+      "ssm_rejected": {
+        "title": "Dokumen SSM anda perlu disemak semula",
+        "body": "{{reason}}"
+      },
+      "company_ad_approved": {
+        "title": "Iklan anda telah diluluskan",
+        "body": "Ia mula disiarkan pada {{startDate}} dan berjalan hingga {{lastDate}}."
+      },
+      "company_ad_rejected": {
+        "title": "Iklan anda perlu diubah",
+        "body": "{{reason}} Anda boleh menyuntingnya dan menghantarnya semula."
+      },
+      "company_ad_taken_down": {
+        "title": "Iklan anda telah diturunkan",
+        "body": "{{reason}} Anda boleh menyuntingnya dan menghantarnya semula."
+      },
+      "company_ad_moved": {
+        "title": "Tarikh mula iklan anda dialihkan",
+        "body": "Ia tidak sempat disemak untuk {{oldStartDate}}, jadi kini ia berjalan {{startShortDate}} – {{lastDate}}."
+      },
+      "company_ad_live": {
+        "title": "Iklan anda kini disiarkan",
+        "body": "Ia dipaparkan di halaman majikan JobGiga hingga {{lastDate}}."
+      },
+      "company_ad_ending": {
+        "title": "Iklan anda akan tamat tidak lama lagi",
+        "body": "Hari terakhirnya ialah {{lastDate}}. Tempah slot seterusnya supaya terus dipaparkan."
+      },
+      "company_ad_ended": {
+        "title": "Iklan anda telah tamat",
+        "body": "Tempoh sebulannya di halaman majikan JobGiga telah berakhir. Anda boleh menempahnya semula bila-bila masa."
+      },
+      "job_ad_approved": {
+        "title": "Iklan kerja anda telah diluluskan",
+        "body": "{{job}} ditonjolkan dari {{startDate}} hingga {{lastDate}}."
+      },
+      "job_ad_rejected": {
+        "title": "Iklan kerja anda perlu diubah",
+        "body": "{{reason}} Anda boleh menyuntingnya dan menghantarnya semula."
+      },
+      "job_ad_taken_down": {
+        "title": "Iklan kerja anda telah diturunkan",
+        "body": "{{reason}} Anda boleh menyuntingnya dan menghantarnya semula."
+      },
+      "job_ad_moved": {
+        "title": "Tarikh mula iklan kerja anda dialihkan",
+        "body": "Ia tidak sempat disemak untuk {{oldStartDate}}, jadi kini ia berjalan {{startShortDate}} – {{lastDate}}."
+      },
+      "job_ad_live": {
+        "title": "Iklan kerja anda kini disiarkan",
+        "body": "{{job}} ditonjolkan di halaman kerja JobGiga hingga {{lastDate}}."
+      },
+      "job_ad_ending": {
+        "title": "Iklan kerja anda akan tamat tidak lama lagi",
+        "body": "Hari terakhirnya ialah {{lastDate}}. Tempah slot seterusnya supaya terus ditonjolkan."
+      },
+      "job_ad_ended": {
+        "title": "Iklan kerja anda telah tamat",
+        "body": "{{job}} tidak lagi ditonjolkan. Anda boleh menempahnya semula bila-bila masa."
+      },
+      "application_shortlisted": {
+        "title": "Anda telah disenarai pendek untuk {{job}}",
+        "body": "{{company}} berminat dengan permohonan anda."
+      },
+      "interview_scheduled": {
+        "title": "Jemputan temu duga: {{job}}",
+        "body": "{{company}} telah menjadualkan temu duga — terima, tolak atau minta dijadualkan semula."
+      },
+      "interview_rescheduled": {
+        "title": "Temu duga dikemas kini: {{job}}",
+        "body": "{{company}} telah menukar butiran temu duga anda — sila semak dan beri jawapan."
+      },
+      "application_offer": {
+        "title": "Anda menerima tawaran untuk {{job}}",
+        "body": "Tahniah — {{company}} ingin membuat tawaran kepada anda."
+      },
+      "application_hired": {
+        "title": "Anda diambil bekerja: {{job}}",
+        "body": "Selamat datang ke {{company}}!"
+      },
+      "application_rejected": {
+        "title": "Makluman tentang {{job}}",
+        "body": "{{company}} memutuskan untuk tidak meneruskan kali ini. Teruskan usaha — kerja baharu disiarkan setiap hari."
+      },
+      "ai_interview_invite": {
+        "title": "{{company}} menghantar temu duga AI kepada anda",
+        "body": "Jawab {{count}} soalan ringkas untuk {{job}} sebelum {{deadlineDay}}."
+      },
+      "ai_interview_extended": {
+        "title": "Tarikh akhir baharu untuk temu duga AI {{company}}",
+        "body": "Kini anda boleh menjawab temu duga AI untuk {{job}} sehingga {{deadlineDay}}."
+      },
+      "ai_interview_cancelled": {
+        "title": "{{company}} membatalkan temu duga AI anda",
+        "body": "Anda tidak perlu lagi menjawab temu duga AI untuk {{job}}."
+      },
+      "video_pitch_watched": {
+        "title": "{{company}} telah menonton video pitch anda",
+        "body": "Majikan yang anda mohon boleh melihatnya. Pastikan ia terkini — anda boleh merakam semula bila-bila masa."
+      },
+      "job_alert": {
+        "title": "Padanan baharu {{score}}%: {{job}}",
+        "body": "{{company}}{{place}}"
+      },
+      "superadmin_added": {
+        "title": "Anda telah diberi akses superadmin",
+        "body": "Buka panel Superadmin dari menu akaun anda."
+      },
+      "campaign_reward_ready": {
+        "title": "Ganjaran anda sudah sedia 🎉",
+        "body": "{{reward}} anda sudah sedia. Buka Ganjaran Saya untuk melihat kod anda."
+      },
+      "campaign_reward_rejected": {
+        "title": "Tentang ganjaran anda",
+        "body": "Maaf — tuntutan anda untuk {{reward}} tidak diluluskan."
+      },
+      "campaign_reward_rejected_reason": {
+        "title": "Tentang ganjaran anda",
+        "body": "Maaf — tuntutan anda untuk {{reward}} tidak diluluskan. Sebab: {{reason}}"
+      },
+      "campaign_draw_won": {
+        "title": "Anda memenangi cabutan bertuah! 🎉",
+        "body": "Tahniah — anda memenangi {{reward}}! Kami akan menghubungi anda tentang hadiah anda."
+      },
+      "campaign_draw_ineligible": {
+        "title": "Keputusan cabutan bertuah",
+        "body": "Cabutan bertuah {{reward}} telah tamat. Penyertaan anda tidak layak kali ini."
+      },
+      "campaign_draw_ineligible_reason": {
+        "title": "Keputusan cabutan bertuah",
+        "body": "Cabutan bertuah {{reward}} telah tamat. Penyertaan anda tidak layak kali ini. Sebab: {{reason}}"
+      },
+      "campaign_draw_lost": {
+        "title": "Keputusan cabutan bertuah",
+        "body": "Cabutan bertuah {{reward}} telah tamat. Anda tidak terpilih kali ini — terima kasih kerana menyertai!"
+      }
+    }
+  },
+  "poster": {
+    "heading": "Penjana poster",
+    "subheading": "Jadikan iklan kerja yang aktif sebagai poster media sosial yang sedia dikongsi.",
+    "loading": "Memuatkan…",
+    "loadFailed": "Iklan kerja anda tidak dapat dimuatkan.",
+    "postingTitle": "Iklan kerja",
+    "postingHint": "Pilih iklan kerja aktif untuk dijana posternya — hanya satu boleh dijana pada satu masa, tetapi anda boleh melihat poster sebelumnya sementara ia berjalan.",
+    "noPostings": "Anda belum mempunyai iklan kerja yang aktif. Setelah ada yang disiarkan, anda boleh menjana poster untuknya di sini.",
+    "ready": "Sedia",
+    "generatingBadge": "Sedang dijana…",
+    "locationNotSet": "Belum ditetapkan",
+    "generatorTitle": "Penjana poster",
+    "generatorHint": "Jadikan iklan kerja yang dipilih sebagai risalah pengambilan 9:16 yang sedia dikongsi untuk Instagram Stories, Status WhatsApp dan banyak lagi.",
+    "styleLabel": "Gaya poster",
+    "styles": {
+      "playful": {
+        "label": "Ceria & Mesra",
+        "description": "Nota pelekat, pin tekan, mesra & hangat"
+      },
+      "photo_corporate": {
+        "label": "Korporat dengan Foto",
+        "description": "Foto sebenar, logo anda, kemas & profesional"
+      }
+    },
+    "selectPosting": "Pilih iklan kerja untuk bermula.",
+    "messages": {
+      "reading": "Membaca iklan kerja…",
+      "sketching": "Melakar susun atur…",
+      "generating": "Menjana poster…",
+      "almost": "Hampir siap…"
+    },
+    "elapsed": "{{seconds}} saat berlalu",
+    "leaveHint": "Anda boleh tinggalkan halaman ini — ia akan siap apabila anda kembali.",
+    "alt": "Poster untuk {{title}}",
+    "viewingPrevious": "Melihat poster sebelumnya.",
+    "backToLatest": "Kembali ke yang terkini",
+    "download": "Muat turun PNG",
+    "generateAnother": "Jana yang lain",
+    "history": "Sejarah",
+    "starting": "Memulakan…",
+    "generate": "Jana poster",
+    "oneAtATime": "Hanya satu poster boleh dijana pada satu masa — “{{title}}” masih dalam proses.",
+    "timeHint": "Biasanya mengambil masa 1–2 minit. Anda boleh tinggalkan halaman ini sementara ia berjalan.",
+    "startFailed": "Penjanaan tidak dapat dimulakan."
+  },
+  "tools": {
+    "label": "Alatan",
+    "poster": {
+      "title": "Penjana poster",
+      "hint": "Jadikan mana-mana iklan kerja aktif sebagai poster media sosial yang sedia dikongsi.",
+      "cta": "Buat poster",
+      "sampleTitle": "Jurutera Frontend",
+      "sampleCompany": "Brightwave · Kuala Lumpur",
+      "sampleType": "Sepenuh masa",
+      "sampleArrangement": "Hibrid",
+      "sampleSalary": "RM 5,000 – 8,000 / bulan"
+    },
+    "referral": {
+      "title": "Rujuk syarikat",
+      "hint": "Suka menggunakan JobGiga? Perkenalkan syarikat lain yang sedang mengambil pekerja, dan dapatkan 10% daripada perbelanjaan mereka dengan kami.",
+      "cta": "Dapatkan kod rujukan anda",
+      "soon": "Kod rujukan akan datang tidak lama lagi — nantikan.",
+      "you": "Anda",
+      "them": "Mereka"
     }
   }
 }

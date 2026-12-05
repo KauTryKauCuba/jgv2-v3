@@ -81,7 +81,6 @@ import {
 import { Modal } from "@/components/landing/modal";
 import { SiriOrb } from "@/components/landing/siri-orb";
 import { authClient } from "@/lib/auth-client";
-import { showComingSoon } from "@/lib/coming-soon";
 import { relativeTimeAgo } from "@/lib/dashboard/pipeline";
 import { formatSalary, officeDaysLabel, startAvailabilityLabel } from "@/lib/jobs/format";
 import { postingLocationLabel } from "@/lib/jobs/posting-location";
@@ -4175,10 +4174,9 @@ function JobPostingsPanel({ initialPostings, canManage }: { initialPostings: DbJ
             <p className="text-sm text-[#141B2E]">{t("employerJobs.posterGenerator")}</p>
             <p className="mt-[2px] text-xs text-[#9AA3B2]">{t("employerJobs.posterGeneratorHint")}</p>
           </div>
-          {/* TODO(route): /employer/jobs/poster-generator (Poster generator). */}
           <button
             type="button"
-            onClick={showComingSoon}
+            onClick={() => navigate({ to: "/employer/jobs/poster-generator" })}
             className="flex h-[38px] items-center justify-center rounded-full bg-brand-teal-dark text-sm text-white transition-opacity hover:opacity-90"
           >
             {t("employerJobs.openPosterGenerator")}

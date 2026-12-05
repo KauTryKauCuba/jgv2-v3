@@ -33,6 +33,7 @@ import {
 	type AiInterviewDraftQuestion,
 } from "../shared/ai-interview";
 import { toPipelineStatus } from "../shared/application-status";
+import { applicationNotificationContext, notify } from "../lib/notifications/notify";
 
 // The redesign's AI interview routes as oRPC procedures, same rules and
 // messages:
@@ -115,6 +116,28 @@ async function requireJobseekerInterview(db: AnyDb, userId: string, interviewId:
 }
 
 const EXPIRED_MESSAGE = "The deadline has passed. Ask the employer for more time.";
+
+/** The redesign's AI interview messages to the applicant (invite, new deadline, cancelled). */
+async function notifyApplicant(
+	db: AnyDb,
+	applicationId: string,
+	message: { type: "ai_interview_invite" | "ai_interview_extended" | "ai_interview_cancelled"; deadlineDay?: string; link: string },
+) {
+	const ctx = await applicationNotificationContext(db, applicationId);
+	if (!ctx) return;
+	await notify(db, [ctx.jobseekerUserId], "jobseeker", {
+		type: message.type,
+		params: {
+			company: ctx.companyName,
+			job: ctx.jobTitle,
+			count: AI_INTERVIEW_QUESTION_COUNT,
+			...(message.deadlineDay ? { deadlineDay: message.deadlineDay } : {}),
+		},
+		link: message.link,
+		jobId: ctx.jobId,
+		applicationId,
+	});
+}
 
 export const aiInterviewRouter = {
 	// ── Employer ──────────────────────────────────────────────────────────
@@ -219,7 +242,12 @@ export const aiInterviewRouter = {
 				conflict("This applicant already has an AI interview.");
 			}
 			// The redesign tells the applicant here, in the app and by email —
-			// v3 has no notifications or emails yet; it shows on My Applications.
+			// v3 sends the in-app notification only (no emails yet).
+			await notifyApplicant(db, found.application.id, {
+				type: "ai_interview_invite",
+				deadlineDay: new Date(now.getTime() + input.deadlineDays * DAY_MS).toISOString(),
+				link: `/jobseeker/ai-interview/${interviewId}`,
+			});
 			return { interview: await getEmployerAiInterview(db, context.origin, context.storage, found.application.id) };
 		}),
 
@@ -252,6 +280,7 @@ export const aiInterviewRouter = {
 				// Whatever they had recorded is no longer needed.
 				await deleteInterviewMedia(db, context.storage, id);
 				await db.update(aiInterviewQuestions).set({ mediaKey: null, speechKey: null }).where(eq(aiInterviewQuestions.aiInterviewId, id));
+				await notifyApplicant(db, ctx.applicationId, { type: "ai_interview_cancelled", link: "/jobseeker/applications" });
 			} else if (input.action === "extend") {
 				if (
 					interview.status !== AI_INTERVIEW_STATUS.INVITED &&
@@ -261,15 +290,21 @@ export const aiInterviewRouter = {
 					conflict("This AI interview can't be extended.");
 				}
 				if (!(AI_INTERVIEW_DEADLINE_DAYS as readonly unknown[]).includes(input.deadlineDays)) bad("Invalid deadline.");
+				const deadline = new Date(Date.now() + (input.deadlineDays as number) * DAY_MS);
 				await db
 					.update(aiInterviews)
 					.set({
-						deadlineAt: sqliteTime(new Date(Date.now() + (input.deadlineDays as number) * DAY_MS)),
+						deadlineAt: sqliteTime(deadline),
 						// An expired one picks up where it stopped.
 						status: interview.consentAt ? AI_INTERVIEW_STATUS.IN_PROGRESS : AI_INTERVIEW_STATUS.INVITED,
 						updatedAt: sqliteNow(),
 					})
 					.where(eq(aiInterviews.id, id));
+				await notifyApplicant(db, ctx.applicationId, {
+					type: "ai_interview_extended",
+					deadlineDay: deadline.toISOString(),
+					link: `/jobseeker/ai-interview/${id}`,
+				});
 			} else {
 				if (interview.status !== AI_INTERVIEW_STATUS.FAILED) conflict("Only a failed analysis can be run again.");
 				await db

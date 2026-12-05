@@ -1,4 +1,4 @@
-import { jobseekerProfile } from "@jobgiga-app/db/schema/auth";
+import { jobseekerProfile, organization } from "@jobgiga-app/db/schema/auth";
 import { application, job } from "@jobgiga-app/db/schema/jobs";
 import { videoPitches, videoPitchViews } from "@jobgiga-app/db/schema/video-interviews";
 import { and, eq, inArray } from "drizzle-orm";
@@ -8,6 +8,7 @@ import { loadEmployerAccess } from "../employer/dashboard";
 import { canViewApplication } from "../employer/scope";
 import { inChunks } from "../jobs/queries";
 import type { Storage } from "../storage/types";
+import { notify } from "../notifications/notify";
 import { fileUrl } from "../uploads";
 import { latestPanels } from "./access";
 
@@ -181,7 +182,7 @@ export async function resolvePitchAccess(
  * v3 has no notifications yet.)
  */
 export async function recordPitchView(db: AnyDb, params: { pitchId: string; organizationId: string; viewerUserId: string }) {
-	await db
+	const inserted = (await db
 		.insert(videoPitchViews)
 		.values({
 			id: crypto.randomUUID(),
@@ -189,5 +190,21 @@ export async function recordPitchView(db: AnyDb, params: { pitchId: string; orga
 			organizationId: params.organizationId,
 			viewerUserId: params.viewerUserId,
 		})
-		.onConflictDoNothing();
+		.onConflictDoNothing()
+		.returning({ id: videoPitchViews.id })) as { id: string }[];
+	// The redesign tells the jobseeker the first time each company watches.
+	if (inserted.length === 0) return;
+	const [owner] = (await db
+		.select({ userId: jobseekerProfile.userId, companyName: organization.displayName })
+		.from(videoPitches)
+		.innerJoin(jobseekerProfile, eq(jobseekerProfile.id, videoPitches.jobseekerProfileId))
+		.innerJoin(organization, eq(organization.id, params.organizationId))
+		.where(eq(videoPitches.id, params.pitchId))
+		.limit(1)) as { userId: string; companyName: string }[];
+	if (!owner) return;
+	await notify(db, [owner.userId], "jobseeker", {
+		type: "video_pitch_watched",
+		params: { company: owner.companyName },
+		link: "/jobseeker/profile#video-pitch",
+	});
 }

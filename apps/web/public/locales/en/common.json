@@ -91,7 +91,8 @@
         "gettingStarted": "Getting started",
         "interviewingFor": "Interviewing for {{jobTitle}}",
         "shortlistedFor": "Shortlisted for {{jobTitle}}",
-        "joinList": "Join the list"
+        "joinList": "Join the list",
+        "manageJobs": "Manage your jobs"
       },
       "companies": {
         "eyebrow": "Who's hiring",
@@ -862,7 +863,8 @@
         "range": "RM{{min}}–{{max}}/{{unit}}",
         "from": "From RM{{min}}/{{unit}}",
         "upTo": "Up to RM{{max}}/{{unit}}"
-      }
+      },
+      "viewJob": "View & apply →"
     },
     "notFound": {
       "title": "Company not found",
@@ -2335,7 +2337,8 @@
         "aiCost": "AI cost · last 30 days (est.)",
         "deletionRequests": "Account deletion requests",
         "coverLetters": "Cover letters written",
-        "videoPitches": "Video pitches"
+        "videoPitches": "Video pitches",
+        "notificationsThisWeek": "Notifications sent this week"
       }
     },
     "jobPostings": {
@@ -5041,6 +5044,261 @@
       },
       "alsoBadge": "You'll also get the Phone verified badge.",
       "close": "Close this notice"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "loading": "Loading…",
+    "empty": "You’re all caught up — updates about your applications and interviews will show up here.",
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}}m ago",
+    "minutesAgo_other": "{{count}}m ago",
+    "hoursAgo_one": "{{count}}h ago",
+    "hoursAgo_other": "{{count}}h ago",
+    "daysAgo_one": "{{count}}d ago",
+    "daysAgo_other": "{{count}}d ago",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "kinds": {
+      "new_application": {
+        "title": "New applicant for {{job}}",
+        "body": "{{applicant}} just applied."
+      },
+      "added_to_panel": {
+        "title": "You're interviewing {{applicant}}",
+        "body": "{{job}} · Round {{round}} · {{interviewAt}}"
+      },
+      "evaluation_due": {
+        "title": "Your evaluation is needed: {{applicant}}",
+        "body": "Submit your scorecard for {{job}}."
+      },
+      "interview_accepted": {
+        "title": "{{applicant}} accepted the interview",
+        "body": "{{job}}"
+      },
+      "interview_declined": {
+        "title": "{{applicant}} declined the interview",
+        "body": "{{job}}"
+      },
+      "interview_reschedule": {
+        "title": "{{applicant}} asked to reschedule the interview",
+        "body": "{{job}}"
+      },
+      "ai_interview_ready": {
+        "title": "AI interview report ready: {{applicant}}",
+        "body": "{{applicant}} finished the AI interview for {{job}}. See how well they know the job."
+      },
+      "hiring_manager_assigned": {
+        "title": "You're the hiring manager for {{job}}",
+        "body": "{{company}} · you'll be notified when someone applies."
+      },
+      "ssm_verified": {
+        "title": "Your business is verified",
+        "body": "{{company}}'s SSM document has been verified — a verified badge now shows on your logo."
+      },
+      "ssm_rejected": {
+        "title": "Your SSM document needs another look",
+        "body": "{{reason}}"
+      },
+      "company_ad_approved": {
+        "title": "Your advertisement is approved",
+        "body": "It goes live on {{startDate}} and runs until {{lastDate}}."
+      },
+      "company_ad_rejected": {
+        "title": "Your advertisement needs changes",
+        "body": "{{reason}} You can edit it and submit it again."
+      },
+      "company_ad_taken_down": {
+        "title": "Your advertisement was taken down",
+        "body": "{{reason}} You can edit it and submit it again."
+      },
+      "company_ad_moved": {
+        "title": "Your ad's start date moved",
+        "body": "It wasn't reviewed in time for {{oldStartDate}}, so it now runs {{startShortDate}} – {{lastDate}}."
+      },
+      "company_ad_live": {
+        "title": "Your ad is live",
+        "body": "It's showing on the JobGiga employer page until {{lastDate}}."
+      },
+      "company_ad_ending": {
+        "title": "Your ad ends soon",
+        "body": "Its last day is {{lastDate}}. Book your next slot to keep showing."
+      },
+      "company_ad_ended": {
+        "title": "Your ad has ended",
+        "body": "Its month on the JobGiga employer page is over. You can book it again anytime."
+      },
+      "job_ad_approved": {
+        "title": "Your job ad is approved",
+        "body": "{{job}} is featured from {{startDate}} until {{lastDate}}."
+      },
+      "job_ad_rejected": {
+        "title": "Your job ad needs changes",
+        "body": "{{reason}} You can edit it and submit it again."
+      },
+      "job_ad_taken_down": {
+        "title": "Your job ad was taken down",
+        "body": "{{reason}} You can edit it and submit it again."
+      },
+      "job_ad_moved": {
+        "title": "Your job ad's start date moved",
+        "body": "It wasn't reviewed in time for {{oldStartDate}}, so it now runs {{startShortDate}} – {{lastDate}}."
+      },
+      "job_ad_live": {
+        "title": "Your job ad is live",
+        "body": "{{job}} is featured on the JobGiga jobs page until {{lastDate}}."
+      },
+      "job_ad_ending": {
+        "title": "Your job ad ends soon",
+        "body": "Its last day is {{lastDate}}. Book your next slot to keep it featured."
+      },
+      "job_ad_ended": {
+        "title": "Your job ad has ended",
+        "body": "{{job}} is no longer featured. You can book it again anytime."
+      },
+      "application_shortlisted": {
+        "title": "You've been shortlisted for {{job}}",
+        "body": "{{company}} is interested in your application."
+      },
+      "interview_scheduled": {
+        "title": "Interview invite: {{job}}",
+        "body": "{{company}} scheduled an interview — accept, decline or ask to reschedule."
+      },
+      "interview_rescheduled": {
+        "title": "Interview updated: {{job}}",
+        "body": "{{company}} changed your interview details — please check and respond."
+      },
+      "application_offer": {
+        "title": "You received an offer for {{job}}",
+        "body": "Congratulations — {{company}} would like to make you an offer."
+      },
+      "application_hired": {
+        "title": "You're hired: {{job}}",
+        "body": "Welcome aboard at {{company}}!"
+      },
+      "application_rejected": {
+        "title": "Update on {{job}}",
+        "body": "{{company}} has decided not to move forward this time. Keep going — new jobs are posted every day."
+      },
+      "ai_interview_invite": {
+        "title": "{{company}} sent you an AI interview",
+        "body": "Answer {{count}} short questions for {{job}} before {{deadlineDay}}."
+      },
+      "ai_interview_extended": {
+        "title": "New deadline for your {{company}} AI interview",
+        "body": "You can now answer the AI interview for {{job}} until {{deadlineDay}}."
+      },
+      "ai_interview_cancelled": {
+        "title": "{{company}} cancelled your AI interview",
+        "body": "You no longer need to answer the AI interview for {{job}}."
+      },
+      "video_pitch_watched": {
+        "title": "{{company}} watched your video pitch",
+        "body": "Employers you apply to can see it. Keep it fresh — you can re-record anytime."
+      },
+      "job_alert": {
+        "title": "New {{score}}% match: {{job}}",
+        "body": "{{company}}{{place}}"
+      },
+      "superadmin_added": {
+        "title": "You've been given superadmin access",
+        "body": "Open the Superadmin panel from your account menu."
+      },
+      "campaign_reward_ready": {
+        "title": "Your reward is ready 🎉",
+        "body": "Your {{reward}} is ready. Open My Rewards to see your code."
+      },
+      "campaign_reward_rejected": {
+        "title": "About your reward",
+        "body": "Sorry — your claim for the {{reward}} wasn't approved."
+      },
+      "campaign_reward_rejected_reason": {
+        "title": "About your reward",
+        "body": "Sorry — your claim for the {{reward}} wasn't approved. Reason: {{reason}}"
+      },
+      "campaign_draw_won": {
+        "title": "You won the lucky draw! 🎉",
+        "body": "Congratulations — you won the {{reward}}! We'll be in touch about your prize."
+      },
+      "campaign_draw_ineligible": {
+        "title": "Lucky draw results",
+        "body": "The {{reward}} lucky draw is over. Your entry wasn't eligible this time."
+      },
+      "campaign_draw_ineligible_reason": {
+        "title": "Lucky draw results",
+        "body": "The {{reward}} lucky draw is over. Your entry wasn't eligible this time. Reason: {{reason}}"
+      },
+      "campaign_draw_lost": {
+        "title": "Lucky draw results",
+        "body": "The {{reward}} lucky draw is over. You weren't picked this time — thanks for taking part!"
+      }
+    }
+  },
+  "poster": {
+    "heading": "Poster generator",
+    "subheading": "Turn an active posting into a ready-to-share social media poster.",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load your postings.",
+    "postingTitle": "Job posting",
+    "postingHint": "Pick which active posting to generate a poster for — only one can generate at a time, but you can browse or check on a previous poster while it runs.",
+    "noPostings": "You don’t have any active job postings yet. Once one goes live, you can generate a poster for it here.",
+    "ready": "Ready",
+    "generatingBadge": "Generating…",
+    "locationNotSet": "Not set",
+    "generatorTitle": "Poster generator",
+    "generatorHint": "Turn the selected posting into a ready-to-share 9:16 recruitment flyer for Instagram Stories, WhatsApp Status, and more.",
+    "styleLabel": "Poster style",
+    "styles": {
+      "playful": {
+        "label": "Playful & Approachable",
+        "description": "Sticky note, pushpin, warm & friendly"
+      },
+      "photo_corporate": {
+        "label": "Corporate with Photo",
+        "description": "Real photo, your logo, clean & professional"
+      }
+    },
+    "selectPosting": "Select a job posting to get started.",
+    "messages": {
+      "reading": "Reading the posting…",
+      "sketching": "Sketching the layout…",
+      "generating": "Generating the poster…",
+      "almost": "Almost ready…"
+    },
+    "elapsed": "{{seconds}}s elapsed",
+    "leaveHint": "Feel free to leave this page — it’ll be ready when you come back.",
+    "alt": "Poster for {{title}}",
+    "viewingPrevious": "Viewing a previous poster.",
+    "backToLatest": "Back to latest",
+    "download": "Download PNG",
+    "generateAnother": "Generate another",
+    "history": "History",
+    "starting": "Starting…",
+    "generate": "Generate poster",
+    "oneAtATime": "Only one poster can generate at a time — “{{title}}” is still working.",
+    "timeHint": "Usually takes 1–2 minutes. You can leave this page while it works.",
+    "startFailed": "Couldn't start generating."
+  },
+  "tools": {
+    "label": "Tools",
+    "poster": {
+      "title": "Poster generator",
+      "hint": "Turn any active posting into a ready-to-share social media poster.",
+      "cta": "Create a poster",
+      "sampleTitle": "Frontend Engineer",
+      "sampleCompany": "Brightwave · Kuala Lumpur",
+      "sampleType": "Full-time",
+      "sampleArrangement": "Hybrid",
+      "sampleSalary": "RM 5,000 – 8,000 / month"
+    },
+    "referral": {
+      "title": "Refer a company",
+      "hint": "Enjoying JobGiga? Introduce another company that’s hiring, and earn 10% of what they spend with us.",
+      "cta": "Get your referral code",
+      "soon": "Referral codes are coming soon — stay tuned.",
+      "you": "You",
+      "them": "Them"
     }
   }
 }

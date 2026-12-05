@@ -9,8 +9,9 @@ import {
 } from "@jobgiga-app/db/schema/ads";
 import { organization } from "@jobgiga-app/db/schema/auth";
 import { JOB_STATUS, job } from "@jobgiga-app/db/schema/jobs";
-import { and, asc, desc, eq, gt, inArray, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, lte } from "drizzle-orm";
 import {
+	AD_ENDING_SOON_DAYS,
 	type AdRules,
 	DEFAULT_AD_RULES,
 	adPhase,
@@ -19,14 +20,16 @@ import {
 	runEndDate,
 	type SlotBooking,
 } from "../../shared/ad-slots";
+import { adLastDay, type NotificationType } from "../../shared/notifications";
+import { companyOwnerUserIds, notify } from "../notifications/notify";
 import { fileUrl } from "../uploads";
 
 // The redesign's lib/company-ads.ts + lib/job-ads.ts on v1's ad tables:
 // - a booking is an `ad_requests` row (start/end dates, pending/approved/rejected);
 // - approving it adds v1's `ads` row with a slot number (see approveAdRequest);
 // - "scheduled / live / ended" come from the dates, as in the redesign.
-// Notifications (live, ending soon, ended, moved) aren't sent: v3 has no
-// notifications yet.
+// Notifications (approved / rejected, moved, live, ending soon, ended) go
+// to the bell — see notifyAd and syncAds.
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -288,7 +291,8 @@ export async function approveAdRequestQueries(
  * The redesign's syncCompanyAds/syncJobAds housekeeping, done lazily when a
  * page with ads loads: an unreviewed booking whose start day went by moves to
  * the next free date, and v1's `ads.status` follows the dates (scheduled →
- * active → expired). No notifications yet.
+ * active → expired), and the redesign's "moved", "live", "ending soon" and
+ * "ended" notifications go out.
  */
 export async function syncAds(db: AnyDb, placement: Placement, today: string) {
 	const now = new Date().toISOString();
@@ -308,7 +312,7 @@ export async function syncAds(db: AnyDb, placement: Placement, today: string) {
 		// From tomorrow, so the review has a day; past the usual window if needed.
 		const newStart = nextFreeStart(addDays(today, 1), addDays(today, 730), all, own, placement.rules, toAdId(ad.id));
 		if (!newStart) continue;
-		await db
+		const moved = (await db
 			.update(adRequests)
 			.set({ startDate: newStart, endDate: runEndDate(newStart, placement.rules) })
 			.where(
@@ -317,8 +321,13 @@ export async function syncAds(db: AnyDb, placement: Placement, today: string) {
 					eq(adRequests.status, AD_REQUEST_STATUS.PENDING),
 					eq(adRequests.startDate, ad.startDate),
 				),
-			);
+			)
+			.returning({ id: adRequests.id })) as { id: number }[];
+		if (moved.length) {
+			await notifyAd(db, ad.id, "moved", { oldStartDate: ad.startDate, startShortDate: newStart, lastDate: adLastDay(runEndDate(newStart, placement.rules)) });
+		}
 	}
+	await sendAdTimeNotifications(db, placement, today);
 	await db.batch([
 		db
 			.update(ads)
@@ -338,3 +347,63 @@ export async function syncAds(db: AnyDb, placement: Placement, today: string) {
 }
 
 export const AD_TYPE_FOR: Record<AdKind, string> = { company: AD_TYPE.COMPANY, job: AD_TYPE.JOB };
+
+// ---- Notifications ------------------------------------------------------------
+
+type AdEvent = "approved" | "rejected" | "taken_down" | "moved" | "live" | "ending" | "ended";
+
+/**
+ * The redesign's ad notifications for one booking: to whoever registered the
+ * company and whoever booked it (its adRecipients).
+ */
+export async function notifyAd(db: AnyDb, adRequestId: number, event: AdEvent, extra: Record<string, string> = {}) {
+	const [ad] = (await db
+		.select({
+			companyId: adRequests.companyId,
+			adType: adRequests.adType,
+			adName: adRequests.adName,
+			jobId: adRequests.jobId,
+			startDate: adRequests.startDate,
+			endDate: adRequests.endDate,
+			submittedBy: adRequests.submittedByUserId,
+		})
+		.from(adRequests)
+		.where(eq(adRequests.id, adRequestId))
+		.limit(1)) as AnyDb[];
+	if (!ad) return;
+	const isJob = ad.adType === AD_TYPE.JOB;
+	const params: Record<string, string> = {
+		...(isJob ? { job: ad.adName as string } : {}),
+		...(ad.startDate ? { startDate: ad.startDate as string } : {}),
+		...(ad.endDate ? { lastDate: adLastDay(ad.endDate as string) } : {}),
+		...extra,
+	};
+	await notify(db, [...(await companyOwnerUserIds(db, ad.companyId)), ad.submittedBy], "employer", {
+		type: `${isJob ? "job" : "company"}_ad_${event}` as NotificationType,
+		params,
+		link: isJob ? "/employer/advertisement?tab=job" : "/employer/advertisement",
+		jobId: isJob ? ((ad.jobId as string | null) ?? null) : null,
+	});
+}
+
+/** "Live", "ending soon" and "ended", each claimed once with a conditional update (several requests may race). */
+async function sendAdTimeNotifications(db: AnyDb, placement: Placement, today: string) {
+	const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+	const approvedHere = and(eq(adRequests.placementId, placement.id), eq(adRequests.status, AD_REQUEST_STATUS.APPROVED));
+	const claim = async (column: "liveNotifiedAt" | "endingNotifiedAt" | "endedNotifiedAt", when: AnyDb) =>
+		(await db
+			.update(adRequests)
+			.set({ [column]: now })
+			.where(and(approvedHere, isNull(adRequests[column]), when))
+			.returning({ id: adRequests.id })) as { id: number }[];
+
+	const live = await claim("liveNotifiedAt", and(lte(adRequests.startDate, today), gt(adRequests.endDate, today)));
+	for (const ad of live) await notifyAd(db, ad.id, "live");
+	const ending = await claim(
+		"endingNotifiedAt",
+		and(lte(adRequests.startDate, today), gt(adRequests.endDate, today), lte(adRequests.endDate, addDays(today, AD_ENDING_SOON_DAYS))),
+	);
+	for (const ad of ending) await notifyAd(db, ad.id, "ending");
+	const ended = await claim("endedNotifiedAt", lte(adRequests.endDate, today));
+	for (const ad of ended) await notifyAd(db, ad.id, "ended");
+}

@@ -16,6 +16,7 @@ import {
 	loadPlacement,
 	loadSlotBookings,
 	type Placement,
+	notifyAd,
 	syncAds,
 	toAdId,
 } from "../lib/ads/bookings";
@@ -319,6 +320,10 @@ export const adsRouter = {
 				rejectionReason: null,
 				reviewedAt: null,
 				reviewedByAdminId: null,
+				// A resubmitted booking announces itself again when it goes live.
+				liveNotifiedAt: null,
+				endingNotifiedAt: null,
+				endedNotifiedAt: null,
 				submittedByUserId: userId,
 				updatedAt: new Date().toISOString(),
 				...(media ?? {}),
@@ -452,6 +457,9 @@ export const adsRouter = {
 			if (input.action === "approve") {
 				if (existing.status !== AD_REQUEST_STATUS.PENDING) bad("This ad isn't waiting for review.");
 				await db.batch(await approveAdRequestQueries(db, placement, existing, context.session.user.id, today));
+				await notifyAd(db, existing.id, "approved");
+				// An ad starting today says it's live straight away.
+				await syncAds(db, placement, today);
 				return { ok: true };
 			}
 
@@ -470,6 +478,9 @@ export const adsRouter = {
 				// v1's adminDeleteAd: the running ad leaves its slot.
 				db.delete(adsTable).where(eq(adsTable.adRequestId, existing.id)),
 			]);
+			const wasLive =
+				existing.status === AD_REQUEST_STATUS.APPROVED && existing.startDate <= today && existing.endDate > today;
+			await notifyAd(db, existing.id, wasLive ? "taken_down" : "rejected", { reason });
 			return { ok: true };
 		}),
 };

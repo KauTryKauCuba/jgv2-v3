@@ -643,4 +643,28 @@ export const DASHBOARDS: Record<string, DbMapEntry> = {
 		v3: "user.phone_number · phone_verified (v1's) · user.phone_banner_dismissed_at (added)",
 		v3Api: "rewards.hints · rewards.dismissVerifyBar",
 	},
+	"notifications.bell": {
+		kind: "shape",
+		v1: "notifications (title, message, link, job_id, application_id, is_read, read_at)",
+		v2: "notifications (audience, type, title, body, link, read_at)",
+		v3: "notifications (v1's table) + audience, params (added): each side's bell, shown in English or Malay",
+		v3Api: "notifications.list · notifications.markRead",
+		note: "In-app only, as in the redesign — no emails.",
+	},
+	"poster.posting": {
+		kind: "shape",
+		v1: "job (status published)",
+		v2: "job_postings (status active) · poster_url · poster_generating_since",
+		v3: "job (v1's) + poster_key · poster_generating_since · poster_task_id · poster_pending_style (added)",
+		v3Api: "posters.page · posters.start · posters.status",
+		note: "One poster per company generates at a time. Owners and Admins only.",
+	},
+	"poster.generator": {
+		kind: "v2",
+		v1: "— (v1 has no poster generator)",
+		v2: "job_posting_posters (history) · image on disk",
+		v3: "job_posters (added table) · image in storage under posters/",
+		v3Api: "posters.history · posters.status",
+		note: "icreat.ai with ICREAT_API_KEY; without it, a labelled sample poster.",
+	},
 };

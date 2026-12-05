@@ -5,7 +5,6 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { EmployerOnboardingForm } from "@/components/onboarding/employer-onboarding-form";
 import { EmployerMemberProfileForm } from "@/components/team/employer-member-profile-form";
-import { showComingSoon } from "@/lib/coming-soon";
 import { orpc } from "@/utils/orpc";
 import { AiUsageCard } from "./ai-usage-card";
 import { AddCompanyButton } from "./company-switcher";
@@ -28,9 +27,6 @@ function PageMessage({ children, error = false }: { children: React.ReactNode; e
 /**
  * The redesign's /employer/company: the onboarding form in edit mode, just
  * the company sections, with its badges. Owners and admins only.
- *
- * Not in v3 yet: "View profile ↗" (the public company page still shows
- * sample companies).
  */
 export function EmployerCompanyProfilePage() {
   const { t } = useTranslation("common");
@@ -51,14 +47,17 @@ export function EmployerCompanyProfilePage() {
       headerAction={
         <div className="flex flex-wrap items-center gap-[8px]">
           <AddCompanyButton />
-          {/* TODO(api): /companies/<id> in a new tab, once that page reads real companies. */}
-          <button
-            type="button"
-            onClick={showComingSoon}
-            className="flex h-[38px] items-center justify-center rounded-full bg-brand-teal-dark px-[22px] text-sm text-white transition-opacity hover:opacity-90"
-          >
-            {t("dashboard.company.viewProfile")}
-          </button>
+          {/* The public company page, in a new tab (as in the redesign). */}
+          {query.data && (
+            <a
+              href={`/companies/${query.data.organizationId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-[38px] items-center justify-center rounded-full bg-brand-teal-dark px-[22px] text-sm text-white transition-opacity hover:opacity-90"
+            >
+              {t("dashboard.company.viewProfile")}
+            </a>
+          )}
         </div>
       }
     >

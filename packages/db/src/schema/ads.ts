@@ -91,6 +91,11 @@ export const adRequests = sqliteTable(
 			onDelete: "set null",
 		}),
 		reviewedAt: text("reviewed_at"),
+		// v3: when the redesign's "live", "ending soon" and "ended"
+		// notifications went out — each is claimed once by setting it.
+		liveNotifiedAt: text("live_notified_at"),
+		endingNotifiedAt: text("ending_notified_at"),
+		endedNotifiedAt: text("ended_notified_at"),
 		createdAt: text("created_at")
 			.default(sql`(datetime('now'))`)
 			.notNull(),

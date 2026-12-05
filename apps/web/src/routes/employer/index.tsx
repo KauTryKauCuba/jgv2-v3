@@ -18,13 +18,16 @@ export const Route = createFileRoute("/employer/")({
   component: EmployerLandingPage,
 });
 
-// TODO(api): the live card and company cards show sample data until oRPC
-// procedures for them exist. The spotlight shows the approved company ads
-// running today (ads.live, public), with samples filling the other slots.
+// The live card and "Who's hiring" row come from v1's tables
+// (companies.landing, public), topped up with clearly placeholder rows while
+// there are few, as in the redesign. The spotlight shows the approved
+// company ads running today (ads.live, public), with samples filling the
+// other slots.
 function EmployerLandingPage() {
   const { t } = useTranslation("common");
   // No toast if it fails — the samples fill the whole row instead.
   const liveAds = useQuery({ ...orpc.ads.live.queryOptions(), meta: { suppressErrorToast: true } });
+  const landing = useQuery({ ...orpc.companies.landing.queryOptions(), meta: { suppressErrorToast: true } });
   const companyAds = (liveAds.data?.companyAds ?? []).map((ad) => ({
     id: ad.id,
     mediaType: ad.mediaType,
@@ -52,10 +55,16 @@ function EmployerLandingPage() {
         subheading={t("landing.employer.hero.subheading")}
         headingGradient="var(--brand-gradient-employer)"
         overlay={<EmployerFloatingBadges />}
-        belowNav={<HiringStats />}
+        belowNav={
+          <HiringStats
+            hiringCompanies={landing.data?.hiringCompanies}
+            latestPostings={landing.data?.latestPostings}
+            latestActivity={landing.data?.latestActivity}
+          />
+        }
       />
       <AnimatedRibbon />
-      <CompanyHighlights />
+      <CompanyHighlights realCompanies={landing.data?.highlights ?? []} />
       <ScrollWidthBackground
         color="var(--band-employer)"
         gradient="var(--band-gradient-employer)"

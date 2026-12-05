@@ -10,6 +10,7 @@ import {
 import { application, job, JOB_STATUS, jobReport, savedJob } from "@jobgiga-app/db/schema/jobs";
 import { coverLetters } from "@jobgiga-app/db/schema/jobseeker-tools";
 import { videoPitches } from "@jobgiga-app/db/schema/video-interviews";
+import { notifications } from "@jobgiga-app/db/schema/notifications";
 import { ORPCError } from "@orpc/server";
 import { and, asc, count, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -42,6 +43,8 @@ import {
 	WELCOME_ROLES,
 } from "../lib/site/welcome-images";
 import { toIso, toPostingStatus, v1StatusesFor } from "../shared/application-status";
+import { accountAudiences, companyOwnerUserIds, notify } from "../lib/notifications/notify";
+import { sendJobAlertsForPosting } from "../lib/notifications/job-alerts";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -221,6 +224,10 @@ export const adminRouter = {
 		const coverLetterCount = await countOf(db.select({ value: count() }).from(coverLetters));
 		// The redesign's "Video pitches" tile (video_pitches, all time).
 		const videoPitchCount = await countOf(db.select({ value: count() }).from(videoPitches));
+		// The redesign's "Notifications sent this week" tile (the bell's messages).
+		const notificationsThisWeek = await countOf(
+			db.select({ value: count() }).from(notifications).where(gt(notifications.createdAt, weekAgo)),
+		);
 		const aiCostUsd = usageRows.reduce((sum, r) => {
 			if (!r.provider || r.provider === "none" || r.provider === "stub") return sum;
 			const calls = r.provider === "perplexity" ? r.callCount : r.rows;
@@ -241,6 +248,7 @@ export const adminRouter = {
 			savedJobs,
 			coverLetters: coverLetterCount,
 			videoPitches: videoPitchCount,
+			notificationsThisWeek,
 			aiCostUsd,
 			deletionRequests,
 		};
@@ -296,6 +304,8 @@ export const adminRouter = {
 				// A flag resolves whatever reports led to it, so they leave the Reports queue.
 				...(input.action === "flag" ? [db.delete(jobReport).where(eq(jobReport.jobId, input.id))] : []),
 			]);
+			// The redesign's job alerts go out when a posting goes live.
+			if (input.action === "approve") await sendJobAlertsForPosting(db, context.origin, input.id);
 			const [row] = await db.select().from(job).where(eq(job.id, input.id)).limit(1);
 			const [skills, benefits] = await Promise.all([namesByJob(db, [input.id], "skills"), namesByJob(db, [input.id], "benefits")]);
 			return { posting: postingFromRow(row, { skills: skills.get(input.id) ?? [], benefits: benefits.get(input.id) ?? [] }) };
@@ -416,7 +426,7 @@ export const adminRouter = {
 		.handler(async ({ input, context }) => {
 			const db = context.db as AnyDb;
 			const [existing] = await db
-				.select({ ssmDocumentKey: organization.ssmDocumentKey })
+				.select({ ssmDocumentKey: organization.ssmDocumentKey, companyName: organization.displayName })
 				.from(organization)
 				.where(eq(organization.id, input.id))
 				.limit(1);
@@ -428,6 +438,11 @@ export const adminRouter = {
 					.update(organization)
 					.set({ ssmVerificationStatus: "verified", ssmVerifiedAt: now, ssmRejectionReason: null, updatedAt: now })
 					.where(eq(organization.id, input.id));
+				await notify(db, await companyOwnerUserIds(db, input.id), "employer", {
+					type: "ssm_verified",
+					params: { company: existing.companyName },
+					link: "/employer/company",
+				});
 				return { ok: true as const };
 			}
 			if (input.action === "reject") {
@@ -437,6 +452,11 @@ export const adminRouter = {
 					.update(organization)
 					.set({ ssmVerificationStatus: "rejected", ssmVerifiedAt: null, ssmRejectionReason: reason, updatedAt: now })
 					.where(eq(organization.id, input.id));
+				await notify(db, await companyOwnerUserIds(db, input.id), "employer", {
+					type: "ssm_rejected",
+					params: { reason: reason as string },
+					link: "/employer/company",
+				});
 				return { ok: true as const };
 			}
 			bad("Invalid action.");
@@ -611,6 +631,11 @@ export const adminRouter = {
 			throw new ORPCError("CONFLICT", { message: "That person is already an admin." });
 		}
 		await db.update(user).set({ role: "admin" }).where(eq(user.id, account.id));
+		if (account.role !== "admin") {
+			for (const side of await accountAudiences(db, account.id)) {
+				await notify(db, [account.id], side, { type: "superadmin_added", link: "/superadmin/dashboard" });
+			}
+		}
 		return { admins: await loadAdmins(db, context.origin, context.superadminOwnerEmails) };
 	}),
 

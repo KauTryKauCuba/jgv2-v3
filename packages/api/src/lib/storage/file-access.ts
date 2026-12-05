@@ -61,11 +61,14 @@ export function isAdMediaKey(key: string) {
 	return AD_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
-/** Company logos are public too — the landing pages' ads and companies show them to everyone. */
+// Shown to signed-out visitors: company logos, and a company page's banner,
+// office photo, gallery and leadership photos (the public /companies pages,
+// as the redesign keeps them under public/uploads); the landing pages'
+// welcome popup images and site themes' banner pictures.
+const PUBLIC_PREFIXES = ["logos/", "banners/", "office-photos/", "gallery/", "leaders/", "welcome/", "themes/"];
+
 export function isPublicFileKey(key: string) {
-	// Company logos, the landing pages' welcome popup images and site themes' banner
-	// pictures (all shown to signed-out visitors).
-	return key.startsWith("logos/") || key.startsWith("welcome/") || key.startsWith("themes/");
+	return PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
 /** The ad this file belongs to, if any: whether it's approved, and its company. */

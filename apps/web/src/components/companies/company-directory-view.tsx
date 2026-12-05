@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Dropdown } from "@/components/landing/dropdown";
 import { SearchIcon } from "@/components/landing/icons";
-import type { Company } from "@/data/companies/sample-companies";
+import type { DirectoryCompany } from "@jobgiga-app/api/lib/companies/public";
 import { type CuratedCompany, curatedFill } from "@/data/landing/curated-companies";
 import { type BadgeKey, earnedBadges } from "@/lib/companies/badges";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
@@ -59,7 +59,7 @@ function CardBadges({ keys }: { keys: BadgeKey[] }) {
  * "Hiring now" and a grid of company cards. Companies with a page come first,
  * then the curated showcase companies fill up to six while there are few.
  */
-export function CompanyDirectoryView({ companies }: { companies: Company[] }) {
+export function CompanyDirectoryView({ companies }: { companies: DirectoryCompany[] }) {
   const { t } = useTranslation("common");
   const [search, setSearch] = useState("");
   const [industry, setIndustry] = useState(ALL);
@@ -76,8 +76,8 @@ export function CompanyDirectoryView({ companies }: { companies: Company[] }) {
         industry: c.industry,
         companySize: c.companySize,
         location: c.location,
-        openRoles: c.jobs.length,
-        badgeKeys: c.badgeKeys,
+        openRoles: c.openRoles,
+        badgeKeys: c.badgeKeys as BadgeKey[],
         ssmVerified: c.ssmVerified,
         curated: null,
       })),

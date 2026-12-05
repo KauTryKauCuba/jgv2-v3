@@ -10,7 +10,7 @@ import {
 } from "@jobgiga-app/db/schema/auth";
 import { CANDIDATE_RESPONSE, INTERVIEW_RESULT, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
 import { application, applicationFeedback, applicationStages, job } from "@jobgiga-app/db/schema/jobs";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
 	type InterviewEvaluation,
 	type PanelEvaluation,
@@ -263,7 +263,7 @@ export async function loadApplicantRows(
 				)
 			: await base()
 					.where(and(...conditions))
-					.orderBy(desc(application.dateApplied))
+					.orderBy(desc(application.dateApplied), desc(sql`rowid`))
 	) as AnyDb[];
 	rows.sort((a, b) => toIso(b.dateApplied).localeCompare(toIso(a.dateApplied)));
 	const ids = rows.map((r) => r.id as string);

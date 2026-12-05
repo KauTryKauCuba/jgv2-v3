@@ -34,3 +34,5 @@ export * from "./app-settings";
 export * from "./site-themes";
 // The redesign's reward campaigns, in v1's style (see campaigns.ts).
 export * from "./campaigns";
+// v1's notifications, with audience + params for the bell (see notifications.ts).
+export * from "./notifications";

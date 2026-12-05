@@ -868,6 +868,8 @@ export const employerRouter = {
 			),
 			earnedBadges: Object.fromEntries((badges as AnyDb[]).map((b) => [b.badgeKey, toIso(b.earnedAt)])) as Record<string, string>,
 			canManage: hasFullAccess(current.accessLevel),
+			// For "View profile ↗" (the public /companies/<id> page).
+			organizationId: current.organizationId as string,
 			// So the phone field shows "verified" on its first frame.
 			phoneStatus: {
 				canVerify: true,

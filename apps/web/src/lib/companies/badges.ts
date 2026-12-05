@@ -13,7 +13,7 @@ import {
 // is display order. Labels live in the translation files under
 // companies.badges.{key} (label, short, description); the colours feed the
 // glossy medal gradient in BadgeMedal, one hue per badge.
-// TODO(api): earned badges come from the database once it exists.
+// Earned badges are v1-style organization_badge rows (see the API).
 
 export const BADGE_KEYS = [
   "profile_completed",

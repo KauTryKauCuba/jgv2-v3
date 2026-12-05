@@ -49,8 +49,6 @@ function TileGrid({ title, tiles }: { title: string; tiles: Tile[] }) {
 /**
  * The redesign's /superadmin/dashboard: the review queue and accounts, and
  * how the platform is being used (admin.dashboard).
- *
- * Not in v3 yet, so its tile isn't either: notifications sent this week.
  */
 export function SuperadminDashboard() {
   const { t } = useTranslation("common");
@@ -91,6 +89,7 @@ export function SuperadminDashboard() {
         { label: t("superadmin.dashboard.tiles.videoPitches"), value: data.videoPitches, href: "/superadmin/jobseekers" },
         { label: t("superadmin.dashboard.tiles.savedJobs"), value: data.savedJobs },
         { label: t("superadmin.dashboard.tiles.coverLetters"), value: data.coverLetters },
+        { label: t("superadmin.dashboard.tiles.notificationsThisWeek"), value: data.notificationsThisWeek },
         { label: t("superadmin.dashboard.tiles.aiCost"), value: `$${data.aiCostUsd.toFixed(2)}`, href: "/superadmin/ai-usage" },
       ]
     : [];

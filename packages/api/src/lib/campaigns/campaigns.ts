@@ -35,6 +35,7 @@ import {
 } from "../../shared/campaigns";
 import { toMalaysianMobileE164 } from "../../shared/phone";
 import { SAMPLE_ID_PREFIX } from "../sample-data";
+import { notify } from "../notifications/notify";
 
 // The redesign's lib/campaigns.ts on v3's database. A superadmin offers
 // employers and/or jobseekers a reward for verifying their phone number. The
@@ -47,8 +48,8 @@ import { SAMPLE_ID_PREFIX } from "../sample-data";
 //  • platform admins, sample accounts and employer teammates never qualify;
 //  • people who verified before the campaign started qualify too — they get
 //    it the next time they open JobGiga while it runs.
-// Different on purpose: v3 sends no notifications or emails yet, so approvals
-// and draw results only show on the person's Rewards page and popup. A phone
+// Different on purpose: approvals and draw results go to the bell, but no
+// emails are sent (v3 has no email sending yet). A phone
 // counts as verified when it's v1's user.phone_number with user.phone_verified
 // (v3 keeps one verified number per account), and matches the number on the
 // person's jobseeker profile or their company member row.
@@ -679,16 +680,19 @@ export async function reviewClaims(
 		.where(and(eq(campaignClaims.campaignId, campaignId), inArray(campaignClaims.id, ids)))) as { claim: ClaimRow }[];
 	const reviewed = { reviewedByEmail: reviewerEmail, reviewedAt: nowIso(), updatedAt: sqliteNow() };
 	const rejectedWinnersByReward = new Map<string, number>();
+	const messages: RewardMessage[] = [];
 	let updated = 0;
 	let replaced = 0;
 
 	for (const { claim } of rows) {
 		if (claim.status === "pending") {
 			if (decision === "approve") {
-				await db
+				const done = (await db
 					.update(campaignClaims)
 					.set({ status: "approved", rejectReason: null, ...reviewed })
-					.where(and(eq(campaignClaims.id, claim.id), eq(campaignClaims.status, "pending")));
+					.where(and(eq(campaignClaims.id, claim.id), eq(campaignClaims.status, "pending")))
+					.returning({ id: campaignClaims.id })) as { id: string }[];
+				if (done.length) messages.push({ claim, type: "campaign_reward_ready" });
 			} else {
 				// The code goes back into stock.
 				await db.batch([
@@ -698,6 +702,11 @@ export async function reviewClaims(
 						.set({ status: "rejected", codeId: null, rejectReason: cleanReason || null, ...reviewed })
 						.where(eq(campaignClaims.id, claim.id)),
 				]);
+				messages.push({
+					claim,
+					type: cleanReason ? "campaign_reward_rejected_reason" : "campaign_reward_rejected",
+					reason: cleanReason,
+				});
 			}
 			updated++;
 		} else if (claim.status === "selected") {
@@ -717,6 +726,7 @@ export async function reviewClaims(
 	for (const [rewardId, n] of rejectedWinnersByReward) replaced += await drawEntries(db, rewardId, n, "selected");
 
 	if (updated === 0) throw new CampaignError("Those have already been reviewed.", "CONFLICT");
+	await sendRewardMessages(db, messages);
 	return { campaign: await requireCampaign(db, campaignId), updated, replaced };
 }
 
@@ -777,7 +787,61 @@ export async function announceResults(db: AnyDb, campaignId: string, audience: C
 			.set({ status: "not_selected", updatedAt: sqliteNow() })
 			.where(and(eq(campaignClaims.rewardId, reward.id), eq(campaignClaims.status, "entered"))),
 	]);
+	// Everyone in the draw hears how it went.
+	const everyone = (await db
+		.select()
+		.from(campaignClaims)
+		.where(and(eq(campaignClaims.rewardId, reward.id), inArray(campaignClaims.status, ["won", "not_selected", "rejected"])))) as ClaimRow[];
+	await sendRewardMessages(
+		db,
+		everyone.map((c) =>
+			c.status === "won"
+				? { claim: c, type: "campaign_draw_won" as const }
+				: c.status === "rejected"
+					? {
+							claim: c,
+							type: c.rejectReason ? ("campaign_draw_ineligible_reason" as const) : ("campaign_draw_ineligible" as const),
+							reason: c.rejectReason ?? "",
+						}
+					: { claim: c, type: "campaign_draw_lost" as const },
+		),
+	);
 	return { campaign: await requireCampaign(db, campaignId) };
+}
+
+type RewardMessage = {
+	claim: ClaimRow;
+	type:
+		| "campaign_reward_ready"
+		| "campaign_reward_rejected"
+		| "campaign_reward_rejected_reason"
+		| "campaign_draw_won"
+		| "campaign_draw_ineligible"
+		| "campaign_draw_ineligible_reason"
+		| "campaign_draw_lost";
+	reason?: string;
+};
+
+/** The redesign's campaign messages, to the bell on the side the claim was made on. */
+async function sendRewardMessages(db: AnyDb, messages: RewardMessage[]) {
+	if (messages.length === 0) return;
+	const rewardIds = [...new Set(messages.map((m) => m.claim.rewardId))];
+	const titles = new Map(
+		(
+			(await db
+				.select({ id: campaignRewards.id, title: campaignRewards.title })
+				.from(campaignRewards)
+				.where(inArray(campaignRewards.id, rewardIds))) as { id: string; title: string }[]
+		).map((r) => [r.id, r.title]),
+	);
+	for (const m of messages) {
+		const audience = m.claim.audience as CampaignAudience;
+		await notify(db, [m.claim.userId], audience, {
+			type: m.type,
+			params: { reward: titles.get(m.claim.rewardId) ?? "", ...(m.reason ? { reason: m.reason } : {}) },
+			link: `/${audience}/rewards`,
+		});
+	}
 }
 
 function csvCell(value: string | null | undefined) {

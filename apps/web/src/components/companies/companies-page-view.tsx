@@ -1,35 +1,26 @@
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AnimatedRibbon } from "@/components/landing/animated-ribbon";
 import { CompanyHighlights, type HighlightCompany } from "@/components/landing/employer/company-highlights";
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
-import { listCompanies } from "@/data/companies/sample-companies";
+import { orpc } from "@/utils/orpc";
 import { CompanyDirectoryView } from "./company-directory-view";
 
 /**
  * Find companies (/companies), from the redesign: the employer page's company
  * row as a showcase, then the full directory sliding up over it on scroll.
  * Shown on the employer side (teal) for now.
+ * Companies come from v1's organization table (companies.directory, public).
  * TODO(auth): use the signed-in person's side, like the redesign.
- * TODO(api): companies from oRPC instead of the sample list.
  */
 export function CompaniesPageView() {
   const { t } = useTranslation("common");
-  const companies = listCompanies();
-  // Like the redesign's getEmployersWithPostings(6): companies with postings,
-  // most open roles first, ahead of the curated showcase companies.
-  const highlightCompanies: HighlightCompany[] = companies
-    .filter((c) => c.jobs.length > 0)
-    .sort((a, b) => b.jobs.length - a.jobs.length)
-    .slice(0, 6)
-    .map((c) => ({
-      companyName: c.companyName,
-      industry: c.industry,
-      location: c.location,
-      logoUrl: c.logoUrl,
-      activeCount: c.jobs.length,
-      totalCount: c.jobs.length,
-    }));
+  // No toast if it fails — the curated showcase companies still fill the page.
+  const { data } = useQuery({ ...orpc.companies.directory.queryOptions(), meta: { suppressErrorToast: true } });
+  const companies = data?.companies ?? [];
+  // The redesign's getEmployersWithPostings(6), ahead of the curated showcase companies.
+  const highlightCompanies: HighlightCompany[] = data?.highlights ?? [];
 
   return (
     <main className="flex min-h-[100svh] flex-col overflow-x-clip bg-brand-teal-page pb-[92px]">

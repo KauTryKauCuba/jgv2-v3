@@ -7,6 +7,7 @@ export type AiKeys = {
 	mimoKey: string | null;
 	perplexityKey: string | null;
 	logoDevKey?: string | null;
+	icreatKey?: string | null;
 };
 
 export type TwilioConfig = { keySid: string; keySecret: string; serviceSid: string } | null;

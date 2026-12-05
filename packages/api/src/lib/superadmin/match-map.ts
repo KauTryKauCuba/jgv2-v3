@@ -491,3 +491,28 @@ export async function getSeekerMatchDetail(db: AnyDb, origin: string, seekerId: 
 		alertMinScore: JOB_ALERT_MIN_SCORE,
 	};
 }
+
+// ---- Job alerts --------------------------------------------------------------
+
+/**
+ * The redesign's sendJobAlertsForPosting filter: jobseekers with alerts on
+ * who are an eligible match at JOB_ALERT_MIN_SCORE or above and haven't
+ * applied. The same rule as the Matching page's "gets an alert".
+ */
+export async function jobAlertMatches(db: AnyDb, origin: string, jobId: string) {
+	const [p] = await loadPostings(db, origin, { id: jobId });
+	if (!p || p.status !== "active") return null;
+	const [seekers, apps] = await Promise.all([loadSeekers(db, origin), loadApplications(db, { jobId })]);
+	const applied = new Set(apps.map((a) => a.userId));
+	const matches: { userId: string; score: number }[] = [];
+	for (const s of seekers) {
+		if (!s.jobAlertsEnabled || applied.has(s.userId)) continue;
+		const { score, eligible } = scoreOne(p, s);
+		if (eligible && score >= JOB_ALERT_MIN_SCORE) matches.push({ userId: s.userId, score });
+	}
+	return {
+		posting: { id: p.posting.id, title: p.posting.title, slug: p.posting.slug, location: p.posting.location ?? "" },
+		companyName: p.companyName,
+		matches,
+	};
+}

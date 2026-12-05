@@ -1,15 +1,23 @@
 import { organization } from "@jobgiga-app/db/schema/auth";
 import { cities } from "@jobgiga-app/db/schema/cities";
-import { CANDIDATE_RESPONSE, interviews } from "@jobgiga-app/db/schema/interviews";
+import { CANDIDATE_RESPONSE, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
 import { application, job } from "@jobgiga-app/db/schema/jobs";
 import { states } from "@jobgiga-app/db/schema/states";
 import { ORPCError } from "@orpc/server";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { protectedProcedure } from "../index";
 import { type InterviewResponseStatus, toInterviewResponse } from "../lib/applicants/rows";
 import { inChunks, jobLocation, loadApplicationEvents, loadEmployerResponsiveness } from "../lib/jobs/queries";
 import { toInterviewMode, toIso, toPipelineStatus } from "../shared/application-status";
+import { applicationNotificationContext, jobNotificationRecipients, notify } from "../lib/notifications/notify";
+import type { NotificationType } from "../shared/notifications";
+
+const RESPONSE_NOTIFICATION: Record<string, NotificationType> = {
+	[CANDIDATE_RESPONSE.ACCEPTED]: "interview_accepted",
+	[CANDIDATE_RESPONSE.DECLINED]: "interview_declined",
+	[CANDIDATE_RESPONSE.RESCHEDULE_REQUESTED]: "interview_reschedule",
+};
 
 // The jobseeker's side of v1's application router: the redesign's My
 // Applications page (src/app/jobseeker/applications/page.tsx) and its
@@ -135,7 +143,8 @@ export const applicationJobseekerProcedures = {
 			.leftJoin(cities, eq(cities.id, job.cityId))
 			.leftJoin(states, eq(states.id, job.stateId))
 			.where(eq(application.userId, userId))
-			.orderBy(desc(application.dateApplied))) as AnyDb[];
+			// rowid: newest first even within the same second.
+			.orderBy(desc(application.dateApplied), desc(sql`rowid`))) as AnyDb[];
 		const ids = rows.map((r) => r.id as string);
 		const [events, latestInterviews, responsiveness] = await Promise.all([
 			loadApplicationEvents(db, ids),
@@ -196,6 +205,27 @@ export const applicationJobseekerProcedures = {
 				db.update(interviews).set({ candidateResponse: input.response }).where(eq(interviews.id, latest.interviewId)),
 				db.update(application).set({ updatedAt: sqliteNow() }).where(eq(application.id, input.applicationId)),
 			]);
+			// Tell whoever's running the interview — the panel if there is one,
+			// otherwise the job's hiring team (Owners/Admins and its Hiring managers).
+			const ctx = await applicationNotificationContext(db, input.applicationId);
+			if (ctx) {
+				const panel = (
+					(await db
+						.select({ userId: interviewPanel.interviewerId })
+						.from(interviewPanel)
+						.where(eq(interviewPanel.interviewId, latest.interviewId))) as { userId: string | null }[]
+				)
+					.map((p) => p.userId)
+					.filter((id): id is string => !!id);
+				const recipients = panel.length > 0 ? panel : await jobNotificationRecipients(db, ctx.organizationId, ctx.jobId);
+				await notify(db, recipients, "employer", {
+					type: RESPONSE_NOTIFICATION[input.response]!,
+					params: { applicant: ctx.applicantName, job: ctx.jobTitle },
+					link: "/employer/interviews",
+					jobId: ctx.jobId,
+					applicationId: ctx.applicationId,
+				});
+			}
 			return { interviewResponseStatus: input.response as InterviewResponseStatus };
 		}),
 

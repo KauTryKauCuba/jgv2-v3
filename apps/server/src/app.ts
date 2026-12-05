@@ -31,6 +31,9 @@ export type AppEnv = {
 	PERPLEXITY_API_KEY?: string;
 	// Company logos for the employer AI lookup (logo.dev); optional — falls back to the site favicon.
 	LOGO_DEV_API_KEY?: string;
+	// The Poster generator's image model (icreat.ai, as in the redesign).
+	// Missing → a labelled sample poster (packages/api/src/lib/posters/).
+	ICREAT_API_KEY?: string;
 	// Twilio Verify, for onboarding's phone verification. Missing keys fall
 	// back to a dev-mode stub (see packages/api/src/lib/phone/verify.ts).
 	TWILIO_API_KEY_SID?: string;
@@ -92,6 +95,7 @@ export function createApp(env: AppEnv) {
 					mimoKey: env.MIMO_API_KEY ?? null,
 					perplexityKey: env.PERPLEXITY_API_KEY ?? null,
 					logoDevKey: env.LOGO_DEV_API_KEY ?? null,
+					icreatKey: env.ICREAT_API_KEY ?? null,
 				},
 				auth,
 				storage: env.storage,

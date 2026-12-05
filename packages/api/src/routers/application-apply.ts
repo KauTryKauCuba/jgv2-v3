@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { protectedProcedure } from "../index";
 import { liveJobWhere, screeningRequirementsOf } from "../lib/jobs/public-postings";
+import { applicationNotificationContext, jobNotificationRecipients, notify } from "../lib/notifications/notify";
 import { isLanguageArray, isOptionalInt, isOptionalString } from "../shared/job-posting-validation";
 import { type ScreeningAnswers, screeningEligibilityCheck } from "../shared/matching";
 import type { CustomAnswer } from "../shared/screening-questions";
@@ -19,7 +20,7 @@ type AnyDb = any;
 //   the screening answers with their result (v3's screening_* columns);
 // - application_stages: the first "received" row, as v1's apply writes.
 // Left out, as v3 has none of them yet: cover letters, the video-pitch
-// nudge, notifications to the employer and v1's match-score recalculation.
+// nudge and v1's match-score recalculation.
 
 // SQLite's own "YYYY-MM-DD HH:MM:SS", read when called (Workers' 1970 rule).
 const sqliteNow = () => new Date().toISOString().replace("T", " ").slice(0, 19);
@@ -122,6 +123,17 @@ export const applicationApplyProcedures = {
 					updatedAt: now,
 				}),
 			]);
+			// The redesign tells the job's hiring team: Owners, Admins and its Hiring managers.
+			const ctx = await applicationNotificationContext(db, id);
+			if (ctx) {
+				await notify(db, await jobNotificationRecipients(db, ctx.organizationId, ctx.jobId), "employer", {
+					type: "new_application",
+					params: { job: ctx.jobTitle, applicant: ctx.applicantName },
+					link: `/employer/applicants?jobId=${ctx.jobId}`,
+					jobId: ctx.jobId,
+					applicationId: id,
+				});
+			}
 			return { ok: true as const, alreadyApplied: false };
 		}),
 

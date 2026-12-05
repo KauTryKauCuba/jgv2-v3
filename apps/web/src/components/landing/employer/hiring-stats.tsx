@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,7 +11,9 @@ import {
   SAMPLE_LATEST_POSTINGS,
   topUp,
 } from "@/data/landing/sample-hiring";
-import { showComingSoon } from "@/lib/coming-soon";
+import { authClient } from "@/lib/auth-client";
+import { orpc } from "@/utils/orpc";
+import { AuthModal } from "../auth-modal";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { relativeTimeAgo } from "@/lib/landing/relative-time";
 import { BuildingIcon } from "../icons";
@@ -61,7 +65,9 @@ function Row({
 /**
  * The employer hero's live card. It rotates every 6s between companies
  * hiring, the newest postings, and recent shortlists/interviews.
- * TODO(api): pass real rows from oRPC; samples top up each list to 5.
+ * Real rows come from companies.landing; clearly placeholder ones top up each
+ * list to 5, as in the redesign. The button: "Manage your jobs" for a
+ * signed-in employer, otherwise "Join the list" (sign up as an employer).
  */
 export function HiringStats({
   hiringCompanies = [],
@@ -73,7 +79,16 @@ export function HiringStats({
   latestActivity?: LatestActivity[];
 }) {
   const { t } = useTranslation("common");
+  const navigate = useNavigate();
   const [page, setPage] = useState<Page>("hiring");
+  const [showSignup, setShowSignup] = useState(false);
+  const { data: session } = authClient.useSession();
+  const { data: status } = useQuery({
+    ...orpc.onboarding.status.queryOptions(),
+    enabled: !!session,
+    meta: { suppressErrorToast: true },
+  });
+  const isSignedInEmployer = !!status?.employerAccess;
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -156,11 +171,20 @@ export function HiringStats({
         <button
           type="button"
           data-db="action.signUpEmployer"
-          onClick={showComingSoon}
+          onClick={() => (isSignedInEmployer ? navigate({ to: "/employer/jobs" }) : setShowSignup(true))}
           className="mt-[16px] flex h-[38px] w-full items-center justify-center rounded-full bg-brand-teal-dark text-sm text-white transition-opacity hover:opacity-90"
         >
-          {t("landing.employer.hiringStats.joinList")}
+          {t(isSignedInEmployer ? "landing.employer.hiringStats.manageJobs" : "landing.employer.hiringStats.joinList")}
         </button>
+
+        {showSignup && (
+          <AuthModal
+            mode="get-started"
+            role="employer"
+            onClose={() => setShowSignup(false)}
+            onAuthenticated={() => setShowSignup(false)}
+          />
+        )}
       </div>
     </div>
   );

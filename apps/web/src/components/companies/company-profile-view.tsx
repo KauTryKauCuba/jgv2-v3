@@ -4,14 +4,17 @@ import { AnimatedRibbon } from "@/components/landing/animated-ribbon";
 import { Footer } from "@/components/landing/footer";
 import { CheckIcon, StarIcon, UserIcon } from "@/components/landing/icons";
 import { Navbar } from "@/components/landing/navbar";
-import type { Company } from "@/data/companies/sample-companies";
-import { earnedBadges } from "@/lib/companies/badges";
+import type { PublicCompany } from "@jobgiga-app/api/lib/companies/public";
+import { useQuery } from "@tanstack/react-query";
+import { type BadgeKey, earnedBadges } from "@/lib/companies/badges";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { formatSalaryCompact } from "@/lib/landing/job-format";
 import { BadgeMedal } from "./badge-medal";
 import { CompanyBanner } from "./company-banner";
 import { CompanyLogo } from "./company-logo";
 import { ResponsivenessBadge } from "./responsiveness-badge";
+import { authClient } from "@/lib/auth-client";
+import { orpc } from "@/utils/orpc";
 
 function externalHref(url: string) {
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
@@ -31,14 +34,22 @@ const sectionTitle = "text-sm font-semibold text-[#141B2E]";
  * A company's public page (/companies/$companyId), from the redesign: its
  * details, badges and open roles, with contact details and leadership in a
  * side column. Shown on the employer side (teal) for now.
- * TODO(auth): use the signed-in person's side, and link a job seeker straight
- * to each job instead of to sign-in.
+ * A signed-in job seeker goes straight to each job's page; everyone else to
+ * the job seeker page first (the job page needs sign-in), as in the redesign.
+ * TODO(auth): use the signed-in person's side for the colours, like the redesign.
  */
-export function CompanyProfileView({ company }: { company: Company }) {
+export function CompanyProfileView({ company }: { company: PublicCompany }) {
   const { t, i18n } = useTranslation("common");
   const language = i18n.resolvedLanguage ?? "en";
+  const { data: session } = authClient.useSession();
+  const { data: status } = useQuery({
+    ...orpc.onboarding.status.queryOptions(),
+    enabled: !!session,
+    meta: { suppressErrorToast: true },
+  });
+  const isJobseeker = !!status?.jobseekerProfile;
   const accentText = "text-brand-teal-dark";
-  const badges = earnedBadges(company.badgeKeys);
+  const badges = earnedBadges(company.badgeKeys as BadgeKey[]);
   const industryDetail =
     company.industryDetail?.trim() && company.industryDetail.trim().toLowerCase() !== company.industry.toLowerCase()
       ? company.industryDetail.trim()
@@ -271,10 +282,9 @@ export function CompanyProfileView({ company }: { company: Company }) {
                     {company.jobs.map((job) => {
                       const salary = job.showSalary ? formatSalaryCompact(job, t) : null;
                       return (
-                        // The job page needs sign-in, so everyone goes to the job seeker page first.
                         <Link
                           key={job.id}
-                          to="/jobseeker"
+                          {...(isJobseeker ? { to: "/jobseeker/jobs/$slug" as const, params: { slug: job.slug } } : { to: "/jobseeker" as const })}
                           data-db="action.apply"
                           className="group flex flex-col gap-[4px] rounded-[12px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px] transition-colors hover:border-black/[0.15] hover:bg-white sm:flex-row sm:items-center sm:justify-between"
                         >
@@ -292,7 +302,9 @@ export function CompanyProfileView({ company }: { company: Company }) {
                           </div>
                           <div className="flex shrink-0 items-center gap-[10px]">
                             {salary && <span className="text-xs text-[#4B5468]">{salary}</span>}
-                            <span className={`text-xs ${accentText}`}>{t("companies.profile.signInToApply")}</span>
+                            <span className={`text-xs ${accentText}`}>
+                              {t(isJobseeker ? "companies.profile.viewJob" : "companies.profile.signInToApply")}
+                            </span>
                           </div>
                         </Link>
                       );

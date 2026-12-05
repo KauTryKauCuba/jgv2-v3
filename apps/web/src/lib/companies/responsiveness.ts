@@ -1,7 +1,8 @@
 // "Usually replies within a day": how quickly an employer first responds to
 // applications, from the redesign. The label is a translation key under
 // companies.responsiveness.
-// TODO(api): measured from the employer's application history once it exists.
+// Measured on the server from the employer's application history
+// (loadEmployerResponsiveness).
 
 export interface EmployerResponsiveness {
   /** Median hours from application to the employer's first move on it. */

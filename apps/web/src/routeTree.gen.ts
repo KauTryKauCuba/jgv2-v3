@@ -66,6 +66,7 @@ import { Route as EmployerCompaniesNewRouteImport } from './routes/employer/comp
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer/jobs/index'
 import { Route as EmployerJobsSlugRouteImport } from './routes/employer/jobs/$slug'
 import { Route as EmployerJobsPostajobRouteImport } from './routes/employer/jobs/postajob'
+import { Route as EmployerJobsPosterGeneratorRouteImport } from './routes/employer/jobs/poster-generator'
 import { Route as JobseekerAiInterviewIdRouteImport } from './routes/jobseeker/ai-interview/$id'
 import { Route as JobseekerJobsSlugRouteImport } from './routes/jobseeker/jobs/$slug'
 import { Route as SuperadminCampaignsIndexRouteImport } from './routes/superadmin/campaigns/index'
@@ -357,6 +358,12 @@ const EmployerJobsPostajobRoute = EmployerJobsPostajobRouteImport.update({
   path: '/employer/jobs/postajob',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployerJobsPosterGeneratorRoute =
+  EmployerJobsPosterGeneratorRouteImport.update({
+    id: '/employer/jobs/poster-generator',
+    path: '/employer/jobs/poster-generator',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const JobseekerAiInterviewIdRoute = JobseekerAiInterviewIdRouteImport.update({
   id: '/jobseeker/ai-interview/$id',
   path: '/jobseeker/ai-interview/$id',
@@ -441,6 +448,7 @@ export interface FileRoutesByFullPath {
   '/employer/companies/new': typeof EmployerCompaniesNewRoute
   '/employer/jobs/$slug': typeof EmployerJobsSlugRoute
   '/employer/jobs/postajob': typeof EmployerJobsPostajobRoute
+  '/employer/jobs/poster-generator': typeof EmployerJobsPosterGeneratorRoute
   '/jobseeker/ai-interview/$id': typeof JobseekerAiInterviewIdRoute
   '/jobseeker/jobs/$slug': typeof JobseekerJobsSlugRoute
   '/superadmin/campaigns/$id': typeof SuperadminCampaignsIdRoute
@@ -504,6 +512,7 @@ export interface FileRoutesByTo {
   '/employer/companies/new': typeof EmployerCompaniesNewRoute
   '/employer/jobs/$slug': typeof EmployerJobsSlugRoute
   '/employer/jobs/postajob': typeof EmployerJobsPostajobRoute
+  '/employer/jobs/poster-generator': typeof EmployerJobsPosterGeneratorRoute
   '/jobseeker/ai-interview/$id': typeof JobseekerAiInterviewIdRoute
   '/jobseeker/jobs/$slug': typeof JobseekerJobsSlugRoute
   '/superadmin/campaigns/$id': typeof SuperadminCampaignsIdRoute
@@ -569,6 +578,7 @@ export interface FileRoutesById {
   '/employer/companies/new': typeof EmployerCompaniesNewRoute
   '/employer/jobs/$slug': typeof EmployerJobsSlugRoute
   '/employer/jobs/postajob': typeof EmployerJobsPostajobRoute
+  '/employer/jobs/poster-generator': typeof EmployerJobsPosterGeneratorRoute
   '/jobseeker/ai-interview/$id': typeof JobseekerAiInterviewIdRoute
   '/jobseeker/jobs/$slug': typeof JobseekerJobsSlugRoute
   '/superadmin/campaigns/$id': typeof SuperadminCampaignsIdRoute
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/employer/companies/new'
     | '/employer/jobs/$slug'
     | '/employer/jobs/postajob'
+    | '/employer/jobs/poster-generator'
     | '/jobseeker/ai-interview/$id'
     | '/jobseeker/jobs/$slug'
     | '/superadmin/campaigns/$id'
@@ -698,6 +709,7 @@ export interface FileRouteTypes {
     | '/employer/companies/new'
     | '/employer/jobs/$slug'
     | '/employer/jobs/postajob'
+    | '/employer/jobs/poster-generator'
     | '/jobseeker/ai-interview/$id'
     | '/jobseeker/jobs/$slug'
     | '/superadmin/campaigns/$id'
@@ -762,6 +774,7 @@ export interface FileRouteTypes {
     | '/employer/companies/new'
     | '/employer/jobs/$slug'
     | '/employer/jobs/postajob'
+    | '/employer/jobs/poster-generator'
     | '/jobseeker/ai-interview/$id'
     | '/jobseeker/jobs/$slug'
     | '/superadmin/campaigns/$id'
@@ -815,6 +828,7 @@ export interface RootRouteChildren {
   EmployerCompaniesNewRoute: typeof EmployerCompaniesNewRoute
   EmployerJobsSlugRoute: typeof EmployerJobsSlugRoute
   EmployerJobsPostajobRoute: typeof EmployerJobsPostajobRoute
+  EmployerJobsPosterGeneratorRoute: typeof EmployerJobsPosterGeneratorRoute
   JobseekerAiInterviewIdRoute: typeof JobseekerAiInterviewIdRoute
   JobseekerJobsSlugRoute: typeof JobseekerJobsSlugRoute
   EmployerJobsIndexRoute: typeof EmployerJobsIndexRoute
@@ -1221,6 +1235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerJobsPostajobRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/employer/jobs/poster-generator': {
+      id: '/employer/jobs/poster-generator'
+      path: '/employer/jobs/poster-generator'
+      fullPath: '/employer/jobs/poster-generator'
+      preLoaderRoute: typeof EmployerJobsPosterGeneratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobseeker/ai-interview/$id': {
       id: '/jobseeker/ai-interview/$id'
       path: '/jobseeker/ai-interview/$id'
@@ -1344,6 +1365,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmployerCompaniesNewRoute: EmployerCompaniesNewRoute,
   EmployerJobsSlugRoute: EmployerJobsSlugRoute,
   EmployerJobsPostajobRoute: EmployerJobsPostajobRoute,
+  EmployerJobsPosterGeneratorRoute: EmployerJobsPosterGeneratorRoute,
   JobseekerAiInterviewIdRoute: JobseekerAiInterviewIdRoute,
   JobseekerJobsSlugRoute: JobseekerJobsSlugRoute,
   EmployerJobsIndexRoute: EmployerJobsIndexRoute,

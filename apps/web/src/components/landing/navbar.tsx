@@ -9,6 +9,9 @@ import { postAuthRedirect } from "@/lib/route-guards";
 import { orpc } from "@/utils/orpc";
 import { AuthModal, type AuthMode } from "./auth-modal";
 import { ChevronDownIcon, SignOutIcon, UserIcon } from "./icons";
+import { hasFullAccess } from "@jobgiga-app/api/shared/team-roles";
+import { NotificationBell } from "./notification-bell";
+import { ToolsMenu } from "./tools-menu";
 import { Modal } from "./modal";
 import { VerifiedBadge } from "./verified-badge";
 
@@ -27,15 +30,13 @@ const navLinkClass = `${plainLinkClass} aria-[current=page]:font-semibold`;
  * the form's live name/photo/phone seal (DraftNameContext).
  *
  * v3 has no stored "active role" yet (the redesign keeps one per session):
- * the side you're on is the role. Not ported yet, since their pages don't
- * exist in v3: the notification bell and the employer's company-logo
- * avatar. The jobseeker's My Profile says "coming soon" until that page is
- * ported.
+ * the side you're on is the role, and the notification bell shows that
+ * side's messages.
  *
  * `appShell`: inside the signed-in dashboards — the wider dashboard frame,
  * and no Find companies / About / Employer · Jobseeker links (the dashboard
- * sidebar has its own). The redesign's Tools menu (poster generator, refer
- * a company) also goes here; it comes with those pages.
+ * sidebar has its own), and the redesign's Tools menu (poster generator,
+ * refer a company) for Owners and Admins.
  */
 export function Navbar({
   pageRole,
@@ -358,6 +359,11 @@ export function Navbar({
                   {t("nav.dashboard")}
                 </Link>
               )}
+              {/* Poster generator / Refer a company: dashboard-only, Owners and
+                  Admins only (as in the redesign). */}
+              {!onboarding && appShell && employerMe && hasFullAccess(employerMe.teamRole) && <ToolsMenu />}
+              {/* Paired with Sign out — same circle style, side by side. */}
+              {!onboarding && <NotificationBell audience={pageRole} />}
               <button
                 type="button"
                 onClick={handleSignOut}

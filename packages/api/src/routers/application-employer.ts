@@ -37,6 +37,7 @@ import {
 	isPanelEvaluationComplete,
 	summarizeEvaluations,
 } from "../shared/interview-evaluation";
+import { sendStatusNotifications } from "../lib/notifications/application-events";
 
 // The redesign's employer applicant routes (api/employer/applications/*,
 // applicants/export, the Applicants and posting pages' loaders) on v1's
@@ -494,6 +495,15 @@ export const applicationEmployerProcedures = {
 			if (nextStatus === "screened") queries.push(badge(db, access.organizationId, "first_candidate_screened"));
 			if (nextStatus === "hired" && current !== "hired") queries.push(badge(db, access.organizationId, "first_hire"));
 			await db.batch(queries);
+			await sendStatusNotifications(db, {
+				applicationId: input.id,
+				actorUserId: userId,
+				fromStatus: current,
+				toStatus: nextStatus,
+				previousPanel: latest?.details.interviewerUserIds ?? [],
+				newDetails: details,
+				evaluationPanel: details?.interviewerUserIds ?? latest?.details.interviewerUserIds ?? [],
+			});
 
 			const [row] = await loadApplicantRows(db, context.origin, access.organizationId, {
 				applicationIds: [input.id],

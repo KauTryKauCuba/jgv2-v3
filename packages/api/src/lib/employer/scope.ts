@@ -1,8 +1,9 @@
-import { member, teamActivity, user } from "@jobgiga-app/db/schema/auth";
+import { member, organization, teamActivity, user } from "@jobgiga-app/db/schema/auth";
 import { job, jobHiringManagers } from "@jobgiga-app/db/schema/jobs";
 import { and, eq, inArray } from "drizzle-orm";
 import { hasFullAccess, type TeamRole } from "../../shared/team-roles";
 import { inChunks } from "../jobs/queries";
+import { notify } from "../notifications/notify";
 import { fileUrl } from "../uploads";
 
 // The redesign's lib/hiring-scope.ts on v1's tables: what part of the
@@ -170,7 +171,7 @@ export async function setJobHiringManagers(
 	const wanted = [...new Set(params.memberIds)];
 	const valid = wanted.length
 		? ((await db
-				.select({ id: member.id, email: member.email })
+				.select({ id: member.id, email: member.email, userId: member.userId })
 				.from(member)
 				.where(
 					and(
@@ -178,7 +179,7 @@ export async function setJobHiringManagers(
 						eq(member.accessLevel, "hiring_manager"),
 						inArray(member.id, wanted),
 					),
-				)) as { id: string; email: string }[])
+				)) as { id: string; email: string; userId: string | null }[])
 		: [];
 	if (valid.length !== wanted.length) return { ok: false, error: "Pick hiring managers from your team." };
 	const current = (await db
@@ -217,6 +218,12 @@ export async function setJobHiringManagers(
 			}),
 		),
 	]);
+	await notifyHiringManagers(
+		db,
+		params.organizationId,
+		toAdd.map((a) => ({ userId: a.userId, jobId: params.jobId, jobTitle: params.jobTitle })),
+		params.actorUserId,
+	);
 	return { ok: true };
 }
 
@@ -269,5 +276,43 @@ export async function setMemberJobAssignments(
 			}),
 		),
 	]);
+	const [assignee] = (await db.select({ userId: member.userId }).from(member).where(eq(member.id, params.memberId)).limit(1)) as {
+		userId: string | null;
+	}[];
+	await notifyHiringManagers(
+		db,
+		params.organizationId,
+		toAdd.map((j) => ({ userId: assignee?.userId ?? null, jobId: j.id, jobTitle: j.title })),
+		params.actorUserId,
+	);
 	return { ok: true };
+}
+
+/** The redesign's "You're the hiring manager for …" to each newly assigned Hiring manager. */
+async function notifyHiringManagers(
+	db: AnyDb,
+	organizationId: string,
+	assignments: { userId: string | null; jobId: string; jobTitle: string }[],
+	actorUserId: string,
+) {
+	if (assignments.length === 0) return;
+	const [org] = (await db
+		.select({ name: organization.displayName })
+		.from(organization)
+		.where(eq(organization.id, organizationId))
+		.limit(1)) as { name: string }[];
+	for (const a of assignments) {
+		await notify(
+			db,
+			[a.userId],
+			"employer",
+			{
+				type: "hiring_manager_assigned",
+				params: { job: a.jobTitle, company: org?.name ?? "" },
+				link: `/employer/applicants?jobId=${a.jobId}`,
+				jobId: a.jobId,
+			},
+			{ exceptUserId: actorUserId },
+		);
+	}
 }
