@@ -227,7 +227,7 @@ export function EmployerJobAdsView({ data }: { data: AdsPageData }) {
                       data-booking={b.id}
                       className="flex flex-col gap-[12px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px] sm:flex-row sm:items-center"
                     >
-                      <div className="relative aspect-square w-[96px] shrink-0 overflow-hidden rounded-[10px] bg-[#E9EEF2]">
+                      <div data-db="employer.ads.media" className="relative aspect-square w-[96px] shrink-0 overflow-hidden rounded-[10px] bg-[#E9EEF2]">
                         {b.mediaType === "video" ? (
                           <video src={b.mediaUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                         ) : (
@@ -236,15 +236,15 @@ export function EmployerJobAdsView({ data }: { data: AdsPageData }) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-[8px]">
-                          <span className={`rounded-full px-[9px] py-[3px] text-xs ${PHASE_CLASS[b.phase]}`}>
+                          <span data-db="ad.status" className={`rounded-full px-[9px] py-[3px] text-xs ${PHASE_CLASS[b.phase]}`}>
                             {t(`advertisement.phase.${b.phase}`)}
                           </span>
-                          <span className="flex items-center gap-[5px] text-xs text-[#4B5468]">
+                          <span data-db="ad.dates" className="flex items-center gap-[5px] text-xs text-[#4B5468]">
                             <CalendarIcon className="h-[11px] w-[11px] text-[#9AA3B2]" />
                             {formatAdRun(b.startDate, b.endDate, locale)}
                           </span>
                         </div>
-                        <p className="mt-[6px] flex items-center gap-[6px] text-sm font-medium text-[#141B2E]">
+                        <p data-db="employer.ads.jobAd" className="mt-[6px] flex items-center gap-[6px] text-sm font-medium text-[#141B2E]">
                           <BriefcaseIcon className="h-[13px] w-[13px] shrink-0 text-[#9AA3B2]" />
                           <span className="truncate">{b.jobTitle ?? b.headline}</span>
                         </p>

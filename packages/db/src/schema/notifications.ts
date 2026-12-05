@@ -10,7 +10,7 @@ import { application, job } from "./jobs";
 // - params: JSON values for the message (names, titles, dates), so the web
 //   can show it in English or Malay. `title` / `message` keep the English
 //   text, as v1 stores it, and are the fallback.
-// v3 has no chat yet, so conversation_id has no foreign key (as v1's
+// conversation_id has no foreign key (as v1's
 // ad_requests.image_media_id in v3).
 export const NOTIFICATION_AUDIENCE = {
 	EMPLOYER: "employer",

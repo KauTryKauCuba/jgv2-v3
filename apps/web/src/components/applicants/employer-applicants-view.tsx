@@ -436,28 +436,30 @@ function ApplicantsContent({
                                             <ApplicantAvatar url={applicant.applicantAvatarUrl} />
                                             <div className="min-w-0 flex-1">
                                               <p className="flex min-w-0 items-center gap-[6px] text-sm text-[#141B2E]">
-                                                <span className="truncate">{applicant.applicantName}</span>
-                                                <VideoPitchBadge pitch={applicant.videoPitch} />
+                                                <span data-db="onboarding.jobseeker.fullName" className="truncate">{applicant.applicantName}</span>
+                                                <span data-db="jobseeker.videoPitch" className="inline-flex">
+                                                  <VideoPitchBadge pitch={applicant.videoPitch} />
+                                                </span>
                                               </p>
                                               {applicant.applicantTargetRole && (
-                                                <p className="mt-[1px] truncate text-xs text-[#4B5468]">{applicant.applicantTargetRole}</p>
+                                                <p data-db="onboarding.jobseeker.targetRole" className="mt-[1px] truncate text-xs text-[#4B5468]">{applicant.applicantTargetRole}</p>
                                               )}
                                               <div className="mt-[6px] flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-xs text-[#9AA3B2]">
-                                                <span>{applicant.applicantLocation || t("dashboard.locationNotSet")}</span>
+                                                <span data-db="onboarding.jobseeker.location">{applicant.applicantLocation || t("dashboard.locationNotSet")}</span>
                                                 <span className="text-[#C7CDD7]">·</span>
-                                                <span>
+                                                <span data-db="onboarding.jobseeker.yearsExperience">
                                                   {t("applicants.yearsExperience", { count: applicant.applicantYearsExperience ?? 0 })}
                                                 </span>
                                                 {applicant.applicantEmploymentType && (
                                                   <>
                                                     <span className="text-[#C7CDD7]">·</span>
-                                                    <span>{optionLabel(t, "dashboard.employmentTypes", applicant.applicantEmploymentType)}</span>
+                                                    <span data-db="onboarding.jobseeker.employmentType">{optionLabel(t, "dashboard.employmentTypes", applicant.applicantEmploymentType)}</span>
                                                   </>
                                                 )}
                                                 {applicant.applicantWorkArrangement && (
                                                   <>
                                                     <span className="text-[#C7CDD7]">·</span>
-                                                    <span>
+                                                    <span data-db="onboarding.jobseeker.workArrangement">
                                                       {optionLabel(t, "dashboard.workArrangements", applicant.applicantWorkArrangement)}
                                                     </span>
                                                   </>
@@ -465,7 +467,7 @@ function ApplicantsContent({
                                                 {(applicant.applicantExpectedSalaryMin || applicant.applicantExpectedSalaryMax) && (
                                                   <>
                                                     <span className="text-[#C7CDD7]">·</span>
-                                                    <span>
+                                                    <span data-db="onboarding.jobseeker.salary">
                                                       {expectedSalaryText(applicant.applicantExpectedSalaryMin, applicant.applicantExpectedSalaryMax)}
                                                     </span>
                                                   </>
@@ -480,12 +482,12 @@ function ApplicantsContent({
                                                 {applicant.applicantNoticePeriod && (
                                                   <>
                                                     <span className="text-[#C7CDD7]">·</span>
-                                                    <span>{optionLabel(t, "applicants.noticePeriods", applicant.applicantNoticePeriod)}</span>
+                                                    <span data-db="onboarding.jobseeker.noticePeriod">{optionLabel(t, "applicants.noticePeriods", applicant.applicantNoticePeriod)}</span>
                                                   </>
                                                 )}
                                               </div>
                                               {applicant.applicantSkills.length > 0 && (
-                                                <div className="mt-[8px] flex flex-wrap gap-[6px]">
+                                                <div data-db="onboarding.jobseeker.skills" className="mt-[8px] flex flex-wrap gap-[6px]">
                                                   {applicant.applicantSkills.slice(0, 6).map((skill) => (
                                                     <span
                                                       key={skill}
@@ -499,26 +501,26 @@ function ApplicantsContent({
                                             </div>
                                           </div>
                                           <div className="flex flex-wrap items-center gap-[6px] border-t border-[#EAEDF2] pt-[10px] @[34rem]:shrink-0 @[34rem]:flex-col @[34rem]:items-end @[34rem]:border-t-0 @[34rem]:pt-0">
-                                            <span className="text-xs text-[#9AA3B2]">
+                                            <span data-db="application.appliedAt" className="text-xs text-[#9AA3B2]">
                                               {t("applicants.appliedAgo", { ago: relativeTimeAgo(t, applicant.application.appliedAt) })}
                                             </span>
                                             {match && (
                                               <div className="flex flex-wrap items-center gap-[6px] @[34rem]:max-w-[220px] @[34rem]:flex-col @[34rem]:items-end @[34rem]:gap-[4px]">
-                                                <span className="shrink-0 rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">
+                                                <span data-db="application.match" className="shrink-0 rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">
                                                   {t("dashboard.employer.jobMatch", { score: match.score })}
                                                 </span>
                                                 {match.eligible ? (
-                                                  <span className="shrink-0 rounded-full bg-[#E7F6EC] px-[10px] py-[3px] text-xs text-[#2F9E56]">
+                                                  <span data-db="application.screening" className="shrink-0 rounded-full bg-[#E7F6EC] px-[10px] py-[3px] text-xs text-[#2F9E56]">
                                                     {t("applicants.passedScreening")}
                                                   </span>
                                                 ) : (
-                                                  <span className="shrink-0 rounded-full bg-[#FDEDE8] px-[10px] py-[3px] text-xs text-[#C2410C]">
+                                                  <span data-db="application.screening" className="shrink-0 rounded-full bg-[#FDEDE8] px-[10px] py-[3px] text-xs text-[#C2410C]">
                                                     {t("dashboard.matches.failedScreening")}
                                                   </span>
                                                 )}
                                               </div>
                                             )}
-                                            <span className={`shrink-0 rounded-full px-[10px] py-[3px] text-xs ${color.bg} ${color.text}`}>
+                                            <span data-db="application.status" className={`shrink-0 rounded-full px-[10px] py-[3px] text-xs ${color.bg} ${color.text}`}>
                                               {statusLabel(t, applicant.application.status)}
                                             </span>
                                             <span className="ml-auto text-xs text-brand-teal-dark @[34rem]:ml-0">

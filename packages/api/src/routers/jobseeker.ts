@@ -21,7 +21,8 @@ import { isSupportedResumeFileName, parseResumeBytes, RESUME_MAX_BYTES } from ".
 import { sanitizeDescriptionHtml } from "../lib/sanitize-html";
 import type { JobseekerProfile } from "../shared/jobseeker-profile";
 import { plainTextToHtml } from "../shared/rich-text";
-import { fileUrl, resolveUpload, saveBufferUpload } from "../lib/uploads";
+import { extensionForMime, fileUrl, resolveUpload, saveBufferUpload } from "../lib/uploads";
+import { encryptIcNumber, isValidIcNumber, maskedIcFromStorage, maskIcNumber } from "../lib/jobseeker/ic-number";
 import { ageFromDate, birthYearFromAge, MAX_AGE, MIN_AGE, parseAge } from "../shared/age";
 import { DEFAULT_COUNTRY, isCountry } from "../shared/countries";
 import { INDUSTRIES } from "../shared/industries";
@@ -35,6 +36,7 @@ import {
 	type Place,
 	type WorkPlace,
 } from "../shared/work-locations";
+import { queueAdminEmail } from "../lib/email/outbox";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -313,6 +315,13 @@ function logAttempts(db: AnyDb, userId: string, feature: string, attempts: Promi
 		).catch((err) => console.error("AI usage logging failed:", err)),
 	);
 }
+
+// v1's account verification statuses and the IC document it accepts
+// (v1: JPEG/JPG/PNG/BMP/PDF; v3 swaps BMP for WebP, which v3's storage serves).
+const VERIFICATION_STATUSES = ["unverified", "pending", "verified", "rejected"];
+type VerificationStatus = "unverified" | "pending" | "verified" | "rejected";
+const IC_DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+const IC_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
 export const jobseekerRouter = {
 	saveProfile: protectedProcedure.input(z.record(z.string(), z.unknown())).handler(async ({ input, context }) => {
@@ -924,4 +933,103 @@ export const jobseekerRouter = {
 		if (!row) throw new ORPCError("NOT_FOUND", { message: "Not found." });
 		return { enabled: Boolean(row.enabled) };
 	}),
+
+	// "Let employers find me" — whether employers' Search talent shows them
+	// (jobseeker_profile.discoverable, on by default).
+	discoverable: protectedProcedure.handler(async ({ context }) => {
+		const db = context.db as AnyDb;
+		const [row] = await db
+			.select({ enabled: jobseekerProfile.discoverable })
+			.from(jobseekerProfile)
+			.where(eq(jobseekerProfile.userId, context.session.user.id))
+			.limit(1);
+		return { enabled: row ? Boolean(row.enabled) : true };
+	}),
+
+	setDiscoverable: protectedProcedure.input(z.object({ enabled: z.boolean() })).handler(async ({ input, context }) => {
+		const db = context.db as AnyDb;
+		const [row] = await db
+			.update(jobseekerProfile)
+			.set({ discoverable: input.enabled })
+			.where(eq(jobseekerProfile.userId, context.session.user.id))
+			.returning({ enabled: jobseekerProfile.discoverable });
+		if (!row) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+		return { enabled: Boolean(row.enabled) };
+	}),
+	// v1's Account Verification (job-seeker/account → jobseeker.submitVerification):
+	// the jobseeker's status, their IC masked (never in full), and the reason
+	// if an admin rejected it.
+	verification: protectedProcedure.handler(async ({ context }) => {
+		const db = context.db as AnyDb;
+		const [row] = (await db
+			.select({
+				status: jobseekerProfile.verificationStatus,
+				icNumber: jobseekerProfile.icNumber,
+				icImageUrl: jobseekerProfile.icImageUrl,
+				reason: jobseekerProfile.verificationRejectionReason,
+				consentAt: jobseekerProfile.icConsentAt,
+			})
+			.from(jobseekerProfile)
+			.where(eq(jobseekerProfile.userId, context.session.user.id))
+			.limit(1)) as AnyDb[];
+		if (!row) throw new ORPCError("NOT_FOUND", { message: "Finish onboarding first." });
+		return {
+			status: (VERIFICATION_STATUSES.includes(row.status) ? row.status : "unverified") as VerificationStatus,
+			maskedIc: await maskedIcFromStorage(row.icNumber, context.icSecrets),
+			documentUrl: fileUrl(context.origin, row.icImageUrl),
+			reason: row.status === "rejected" ? ((row.reason as string | null) ?? null) : null,
+			submittedAt: (row.consentAt as string | null) ?? null,
+		};
+	}),
+
+	// Submit (or resubmit after a rejection) — v1's rules: a 12-digit IC,
+	// an image or PDF up to 10 MB, both PDPA consents. The number is stored
+	// encrypted; the file under ic-documents/<user>/ (owner + admins only).
+	// Once verified it can't be changed here.
+	submitVerification: protectedProcedure
+		.input(
+			z.object({
+				icNumber: z.string(),
+				document: z.instanceof(File),
+				consentIdentityVerification: z.literal(true),
+				consentSecureStorage: z.literal(true),
+			}),
+		)
+		.handler(async ({ input, context }) => {
+			const db = context.db as AnyDb;
+			const userId = context.session.user.id;
+			const [profile] = (await db
+				.select({ id: jobseekerProfile.id, status: jobseekerProfile.verificationStatus, oldKey: jobseekerProfile.icImageUrl })
+				.from(jobseekerProfile)
+				.where(eq(jobseekerProfile.userId, userId))
+				.limit(1)) as AnyDb[];
+			if (!profile) throw new ORPCError("NOT_FOUND", { message: "Finish onboarding first." });
+			if (profile.status === "verified") bad("Your account is already verified.");
+			if (!isValidIcNumber(input.icNumber)) bad("Invalid IC number format. Use 12 digits (e.g. 900101-01-1234).");
+			const file = input.document;
+			const type = file.type.split(";")[0]!.trim().toLowerCase();
+			if (!IC_DOCUMENT_TYPES.includes(type)) bad("Invalid file type. Allowed: JPEG, JPG, PNG, WebP, PDF.");
+			if (file.size === 0) bad("Upload your IC image.");
+			if (file.size > IC_DOCUMENT_MAX_BYTES) bad("File too large. Maximum size: 10MB.");
+			if (!context.storage) throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "File storage isn't set up." });
+			if (context.icSecrets.length === 0) throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "IC encryption isn't set up." });
+
+			const key = `ic-documents/${userId}/${crypto.randomUUID()}.${extensionForMime(type)}`;
+			await context.storage.save(key, new Uint8Array(await file.arrayBuffer()), type);
+			await db
+				.update(jobseekerProfile)
+				.set({
+					icNumber: await encryptIcNumber(input.icNumber, context.icSecrets),
+					icImageUrl: key,
+					icConsentAt: new Date().toISOString(),
+					verificationStatus: "pending",
+					verificationRejectionReason: null,
+				})
+				.where(eq(jobseekerProfile.id, profile.id));
+			// The earlier file isn't kept once a new one replaces it.
+			if (profile.oldKey && profile.oldKey !== key) await context.storage.delete(profile.oldKey).catch(() => {});
+			// v1's admin alert: an IC to verify.
+			await queueAdminEmail(db, "admin_ic_submitted", { name: context.session.user.name || context.session.user.email }, "/superadmin/jobseekers");
+			return { status: "pending" as const, maskedIc: maskIcNumber(input.icNumber) };
+		}),
 };

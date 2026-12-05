@@ -51,6 +51,7 @@ export function AuthModal({
 	onSwitchToGetStarted,
 	initialEmail,
 	notice,
+	redirectTo,
 }: {
 	mode: AuthMode;
 	role: AuthRole;
@@ -64,6 +65,9 @@ export function AuthModal({
 	// line saying which company signing in joins.
 	initialEmail?: string;
 	notice?: string | null;
+	// Where to go once signed in, instead of the role's usual next page —
+	// e.g. back to an outside interviewer's invite link.
+	redirectTo?: string;
 }) {
 	const { t } = useTranslation("common");
 	const navigate = useNavigate();
@@ -121,9 +125,14 @@ export function AuthModal({
 			// account the moment anyone verifies a code, even from "Sign in".
 			// v1 also refuses deleted accounts, on both buttons ("This account
 			// has been deleted."); the server blocks the session too.
-			const { exists, deleted } = await accountExistsMutation.mutateAsync({ email: targetEmail });
+			const { exists, deleted, banned } = await accountExistsMutation.mutateAsync({ email: targetEmail });
 			if (deleted) {
 				setError(t("auth.accountDeleted"));
+				return;
+			}
+			// Banned by a platform admin (v1's user.banned) — no code is sent.
+			if (banned) {
+				setError(t("auth.accountBanned"));
 				return;
 			}
 			if (isSignIn && !exists) {
@@ -198,7 +207,7 @@ export function AuthModal({
 			// onboarding (or an invited teammate's welcome step) if it's not done
 			// yet, otherwise that role's dashboard.
 			try {
-				navigate({ to: await postAuthRedirect(role) });
+				navigate({ to: redirectTo ?? (await postAuthRedirect(role)) });
 			} catch {
 				// Non-fatal — the visitor is still signed in either way.
 			}

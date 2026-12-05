@@ -6,6 +6,7 @@ import { UnsavedChangesGuardBoundary, useUnsavedChangesGuard } from "@/component
 import { AnimatedRibbon } from "@/components/landing/animated-ribbon";
 import {
   BriefcaseIcon,
+  ChatIcon,
   CheckCircleIcon,
   DraftIcon,
   FileIcon,
@@ -20,18 +21,22 @@ import { PhoneVerifyBanner } from "@/components/rewards/phone-verify-banner";
 import { RewardPopup } from "@/components/rewards/reward-popup";
 import { showComingSoon } from "@/lib/coming-soon";
 import { orpc } from "@/utils/orpc";
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import { NavLinkIcon } from "./nav-link-icon";
 import { SidebarResumeCard } from "./sidebar-resume-card";
 
 export type JobseekerNavKey =
   | "overview"
   | "applications"
+  | "messages"
   | "saved"
   | "coverLetters"
   | "resumeDesigner"
   | "resumeReview"
   | "profile"
-  | "rewards";
+  | "rewards"
+  // Pages without a sidebar item of their own (reached from the bell).
+  | "notifications";
 
 // A sidebar spinner clears itself after this long even if the page never arrives.
 const NAV_PENDING_TIMEOUT_MS = 10_000;
@@ -41,6 +46,8 @@ const NAV_PENDING_TIMEOUT_MS = 10_000;
 const NAV_ITEMS = [
   { key: "overview", href: "/jobseeker/dashboard", icon: HomeIcon, ready: true },
   { key: "applications", href: "/jobseeker/applications", icon: BriefcaseIcon, ready: true },
+  // v1's chat: replies to employers.
+  { key: "messages", href: "/jobseeker/messages", icon: ChatIcon, ready: true },
   { key: "saved", href: "/jobseeker/saved", icon: HeartIcon, ready: true },
   { key: "coverLetters", href: "/jobseeker/cover-letters", icon: FileIcon, ready: true },
   { key: "resumeDesigner", href: "/jobseeker/resume-designer", icon: DraftIcon, ready: true },
@@ -103,6 +110,7 @@ function Sidebar({
           >
             <NavLinkIcon icon={item.icon} pending={routerLoading && clickedKey === item.key} />
             {t(`dashboard.jobseekerNav.${item.key}`)}
+            {item.key === "messages" && <ChatUnreadBadge side="jobseeker" className="ml-auto" />}
           </a>
         ))}
       </aside>

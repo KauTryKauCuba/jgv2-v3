@@ -244,18 +244,19 @@ export function TopMatchesCard({
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs leading-[18px] text-[#141B2E]">{result.applicantName}</p>
+                        <p data-db="onboarding.jobseeker.fullName" className="text-xs leading-[18px] text-[#141B2E]">{result.applicantName}</p>
                         <p className="mt-[1px] text-xs leading-[15px] text-[#9AA3B2]">
                           {t("dashboard.matches.appliedFor", { title: result.jobPostingTitle })}
                         </p>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-[6px]">
-                      <span className={`self-start rounded-full px-[9px] py-[3px] text-xs ${band.bg} ${band.text}`}>
+                      <span data-db="application.match" className={`self-start rounded-full px-[9px] py-[3px] text-xs ${band.bg} ${band.text}`}>
                         {result.score}% · {t(`dashboard.matches.bands.${band.key}`)}
                       </span>
                       {!result.eligible && (
                         <span
+                          data-db="application.screening"
                           className="self-start rounded-full bg-[#FDEDE8] px-[9px] py-[3px] text-xs text-[#C2410C]"
                           title={result.ineligibleReasons.join("; ") || t("dashboard.matches.doesntMeet")}
                         >
@@ -265,7 +266,7 @@ export function TopMatchesCard({
                     </div>
 
                     {showBreakdown && (
-                      <div className="flex flex-wrap items-center gap-[8px] text-xs text-[#4B5468]">
+                      <div data-db="application.match" className="flex flex-wrap items-center gap-[8px] text-xs text-[#4B5468]">
                         {BREAKDOWN_KEYS.map((key) => {
                           const value = result.breakdown[key];
                           if (value === null) return null;

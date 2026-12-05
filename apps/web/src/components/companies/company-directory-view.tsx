@@ -10,6 +10,7 @@ import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { BadgeMedal } from "./badge-medal";
 import { CompanyBanner } from "./company-banner";
 import { CompanyLogo } from "./company-logo";
+import { SaveCompanyButton } from "./save-company-button";
 
 /** One directory card: a company with a page, or a curated showcase company filling in (no page). */
 interface DirectoryEntry {
@@ -58,8 +59,16 @@ function CardBadges({ keys }: { keys: BadgeKey[] }) {
  * The Find companies directory, from the redesign: search, an industry filter,
  * "Hiring now" and a grid of company cards. Companies with a page come first,
  * then the curated showcase companies fill up to six while there are few.
+ * Signed-in jobseekers also get a heart to save a company (v1's bookmark_company).
  */
-export function CompanyDirectoryView({ companies }: { companies: DirectoryCompany[] }) {
+export function CompanyDirectoryView({
+  companies,
+  savedIds = null,
+}: {
+  companies: DirectoryCompany[];
+  /** The jobseeker's saved companies — a heart on each card; null hides the hearts. */
+  savedIds?: Set<string> | null;
+}) {
   const { t } = useTranslation("common");
   const [search, setSearch] = useState("");
   const [industry, setIndustry] = useState(ALL);
@@ -179,6 +188,11 @@ export function CompanyDirectoryView({ companies }: { companies: DirectoryCompan
                     <div className="absolute top-[8px] right-[8px]">
                       <CardBadges keys={c.badgeKeys} />
                     </div>
+                    {savedIds && !c.curated && (
+                      <div className="absolute top-[8px] left-[8px]">
+                        <SaveCompanyButton key={String(savedIds.has(c.id))} companyId={c.id} initialSaved={savedIds.has(c.id)} />
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-end gap-[12px] px-[16px]">
                     <div

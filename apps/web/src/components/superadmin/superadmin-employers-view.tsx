@@ -98,6 +98,19 @@ export function SuperadminEmployersView() {
   const [rejectReason, setRejectReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  // v1's organization status: suspend or reactivate a company.
+  const [suspending, setSuspending] = useState<EmployerRow | null>(null);
+  const [suspendReason, setSuspendReason] = useState("");
+  const [suspendError, setSuspendError] = useState<string | null>(null);
+  const suspendMutation = useMutation({
+    ...orpc.admin.setCompanySuspended.mutationOptions(),
+    meta: { suppressErrorToast: true },
+    onSuccess: async () => {
+      setSuspending(null);
+      await queryClient.invalidateQueries({ queryKey: orpc.admin.listEmployers.key() });
+    },
+    onError: (err) => setSuspendError(err.message || t("superadmin.employers.suspendError")),
+  });
   const limitMutation = useMutation(orpc.admin.setCompanyLimit.mutationOptions({ meta: { suppressErrorToast: true } }));
   const [editingLimit, setEditingLimit] = useState<EmployerRow | null>(null);
   const [limitInput, setLimitInput] = useState("");
@@ -241,15 +254,16 @@ export function SuperadminEmployersView() {
                       <div className="flex min-w-0 flex-1 items-center gap-[10px]">
                         <Logo url={employer.logoUrl} verified={ssmStatus === "verified"} />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm text-[#141B2E]">{employer.companyName}</p>
-                          <p className="mt-[1px] truncate text-xs text-[#4B5468]">
+                          <p data-db="admin.employer.company" className="truncate text-sm text-[#141B2E]">{employer.companyName}</p>
+                          <p data-db="admin.employer.company" className="mt-[1px] truncate text-xs text-[#4B5468]">
                             {employer.industry || t("superadmin.employers.industryNotSet")} ·{" "}
                             {employer.location || t("dashboard.locationNotSet")}
                           </p>
-                          <p className="mt-[1px] truncate text-xs text-[#9AA3B2]">
+                          <p data-db="admin.employer.owner" className="mt-[1px] truncate text-xs text-[#9AA3B2]">
                             {employer.contactName} · {employer.contactEmail || employer.email}
                           </p>
                           <div className="mt-[6px] flex flex-wrap items-center gap-[6px]">
+                            <span data-db="admin.employer.activity" className="inline-flex flex-wrap gap-[6px]">
                             {employer.responsiveness ? (
                               <ResponsivenessBadgeWithRate responsiveness={employer.responsiveness} />
                             ) : (
@@ -264,14 +278,36 @@ export function SuperadminEmployersView() {
                                 {t("superadmin.employers.applicantsWaiting", { count: employer.waitingLong })}
                               </span>
                             )}
+                            </span>
+                            {employer.suspended && (
+                              <span data-db="admin.employer.status" className="rounded-full bg-[#FDECEC] px-[9px] py-[3px] text-xs text-[#C0362C]">
+                                {t("superadmin.employers.suspended")}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSuspendError(null);
+                                setSuspendReason("");
+                                setSuspending(employer);
+                              }}
+                              className={`rounded-full px-[9px] py-[3px] text-xs ${
+                                employer.suspended
+                                  ? "bg-brand-teal-soft text-brand-teal-dark hover:opacity-80"
+                                  : "border border-[#F2C4C4] text-[#C0362C] hover:bg-[#FDF1F1]"
+                              }`}
+                            >
+                              {employer.suspended ? t("superadmin.employers.reactivate") : t("superadmin.employers.suspend")}
+                            </button>
                             <span
+                              data-db="admin.employer.ssm"
                               className={`inline-flex items-center gap-[4px] rounded-full px-[9px] py-[3px] text-xs ${SSM_STATUS_CLASS[ssmStatus]}`}
                             >
                               {ssmStatus === "verified" && <VerifiedBadgeIcon className="h-[10px] w-[10px]" />}
                               {t(`superadmin.employers.ssmStatus.${ssmStatus}`)}
                             </span>
                             {employer.ownerCompanyLimit && (
-                              <span className="inline-flex items-center gap-[6px] rounded-full bg-[#F1F4F8] py-[3px] pl-[9px] pr-[4px] text-xs text-[#4B5468]">
+                              <span data-db="admin.employer.limit" className="inline-flex items-center gap-[6px] rounded-full bg-[#F1F4F8] py-[3px] pl-[9px] pr-[4px] text-xs text-[#4B5468]">
                                 {t("superadmin.employers.ownerHas", {
                                   used: employer.ownerCompanyLimit.used,
                                   limit: employer.ownerCompanyLimit.limit,
@@ -308,7 +344,7 @@ export function SuperadminEmployersView() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-[6px] text-xs text-[#9AA3B2] sm:flex-col sm:items-end sm:gap-[4px]">
+                      <div data-db="admin.employer.activity" className="flex shrink-0 flex-wrap items-center gap-[6px] text-xs text-[#9AA3B2] sm:flex-col sm:items-end sm:gap-[4px]">
                         <span className="rounded-full bg-brand-teal-soft px-[10px] py-[3px] text-xs text-brand-teal-dark">
                           {t("superadmin.employers.postings", { count: employer.jobPostingCount })}
                         </span>
@@ -331,6 +367,51 @@ export function SuperadminEmployersView() {
       )}
       </div>
 
+      {suspending && (
+        <Modal onClose={suspendMutation.isPending ? undefined : () => setSuspending(null)} ariaLabel={t("superadmin.employers.suspend")}>
+          <p className="text-sm font-semibold text-[#141B2E]">
+            {suspending.suspended
+              ? t("superadmin.employers.reactivateTitle", { company: suspending.companyName })
+              : t("superadmin.employers.suspendTitle", { company: suspending.companyName })}
+          </p>
+          <p className="mt-[4px] text-xs leading-[17px] text-[#4B5468]">
+            {suspending.suspended ? t("superadmin.employers.reactivateBody") : t("superadmin.employers.suspendBody")}
+          </p>
+          {!suspending.suspended && (
+            <textarea
+              value={suspendReason}
+              onChange={(e) => setSuspendReason(e.target.value)}
+              rows={2}
+              placeholder={t("superadmin.employers.suspendReason")}
+              aria-label={t("superadmin.employers.suspendReason")}
+              className="mt-[12px] w-full resize-none rounded-[12px] border border-black/[0.1] p-[10px] text-sm text-[#141B2E] outline-none focus:border-brand-teal-dark"
+            />
+          )}
+          {suspendError && <p className="mt-[8px] text-xs text-red-500">{suspendError}</p>}
+          <div className="mt-[14px] flex gap-[8px]">
+            <button
+              type="button"
+              disabled={suspendMutation.isPending || (!suspending.suspended && !suspendReason.trim())}
+              onClick={() =>
+                suspendMutation.mutate({ id: suspending.id, suspended: !suspending.suspended, reason: suspendReason.trim() || undefined })
+              }
+              className={`flex h-[40px] flex-1 items-center justify-center rounded-full text-sm text-white hover:opacity-90 disabled:opacity-60 ${
+                suspending.suspended ? "bg-brand-teal-dark" : "bg-[#E5484D]"
+              }`}
+            >
+              {suspending.suspended ? t("superadmin.employers.reactivate") : t("superadmin.employers.suspend")}
+            </button>
+            <button
+              type="button"
+              disabled={suspendMutation.isPending}
+              onClick={() => setSuspending(null)}
+              className="flex h-[40px] flex-1 items-center justify-center rounded-full border border-black/[0.1] text-sm text-[#141B2E] hover:bg-black/[0.03]"
+            >
+              {t("superadmin.cancel")}
+            </button>
+          </div>
+        </Modal>
+      )}
       {reviewing && (
         <Modal onClose={() => (actionLoading ? undefined : setReviewing(null))} ariaLabel={t("superadmin.employers.reviewSsmLabel")}>
           <p className="text-sm font-semibold text-[#141B2E]">

@@ -1,5 +1,5 @@
 import { jobseekerProfile, user } from "@jobgiga-app/db/schema/auth";
-import { and, eq, like, notLike, sql } from "drizzle-orm";
+import { and, eq, notLike, sql } from "drizzle-orm";
 import { INDUSTRIES } from "../../shared/industries";
 import { isSalaryPeriod, SALARY_PERIODS } from "../../shared/job-posting-options";
 import { normalizeLanguageRequirements } from "../../shared/languages";
@@ -375,7 +375,7 @@ export async function getSalaryInsight(
 			.select(columns)
 			.from(jobseekerProfile)
 			.innerJoin(user, eq(user.id, jobseekerProfile.userId))
-			.where(and(realJobseeker, ...words.map((w) => like(sql`lower(${jobseekerProfile.jobTitle})`, `%${w}%`))))
+			.where(and(realJobseeker, ...words.map((w) => sql`instr(lower(${jobseekerProfile.jobTitle}), ${w}) > 0`)))
 			.limit(1000)) as { min: number | null; max: number | null; state: string }[];
 		const state = params.state?.trim() || null;
 		if (state) {

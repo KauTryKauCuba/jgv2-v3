@@ -1,14 +1,16 @@
 import { ORPCError } from "@orpc/client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { PosterGeneratorView } from "@/components/jobs/poster-generator-view";
-import { requireOnboarded } from "@/lib/route-guards";
+import { redirectScopedTeammate, requireOnboarded } from "@/lib/route-guards";
 import { orpc, queryClient } from "@/utils/orpc";
 
 // The redesign's src/app/employer/jobs/poster-generator/page.tsx. Owners and
-// Admins only, as in the redesign: anyone else goes back to Manage Job.
+// Admins only, as in the redesign: Hiring managers go to the Dashboard,
+// Panel members to Interviews.
 export const Route = createFileRoute("/employer/jobs/poster-generator")({
 	beforeLoad: async () => {
 		await requireOnboarded("employer");
+		await redirectScopedTeammate();
 		try {
 			await queryClient.fetchQuery({ ...orpc.posters.page.queryOptions(), staleTime: 0, meta: { suppressErrorToast: true } });
 		} catch (err) {

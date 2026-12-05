@@ -100,14 +100,14 @@ function AiUsageContent({
           <div className="grid grid-cols-2 gap-[12px] lg:grid-cols-4">
             {tiles.map((tile) => (
               <div key={tile.label} className="flex flex-col gap-[4px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px]">
-                <span className="text-xl text-[#141B2E]">{tile.value}</span>
+                <span data-db="admin.aiUsage.calls" className="text-xl text-[#141B2E]">{tile.value}</span>
                 <span className="text-xs text-[#4B5468]">{tile.label}</span>
               </div>
             ))}
           </div>
 
           <div className="mt-[22px]">
-            <p className="text-sm text-[#141B2E]">{chartByCost ? t("superadmin.aiUsage.costPerDay") : t("superadmin.aiUsage.callsPerDay")}</p>
+            <p data-db="admin.aiUsage.calls" className="text-sm text-[#141B2E]">{chartByCost ? t("superadmin.aiUsage.costPerDay") : t("superadmin.aiUsage.callsPerDay")}</p>
             <div className="mt-[12px] flex h-[140px] items-end gap-[2px] border-b border-[#EAEDF2]">
               {usage.series.map((d) => {
                 const ratio = chartByCost ? d.costUsd / maxDailyCost : d.calls / maxDailyCalls;
@@ -137,7 +137,7 @@ function AiUsageContent({
             must fill it too or the frame's gradient shows below the shorter card. */}
         <div className={frame}>
           <div className="h-full rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-            <p className="text-sm text-[#141B2E]">{t("superadmin.aiUsage.byFeature")}</p>
+            <p data-db="admin.aiUsage.calls" className="text-sm text-[#141B2E]">{t("superadmin.aiUsage.byFeature")}</p>
             {usage.features.length === 0 ? (
               <p className="mt-[12px] rounded-[14px] bg-[#F8FAFB] p-[16px] text-xs text-[#9AA3B2]">{t("superadmin.aiUsage.none")}</p>
             ) : (
@@ -165,7 +165,7 @@ function AiUsageContent({
 
         <div className={frame}>
           <div className="h-full rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-            <p className="text-sm text-[#141B2E]">{t("superadmin.aiUsage.topUsers")}</p>
+            <p data-db="admin.aiUsage.calls" className="text-sm text-[#141B2E]">{t("superadmin.aiUsage.topUsers")}</p>
             {usage.topUsers.length === 0 ? (
               <p className="mt-[12px] rounded-[14px] bg-[#F8FAFB] p-[16px] text-xs text-[#9AA3B2]">{t("superadmin.aiUsage.none")}</p>
             ) : (

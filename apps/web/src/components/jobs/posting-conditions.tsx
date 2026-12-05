@@ -32,19 +32,19 @@ export function PostingConditions({
         <div className="mt-[16px] grid grid-cols-1 gap-x-[20px] gap-y-[12px] sm:grid-cols-2">
           {officeDays && (
             <div>
-              <p className="text-xs text-[#141B2E]">{t("jobDetails.hybrid")}</p>
+              <p data-db="postJob.officeDays" className="text-xs text-[#141B2E]">{t("jobDetails.hybrid")}</p>
               <p className="mt-[2px] text-sm text-[#4B5468]">{officeDays}</p>
             </div>
           )}
           {startLabel && (
             <div>
-              <p className="text-xs text-[#141B2E]">{t("jobDetails.startDate")}</p>
+              <p data-db="postJob.startDate" className="text-xs text-[#141B2E]">{t("jobDetails.startDate")}</p>
               <p className="mt-[2px] text-sm text-[#4B5468]">{startLabel}</p>
             </div>
           )}
           {workingHours && (
             <div>
-              <p className="text-xs text-[#141B2E]">{t("jobDetails.workingHours")}</p>
+              <p data-db="postJob.workingHours" className="text-xs text-[#141B2E]">{t("jobDetails.workingHours")}</p>
               <p className="mt-[2px] text-sm text-[#4B5468]">{workingHours}</p>
             </div>
           )}
@@ -53,7 +53,7 @@ export function PostingConditions({
 
       {benefits.length > 0 && (
         <div className="mt-[16px]">
-          <p className="text-xs text-[#141B2E]">{t("jobDetails.benefits")}</p>
+          <p data-db="postJob.benefits" className="text-xs text-[#141B2E]">{t("jobDetails.benefits")}</p>
           <div className="mt-[8px] flex flex-wrap gap-[6px]">
             {benefits.map((b) => (
               <span key={b} className="rounded-full bg-[#E7F6EC] px-[12px] py-[6px] text-xs text-[#2F7D4F]">
@@ -66,7 +66,7 @@ export function PostingConditions({
 
       {contact && (
         <div className="mt-[16px]">
-          <p className="text-xs text-[#141B2E]">{t("jobDetails.postedBy")}</p>
+          <p data-db="postJob.contactPerson" className="text-xs text-[#141B2E]">{t("jobDetails.postedBy")}</p>
           <div className="mt-[8px] flex items-center gap-[10px]">
             {contact.avatarUrl ? (
               <img src={contact.avatarUrl} referrerPolicy="no-referrer" alt="" className="h-[36px] w-[36px] shrink-0 rounded-full object-cover" />

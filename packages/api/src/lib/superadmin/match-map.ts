@@ -105,6 +105,9 @@ async function loadSeekers(db: AnyDb, origin: string, seekerId?: string) {
 			accountImage: user.image,
 			targetRole: jobseekerProfile.jobTitle,
 			jobAlertsEnabled: jobseekerProfile.jobAlertsEnabled,
+			discoverable: jobseekerProfile.discoverable,
+			icVerification: jobseekerProfile.verificationStatus,
+			deletedAt: user.deletedAt,
 			workAuthorization: jobseekerProfile.workEligibility,
 			drivingLicense: jobseekerProfile.drivingLicense,
 			professionalSkills: jobseekerProfile.professionalSkills,
@@ -130,6 +133,9 @@ async function loadSeekers(db: AnyDb, origin: string, seekerId?: string) {
 		avatarUrl: fileUrl(origin, r.avatarKey) ?? ((r.accountImage as string | null) || null),
 		targetRole: (r.targetRole as string | null) ?? "",
 		jobAlertsEnabled: Boolean(r.jobAlertsEnabled),
+		discoverable: Boolean(r.discoverable),
+		icVerified: r.icVerification === "verified",
+		deleted: !!r.deletedAt,
 		workAuthorization: (r.workAuthorization as string | null) ?? "",
 		drivingLicense: (r.drivingLicense as string | null) || null,
 		professionalSkills: (r.professionalSkills ?? []) as string[],
@@ -515,4 +521,99 @@ export async function jobAlertMatches(db: AnyDb, origin: string, jobId: string) 
 		companyName: p.companyName,
 		matches,
 	};
+}
+
+// ---- Search talent (v1's jobseeker.searchTalent) -------------------------------
+
+/** v1's searchTalentJobTitlesOverlap: one title contains the other (either way). */
+function titlesOverlap(a: string, b: string) {
+	const x = a.toLowerCase().trim();
+	const y = b.toLowerCase().trim();
+	if (!x || !y) return false;
+	return x === y || x.includes(y) || y.includes(x);
+}
+
+export type TalentCandidate = {
+	profileId: string;
+	userId: string;
+	name: string;
+	avatarUrl: string | null;
+	targetRole: string;
+	location: string;
+	yearsExperience: number;
+	skills: string[];
+	workArrangement: string;
+	employmentType: string;
+	expectedSalaryMin: number | null;
+	expectedSalaryMax: number | null;
+	job: { id: string; title: string };
+	score: number;
+	eligible: boolean;
+	applied: boolean;
+	sample: boolean;
+	// An admin verified their IC (v1's account verification) — the badge only.
+	icVerified: boolean;
+};
+
+/**
+ * v1's talent pool: jobseekers who applied to one of these live jobs, or
+ * whose target role overlaps one of their titles — minus anyone who switched
+ * off "Let employers find me" or deleted their account. Each is scored (the
+ * redesign's match rules) against their best-fitting job among `jobIds`.
+ */
+export async function talentPool(db: AnyDb, origin: string, jobIds: string[]): Promise<TalentCandidate[]> {
+	if (jobIds.length === 0) return [];
+	const allLive = await loadPostings(db, origin, { status: "active" });
+	const postings = allLive.filter((p) => jobIds.includes(p.posting.id));
+	if (postings.length === 0) return [];
+	const [seekers, apps] = await Promise.all([
+		loadSeekers(db, origin),
+		inChunks(
+			postings.map((p) => p.posting.id),
+			(chunk) =>
+				db
+					.select({ jobId: application.jobId, userId: application.userId })
+					.from(application)
+					.where(inArray(application.jobId, chunk)) as Promise<{ jobId: string; userId: string }[]>,
+		),
+	]);
+	const appliedTo = new Map<string, Set<string>>();
+	for (const a of apps) appliedTo.set(a.userId, (appliedTo.get(a.userId) ?? new Set()).add(a.jobId));
+
+	const out: TalentCandidate[] = [];
+	for (const s of seekers) {
+		if (!s.discoverable || s.deleted) continue;
+		const applied = appliedTo.get(s.userId) ?? new Set<string>();
+		const pool = postings.filter((p) => applied.has(p.posting.id) || titlesOverlap(s.targetRole, p.posting.title));
+		if (pool.length === 0) continue;
+		let best: { p: Posting; score: number; eligible: boolean } | null = null;
+		for (const p of pool) {
+			const m = scoreOne(p, s);
+			if (!best || Number(m.eligible) - Number(best.eligible) > 0 || (m.eligible === best.eligible && m.score > best.score)) {
+				best = { p, score: m.score, eligible: m.eligible };
+			}
+		}
+		if (!best) continue;
+		out.push({
+			profileId: s.id,
+			userId: s.userId,
+			name: s.name,
+			avatarUrl: s.avatarUrl,
+			targetRole: s.targetRole,
+			location: s.location,
+			yearsExperience: s.yearsExperience,
+			skills: [...s.professionalSkills, ...s.softSkills].slice(0, 8),
+			workArrangement: s.workArrangement,
+			employmentType: s.employmentType,
+			expectedSalaryMin: s.expectedSalaryMin,
+			expectedSalaryMax: s.expectedSalaryMax,
+			job: { id: best.p.posting.id, title: best.p.posting.title },
+			score: best.score,
+			eligible: best.eligible,
+			applied: applied.size > 0,
+			sample: isSample(s.id) || isSample(s.userId),
+			icVerified: s.icVerified,
+		});
+	}
+	return out.sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.score - a.score);
 }

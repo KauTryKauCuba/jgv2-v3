@@ -915,6 +915,12 @@
       "title": "Lencana",
       "subtitle": "Pencapaian yang telah dicapai syarikat anda.",
       "locked": "Terkunci"
+    },
+    "saveCompany": {
+      "save": "Simpan syarikat",
+      "remove": "Buang daripada syarikat disimpan",
+      "saveShort": "Simpan",
+      "saved": "Disimpan"
     }
   },
   "auth": {
@@ -946,7 +952,8 @@
     "signOut": "Log keluar",
     "signedOut": "Berjaya log keluar.",
     "accountNotFound": "Kami tidak menjumpai akaun dengan e-mel itu. Cuba Mulakan sebaliknya.",
-    "accountDeleted": "Akaun ini telah dipadam."
+    "accountDeleted": "Akaun ini telah dipadam.",
+    "accountBanned": "Akaun ini telah digantung. Hubungi sokongan JobGiga jika anda rasa ini satu kesilapan."
   },
   "form": {
     "complete": "Selesai",
@@ -1568,7 +1575,8 @@
       "resumeDesigner": "Pereka Resume",
       "resumeReview": "Semakan Resume",
       "profile": "Profil Saya",
-      "rewards": "Ganjaran Saya"
+      "rewards": "Ganjaran Saya",
+      "messages": "Mesej"
     },
     "employerNav": {
       "overview": "Papan pemuka",
@@ -1580,7 +1588,12 @@
       "team": "Pasukan",
       "profile": "Profil Saya",
       "myJobs": "Kerja saya",
-      "rewards": "Ganjaran Saya"
+      "rewards": "Ganjaran Saya",
+      "support": "Sokongan",
+      "searchTalent": "Cari bakat",
+      "forms": "Borang",
+      "analytics": "Analitik",
+      "messages": "Mesej"
     },
     "status": {
       "applied": "Dimohon",
@@ -1658,7 +1671,8 @@
       "closed": "Ditutup",
       "draft": "Draf",
       "rejected": "Ditolak",
-      "flagged": "Ditanda"
+      "flagged": "Ditanda",
+      "expired": "Tamat tempoh"
     },
     "saveJob": {
       "save": "Simpan kerja",
@@ -2123,7 +2137,8 @@
       "underReview": "Dalam semakan",
       "closed": "Ditutup {{ago}}",
       "filled": "Diisi {{ago}}",
-      "posted": "Diiklankan {{ago}}"
+      "posted": "Diiklankan {{ago}}",
+      "expired": "Tamat tempoh {{ago}}"
     },
     "salaryHidden": "{{range}} (disembunyikan)",
     "salaryNotSet": "Gaji belum ditetapkan",
@@ -2238,7 +2253,12 @@
       "jobTitle": "Jawatan (pilihan)",
       "invalidEmail": "Masukkan e-mel yang sah.",
       "error": "Tidak dapat menghantar jemputan."
-    }
+    },
+    "expiredOn": "Kerja ini tamat tempoh pada {{date}} — pencari kerja tidak lagi dapat melihat atau memohon.",
+    "expiredNoDate": "Kerja ini telah tamat tempoh — pencari kerja tidak lagi dapat melihat atau memohon.",
+    "expiredHint": "Hantar untuk semakan bagi menyiarkannya semula. Setelah JobGiga meluluskannya, ia disiarkan dengan tarikh tutup baharu.",
+    "repostForReview": "↻ Siar semula untuk semakan",
+    "closesLabel": "Ditutup"
   },
   "jobDetails": {
     "hybrid": "Hibrid",
@@ -2285,7 +2305,10 @@
       "themes": "Tema",
       "campaigns": "Kempen",
       "ai-usage": "Penggunaan AI",
-      "admins": "Pentadbir"
+      "admins": "Pentadbir",
+      "users": "Pengguna",
+      "applications": "Permohonan",
+      "audit-logs": "Log audit"
     },
     "loadError": "Tidak dapat memuatkan halaman ini. Muat semula untuk mencuba lagi.",
     "cancel": "Batal",
@@ -2311,7 +2334,8 @@
         "deletionRequests": "Permintaan padam akaun",
         "coverLetters": "Surat iringan ditulis",
         "videoPitches": "Video pitch",
-        "notificationsThisWeek": "Pemberitahuan dihantar minggu ini"
+        "notificationsThisWeek": "Pemberitahuan dihantar minggu ini",
+        "pendingIc": "IC untuk disahkan"
       }
     },
     "jobPostings": {
@@ -2321,12 +2345,14 @@
         "pending": "Menunggu semakan",
         "active": "Aktif",
         "flagged": "Ditanda",
+        "expired": "Tamat tempoh",
         "reports": "Laporan"
       },
       "empty": {
         "pending": "Tiada apa-apa yang menunggu semakan buat masa ini.",
         "active": "Tiada iklan aktif buat masa ini.",
         "flagged": "Tiada iklan ditanda buat masa ini.",
+        "expired": "Tiada iklan tamat tempoh buat masa ini.",
         "reports": "Tiada laporan buat masa ini."
       },
       "reportCount_other": "{{count}} laporan",
@@ -2358,7 +2384,25 @@
       "flagError": "Tidak dapat menanda iklan ini.",
       "dismissError": "Tidak dapat mengabaikan laporan ini.",
       "jobseekerViewSubtitle": "Cara iklan {{company}} dipaparkan kepada pencari kerja setelah disiarkan.",
-      "closeJobseekerView": "Tutup paparan pencari kerja"
+      "closeJobseekerView": "Tutup paparan pencari kerja",
+      "duration": {
+        "title": "Tempoh kerja disiarkan",
+        "text": "Kerja kekal disiarkan selama bilangan hari ini selepas diluluskan, kemudian tamat tempoh. Kerja yang sedang disiarkan mengekalkan tarikhnya.",
+        "label": "Bilangan hari",
+        "days": "hari",
+        "save": "Simpan",
+        "saved": "Disimpan",
+        "error": "Tidak dapat menyimpan bilangan hari."
+      },
+      "closes": "Ditutup {{date}}",
+      "expiredOn": "Tamat tempoh {{date}}",
+      "noCloseDate": "Belum ada tarikh tutup",
+      "changeDate": "Tukar tarikh tutup",
+      "reopen": "Lanjutkan dan buka semula",
+      "newDateLabel": "Tarikh tutup baharu",
+      "saveDate": "Simpan tarikh",
+      "dateHint": "Ia kekal disiarkan sehingga hujung hari tersebut (waktu Malaysia).",
+      "dateError": "Tidak dapat menukar tarikh tutup."
     },
     "employers": {
       "subheading": "Setiap akaun majikan di platform — dan seberapa cepat setiap satu membalas pemohon.",
@@ -2408,7 +2452,16 @@
       "limitBelow": "Itu kurang daripada yang mereka sudah ada — tiada apa yang dibuang, cuma mereka tidak boleh menambah lagi.",
       "limitReset": "Set semula kepada {{defaultLimit}}",
       "limitSave": "Simpan",
-      "limitError": "Tidak dapat mengemas kini had."
+      "limitError": "Tidak dapat mengemas kini had.",
+      "suspended": "Digantung",
+      "suspend": "Gantung",
+      "reactivate": "Aktifkan semula",
+      "suspendTitle": "Gantung {{company}}?",
+      "suspendBody": "Kerja dan halaman syarikatnya hilang dari JobGiga dan ia tidak boleh menyiarkan kerja baharu. Pasukannya masih boleh masuk dan melihat sebabnya. Pemilik dimaklumkan melalui loceng.",
+      "reactivateTitle": "Aktifkan semula {{company}}?",
+      "reactivateBody": "Kerja aktif dan halaman syarikatnya dipaparkan semula, dan ia boleh menyiarkan kerja.",
+      "suspendReason": "Sebab untuk pemilik (wajib)",
+      "suspendError": "Tidak dapat disimpan. Cuba lagi."
     },
     "deletions": {
       "title": "Permintaan padam akaun",
@@ -2512,7 +2565,8 @@
       "filter": {
         "all": "Semua pencari kerja",
         "pitch": "Ada video pitch",
-        "noApplications": "Belum memohon"
+        "noApplications": "Belum memohon",
+        "icPending": "IC untuk disahkan"
       },
       "none": "Belum ada pencari kerja yang mendaftar.",
       "noMatch": "Tiada pencari kerja yang sepadan dengan penapis ini.",
@@ -2528,7 +2582,24 @@
       "joined": "Menyertai {{date}}",
       "pitchTitle": "Video pitch {{name}}",
       "moderationNote": "Paparan moderasi — tontonan di sini tidak sekali-kali ditunjukkan kepada pencari kerja atau dikira sebagai tontonan majikan.",
-      "hiddenNote": "Video pitch ini sedang disembunyikan daripada majikan."
+      "hiddenNote": "Video pitch ini sedang disembunyikan daripada majikan.",
+      "icPendingCount_other": "{{count}} IC untuk disahkan",
+      "icStatus": {
+        "unverified": "Tiada IC",
+        "pending": "IC menunggu",
+        "verified": "IC disahkan",
+        "rejected": "IC ditolak"
+      },
+      "icReview": "Semak",
+      "icReviewTitle": "Semak pengesahan IC",
+      "icNumber": "Nombor IC",
+      "icConsent": "Persetujuan (PDPA)",
+      "icUnreadable": "Tidak dapat dibaca — minta mereka hantar semula",
+      "icOpenPdf": "Buka IC (PDF)",
+      "icDocument": "Kad pengenalan",
+      "icCurrent": "Kini: {{status}}",
+      "icReasonPlaceholder": "Perlu untuk menolak — cth. foto kabur, atau nama tidak sepadan.",
+      "icError": "Tidak dapat disimpan. Cuba lagi."
     },
     "admins": {
       "subheading": "Siapa yang boleh menggunakan panel superadmin ini. Pemilik ditetapkan di pelayan dan boleh menambah atau membuang admin; admin boleh menggunakan semua yang lain.",
@@ -3010,6 +3081,98 @@
         "fixFirst": "Betulkan masalah di atas, kemudian pratonton.",
         "livePreview": "Pratonton langsung"
       }
+    },
+    "users": {
+      "subheading": "Setiap akaun di JobGiga — dan menyekat akaun yang melanggar peraturan.",
+      "allTitle": "Semua akaun",
+      "bannedCount_other": "{{count}} disekat",
+      "searchPlaceholder": "Cari nama, e-mel atau syarikat",
+      "filter": {
+        "all": "Semua akaun",
+        "employers": "Majikan",
+        "jobseekers": "Pencari kerja",
+        "admins": "Pentadbir",
+        "banned": "Disekat"
+      },
+      "owner": "Pemilik",
+      "admin": "Pentadbir",
+      "employerAt": "Majikan · {{company}}",
+      "jobseeker": "Pencari kerja",
+      "deleted": "Dipadam",
+      "banned": "Disekat",
+      "lastSeen": "Kali terakhir log masuk {{date}}",
+      "neverSignedIn": "Belum pernah log masuk",
+      "ban": "Sekat",
+      "unban": "Tarik balik sekatan",
+      "banTitle": "Sekat {{name}}?",
+      "banBody": "Mereka dilog keluar di semua peranti dan tidak boleh log masuk sehingga sekatan ditarik balik. Permohonan, sembang dan syarikat mereka kekal.",
+      "unbanTitle": "Tarik balik sekatan ke atas {{name}}?",
+      "unbanBody": "Mereka boleh log masuk semula serta-merta.",
+      "reasonPlaceholder": "Sebab (wajib) — cth. spam atau iklan palsu",
+      "narrow_other": "Menunjukkan 300 daripada {{count}} — cari untuk mengecilkan senarai.",
+      "error": "Tidak dapat disimpan. Cuba lagi."
+    },
+    "applications": {
+      "subheading": "Berapa banyak permohonan dihantar — mengikut tarikh, syarikat dan kerja.",
+      "from": "Dari",
+      "to": "Hingga",
+      "company": "Syarikat",
+      "allCompanies": "Semua syarikat",
+      "jobTitle": "Jawatan",
+      "jobTitlePlaceholder": "cth. Jururawat",
+      "total_other": "permohonan sepadan",
+      "latest": "100 terkini",
+      "none": "Tiada permohonan sepadan dengan penapis ini.",
+      "applicant": "Pemohon",
+      "step": "Peringkat",
+      "applied": "Dimohon"
+    },
+    "audit": {
+      "subheading": "Siapa buat apa, dan bila — setiap perubahan penting di JobGiga, termasuk cubaan yang gagal.",
+      "searchPlaceholder": "Cari e-mel, rekod atau butiran",
+      "action": "Tindakan",
+      "allActions": "Semua tindakan",
+      "allOutcomes": "Semua keputusan",
+      "status": {
+        "success": "Berjaya",
+        "failure": "Gagal"
+      },
+      "count_other": "{{count}} entri",
+      "none": "Belum ada rekod untuk penapis ini.",
+      "when": "Bila",
+      "who": "Siapa",
+      "record": "Rekod",
+      "outcome": "Keputusan",
+      "company": "Syarikat",
+      "ip": "Alamat IP",
+      "browser": "Pelayar",
+      "before": "Sebelum",
+      "after": "Selepas / yang dihantar",
+      "entryTitle": "Entri audit",
+      "actions": {
+        "job_create": "Kerja disiarkan",
+        "job_update": "Kerja disunting",
+        "job_delete": "Kerja dipadam",
+        "employer_saveProfile": "Profil syarikat disimpan",
+        "team_invite": "Ahli pasukan dijemput",
+        "team_changeRole": "Peranan ahli pasukan ditukar",
+        "team_remove": "Ahli pasukan dibuang",
+        "team_reviewDeletion": "Permintaan padam ahli pasukan disemak",
+        "jobseeker_submitVerification": "IC dihantar untuk pengesahan",
+        "auth_requestAccountDeletion": "Pemadaman akaun dipohon",
+        "admin_updateJobPosting": "Iklan kerja disemak (pentadbir)",
+        "admin_updateEmployerSsm": "Dokumen SSM disemak",
+        "admin_setCompanySuspended": "Syarikat digantung / diaktifkan semula",
+        "admin_setCompanyLimit": "Had syarikat ditukar",
+        "admin_reviewAccountDeletion": "Pemadaman akaun disemak (pentadbir)",
+        "admin_icReview": "IC dilihat sepenuhnya",
+        "admin_setIcVerification": "IC disahkan / ditolak",
+        "admin_setUserBanned": "Pengguna disekat / dinyahsekat",
+        "admin_addAdmin": "Pentadbir ditambah",
+        "admin_removeAdmin": "Pentadbir dibuang",
+        "ads_review": "Iklan disemak",
+        "campaigns_review": "Tuntutan ganjaran disemak"
+      }
     }
   },
   "applicants": {
@@ -3420,7 +3583,8 @@
       "active": "Aktif",
       "flagged": "Dibenderakan",
       "filled": "Diisi",
-      "closed": "Ditutup"
+      "closed": "Ditutup",
+      "expired": "Tamat tempoh"
     },
     "ago": {
       "justNow": "sebentar tadi",
@@ -3843,7 +4007,7 @@
   },
   "savedJobs": {
     "heading": "Kerja Disimpan",
-    "subheading": "Kerja yang anda tanda dengan hati, dan makluman untuk kerja baharu yang sesuai dengan anda.",
+    "subheading": "Kerja dan syarikat yang anda tanda dengan hati, dan makluman untuk kerja baharu yang sesuai dengan anda.",
     "alertsTitle": "Makluman kerja baharu",
     "alertsBody": "Terima pemberitahuan apabila kerja baharu yang sangat sepadan dengan profil anda (70% atau lebih) diiklankan. Pastikan profil anda sentiasa terkini untuk padanan yang lebih baik.",
     "alertsError": "Tidak dapat mengemas kini makluman anda — cuba lagi.",
@@ -3852,7 +4016,10 @@
     "browse": "Cari kerja",
     "applied": "Sudah dimohon",
     "closed": "Tidak lagi menerima permohonan",
-    "savedAgo": "Disimpan {{when}}"
+    "savedAgo": "Disimpan {{when}}",
+    "companiesTitle": "Syarikat disimpan",
+    "companiesEmpty": "Belum ada syarikat disimpan — tekan ikon hati pada syarikat untuk menyimpannya di sini.",
+    "findCompanies": "Cari syarikat"
   },
   "jobseekerProfile": {
     "heading": "Profil Saya",
@@ -5099,8 +5266,85 @@
       "campaign_draw_lost": {
         "title": "Keputusan cabutan bertuah",
         "body": "Cabutan bertuah {{reward}} telah tamat. Anda tidak terpilih kali ini — terima kasih kerana menyertai!"
+      },
+      "application_form_submitted": {
+        "title": "{{applicant}} telah menghantar borang permohonan kerja",
+        "body": "{{job}}"
+      },
+      "chat_message_from_jobseeker": {
+        "title": "Mesej baharu daripada {{sender}}",
+        "body": "Buka Mesej untuk membalas."
+      },
+      "chat_message_from_employer": {
+        "title": "Mesej baharu daripada {{company}}",
+        "body": "{{sender}} menghantar mesej kepada anda. Buka Mesej untuk membalas."
+      },
+      "ic_verified": {
+        "title": "Akaun anda telah disahkan",
+        "body": "Majikan kini melihat lencana \"IC disahkan\" pada profil anda."
+      },
+      "ic_rejected": {
+        "title": "Pengesahan IC anda perlu disemak semula",
+        "body": "{{reason}} Buka Profil Saya untuk menghantarnya semula."
+      },
+      "company_suspended": {
+        "title": "Syarikat anda telah digantung",
+        "body": "{{reason}} Kerjanya disembunyikan dan ia tidak boleh menyiarkan kerja baharu. Hubungi sokongan JobGiga."
+      },
+      "company_reactivated": {
+        "title": "Syarikat anda aktif semula",
+        "body": "Kerja dan halaman syarikatnya dipaparkan semula."
+      },
+      "evaluation_submitted": {
+        "title": "{{interviewer}} telah menghantar penilaian mereka",
+        "body": "{{applicant}} · {{job}}"
+      },
+      "screening_reminder": {
+        "title": "Peringatan saringan: {{applicant}}",
+        "body": "Permohonan mereka untuk {{job}} telah menunggu {{days}} hari bekerja. Sila saring segera — permohonan ditutup secara automatik selepas {{limit}} hari bekerja."
+      },
+      "job_approved": {
+        "title": "Kerja anda kini disiarkan: {{job}}",
+        "body": "Ia telah diluluskan dan pencari kerja kini boleh melihat dan memohon."
+      },
+      "job_rejected": {
+        "title": "Kerja anda perlu diubah: {{job}}",
+        "body": "{{reason}} Sunting dan hantar semula."
+      },
+      "job_expired": {
+        "title": "Kerja anda telah tamat tempoh: {{job}}",
+        "body": "Tarikh tutupnya telah berlalu, jadi pencari kerja tidak lagi dapat melihat atau memohon. Siarkan semula dari Urus Kerja."
+      },
+      "certificate_reminder": {
+        "title": "Muat naik sijil perniagaan anda",
+        "body": "Muat naik sijil perniagaan (SSM/ROS) {{company}} di Profil Syarikat supaya JobGiga boleh mengesahkan syarikat anda."
+      },
+      "application_auto_rejected": {
+        "title": "Makluman tentang {{job}}",
+        "body": "{{company}} tidak menyemak permohonan anda dalam tempoh {{limit}} hari bekerja, jadi ia telah ditutup. Anda dialu-alukan untuk memohon semula atau mencuba kerja lain."
       }
-    }
+    },
+    "page": {
+      "heading": "Pemberitahuan",
+      "subheading": "Semua tentang permohonan, temu duga, iklan dan ganjaran anda di satu tempat.",
+      "search": "Cari pemberitahuan",
+      "selected_other": "{{count}} dipilih",
+      "markSelectedRead": "Tandai sudah dibaca",
+      "dismiss": "Ketepikan",
+      "noneInTab": "Belum ada apa-apa di sini.",
+      "selectPage": "Pilih semua di halaman ini",
+      "pageOf": "Halaman {{page}} daripada {{count}}",
+      "tabs": {
+        "all": "Semua",
+        "unread": "Belum dibaca",
+        "applications": "Permohonan & temu duga",
+        "jobAlerts": "Makluman kerja",
+        "adsCompany": "Iklan & syarikat",
+        "rewards": "Ganjaran",
+        "system": "Sistem"
+      }
+    },
+    "viewAll": "Lihat semua"
   },
   "poster": {
     "heading": "Penjana poster",
@@ -5167,5 +5411,432 @@
       "you": "Anda",
       "them": "Mereka"
     }
+  },
+  "support": {
+    "heading": "Sokongan",
+    "subheading": "Ada soalan tentang JobGiga? Begini cara menghubungi kami.",
+    "titleLine1": "Pasukan sokongan kami sedia membantu.",
+    "titleLine2": "Hubungi kami bila-bila masa.",
+    "tagline": "Berkembang bersama melalui kerjasama strategik.",
+    "emailTitle": "E-mel",
+    "emailBody": "Untuk pertanyaan umum dan sokongan, hantar e-mel kepada kami dan kami akan membalas secepat mungkin.",
+    "locationTitle": "Lokasi",
+    "addressLabel": "Alamat",
+    "mapTitle": "Pejabat JobGiga di peta",
+    "openInMaps": "Buka di Peta ↗"
+  },
+  "talent": {
+    "heading": "Cari bakat",
+    "subheading": "Pencari kerja yang sesuai dengan kerja aktif anda — yang telah memohon, atau mahukan kerja seperti anda.",
+    "filters": {
+      "job": "Iklan kerja",
+      "allJobs": "Semua kerja aktif",
+      "arrangement": "Susunan kerja",
+      "allArrangements": "Apa-apa susunan",
+      "location": "Lokasi",
+      "allLocations": "Di mana-mana",
+      "search": "Cari",
+      "searchPlaceholder": "Nama, jawatan atau kemahiran"
+    },
+    "resultsTitle": "Calon",
+    "resultsHint": "Padanan terbaik dahulu. Pencari kerja boleh mematikan \"Benarkan majikan mencari saya\".",
+    "loadError": "Calon tidak dapat dimuatkan. Cuba muat semula halaman.",
+    "noLiveJobs": "Siarkan kerja dahulu — Cari bakat mencari calon untuk kerja aktif anda.",
+    "empty": "Belum ada yang sesuai dengan penapis ini.",
+    "applied": "Sudah memohon",
+    "sample": "Contoh",
+    "match": "Padanan {{score}}%",
+    "forJob": "untuk {{title}}",
+    "viewProfile": "Lihat profil"
+  },
+  "discoverable": {
+    "title": "Benarkan majikan mencari saya",
+    "body": "Majikan boleh melihat profil anda dalam Cari bakat apabila ia sesuai dengan kerja aktif mereka. Matikan ini supaya hanya majikan yang anda mohon dapat melihat anda.",
+    "error": "Tidak dapat disimpan. Cuba lagi."
+  },
+  "applicationForm": {
+    "title": "Borang Permohonan Kerja",
+    "healthQuestion": "Adakah anda menghidap penyakit serius yang perlu kami ambil maklum? Jika ya, sila nyatakan.",
+    "healthPlaceholder": "Masukkan butiran jika berkaitan",
+    "declarationsTitle": "Akuan",
+    "consent": "{{company}} akan mengambil segala langkah munasabah untuk memastikan data peribadi saya dikendalikan dengan selamat dan menurut PDPA. Dengan menghantar borang ini, saya bersetuju data peribadi di dalamnya dikumpul, digunakan, didedahkan dan diproses oleh {{company}} untuk memproses permohonan kerja saya — termasuk menilai kesesuaian saya untuk jawatan, mengesahkan identiti saya dan menghubungi saya mengenainya. Saya mengaku bahawa maklumat di atas adalah benar dan lengkap. Saya faham bahawa sebarang salah nyata atau maklumat yang tertinggal boleh menyebabkan tawaran ditarik balik atau pekerjaan saya ditamatkan.",
+    "sections": {
+      "personal-information": {
+        "title": "Maklumat Peribadi",
+        "description": "Butiran peribadi dan pengenalan diri"
+      },
+      "family-information": {
+        "title": "Maklumat Keluarga / Hubungan Kecemasan",
+        "description": "Keluarga dan hubungan kecemasan"
+      },
+      "health": {
+        "title": "Kesihatan",
+        "description": "Maklumat berkaitan kesihatan"
+      },
+      "education": {
+        "title": "Pendidikan",
+        "description": "Pendidikan dan kelayakan"
+      },
+      "other-training-certification": {
+        "title": "Latihan / Pensijilan Lain",
+        "description": "Latihan dan sijil tambahan"
+      },
+      "languages": {
+        "title": "Bahasa",
+        "description": "Kemahiran bahasa"
+      },
+      "employment-history": {
+        "title": "Sejarah Pekerjaan",
+        "description": "Pekerjaan terdahulu"
+      },
+      "referrals": {
+        "title": "Rujukan",
+        "description": "Rujukan profesional"
+      },
+      "recommendation": {
+        "title": "Syor",
+        "description": "Saudara atau rakan yang mengesyorkan anda"
+      }
+    },
+    "fields": {
+      "personal": {
+        "positionApplied": "Jawatan dipohon",
+        "fullName": "Nama penuh",
+        "nricPassport": "No. KP / Pasport",
+        "email": "E-mel",
+        "dateOfBirth": "Tarikh lahir",
+        "tel": "Telefon",
+        "address": "Alamat",
+        "nationality": "Warganegara",
+        "race": "Bangsa",
+        "religion": "Agama",
+        "maritalStatus": "Status perkahwinan",
+        "pregnant": "Hamil (untuk pemohon wanita)",
+        "epfNo": "No. KWSP",
+        "socsoNo": "No. PERKESO",
+        "incomeTaxNo": "No. cukai pendapatan"
+      },
+      "familyContacts": {
+        "name": "Nama",
+        "relation": "Hubungan",
+        "occupation": "Pekerjaan",
+        "contactNumber": "Nombor telefon"
+      },
+      "educationEntries": {
+        "educationLevel": "Tahap pendidikan",
+        "nameOfInstitution": "Nama institusi",
+        "courseName": "Nama kursus",
+        "yearCompleted": "Tahun tamat"
+      },
+      "trainingEntries": {
+        "course": "Kursus",
+        "institution": "Institusi",
+        "qualifications": "Kelayakan",
+        "year": "Tahun"
+      },
+      "languageEntries": {
+        "language": "Bahasa",
+        "speaking": "Lisan",
+        "reading": "Bacaan",
+        "writing": "Penulisan"
+      },
+      "employmentHistoryEntries": {
+        "company": "Syarikat",
+        "position": "Jawatan",
+        "fromYear": "Dari",
+        "toYear": "Hingga",
+        "lastSalaryRange": "Julat gaji terakhir"
+      },
+      "referralEntries": {
+        "name": "Nama",
+        "address": "Alamat",
+        "telephone": "Telefon",
+        "designation": "Jawatan",
+        "placeOfWork": "Tempat kerja"
+      },
+      "recommendationEntries": {
+        "name": "Nama",
+        "relationship": "Hubungan"
+      }
+    },
+    "declarations": {
+      "criminalOffence": {
+        "label": "Pernahkah anda disabitkan atas kesalahan jenayah?",
+        "placeholder": "Tidak / Ya (jika ya, sila terangkan)"
+      },
+      "prolongedIllness": {
+        "label": "Pernahkah anda menghidap penyakit yang berpanjangan?",
+        "placeholder": "Tidak / Ya (jika ya, terangkan dan nyatakan sama ada masih berterusan atau sudah pulih)"
+      },
+      "mentalHealthIssue": {
+        "label": "Pernahkah anda mengalami masalah kesihatan mental?",
+        "placeholder": "Tidak / Ya (jika ya, terangkan dan nyatakan sama ada masih berterusan atau sudah pulih)"
+      },
+      "ngoInvolvement": {
+        "label": "Pernahkah anda terlibat dengan mana-mana pertubuhan bukan kerajaan (NGO)?",
+        "placeholder": "Tidak / Ya (jika ya, nyatakan nama NGO dan peranan anda)"
+      },
+      "remunerationExpected": {
+        "label": "Gaji dijangka"
+      },
+      "earliestAvailableDate": {
+        "label": "Tarikh paling awal boleh mula"
+      },
+      "confirmName": {
+        "label": "Sahkan nama anda"
+      },
+      "confirmDate": {
+        "label": "Tarikh"
+      }
+    },
+    "fill": {
+      "intro": "Syarikat meminta semua yang dijemput ke temu duga mengisi borang ini. Buka setiap bahagian untuk menjawab — anda boleh menghantarnya sekali sahaja.",
+      "addRow": "Tambah lagi",
+      "removeRow": "Buang",
+      "send": "Hantar borang",
+      "sending": "Menghantar…",
+      "later": "Nanti",
+      "sent": "Dihantar — syarikat boleh melihat jawapan anda.",
+      "confirmRequired": "Sahkan nama anda dan tarikh untuk menghantar borang.",
+      "sendError": "Borang tidak dapat dihantar. Cuba lagi.",
+      "loadError": "Borang tidak dapat dimuatkan. Cuba muat semula halaman."
+    },
+    "row": {
+      "todo": "{{company}} meminta anda mengisi borang ini sebelum temu duga.",
+      "sent": "Dihantar kepada {{company}}.",
+      "fill": "Isi borang",
+      "view": "Lihat yang dihantar"
+    },
+    "settings": {
+      "heading": "Borang",
+      "subheading": "Pilih apa yang perlu diisi oleh pencari kerja apabila anda menjemput mereka ke temu duga.",
+      "send": "Hantar kepada pencari kerja",
+      "sendHint": "Pencari kerja yang dijemput ke temu duga melihat borang ini di Permohonan Saya. Matikan bahagian untuk meninggalkannya.",
+      "showFields": "Tunjuk medan",
+      "hideFields": "Sembunyi medan",
+      "repeatable": "— mereka boleh menambah lebih daripada satu",
+      "alwaysAsked": "Soalan penutup (rekod jenayah, kesihatan, NGO, gaji dijangka, tarikh mula) dan akuan sentiasa ditanya.",
+      "saveError": "Tidak dapat disimpan. Cuba lagi.",
+      "loadError": "Tetapan borang tidak dapat dimuatkan. Cuba muat semula halaman."
+    }
+  },
+  "outsideInterviewers": {
+    "box": {
+      "title": "Penemu duga luar",
+      "hint": "Jemput seseorang yang bukan ahli pasukan anda ke temu duga ini. Mereka perlu akaun JobGiga, hanya melihat calon ini dan menghantar kad skor — mereka tidak ditambah ke pasukan anda.",
+      "placeholder": "E-mel mereka",
+      "invite": "Jemput",
+      "remove": "Buang",
+      "sent": "Jemputan dihantar kepada {{email}}.",
+      "error": "Tidak dapat dilakukan. Cuba lagi.",
+      "status": {
+        "pending": "Dijemput",
+        "accepted": "Sudah sertai",
+        "expired": "Tamat tempoh"
+      }
+    },
+    "accept": {
+      "heading": "Anda dijemput ke temu duga",
+      "joinedHeading": "Anda dalam panel temu duga ini",
+      "subheading": "Sertai temu duga seorang calon dan kongsi kad skor anda.",
+      "body": "{{company}} ingin anda menyertai panel yang menemu duga calon untuk {{job}}.",
+      "open": "Buka temu duga",
+      "accept": "Sertai panel",
+      "signIn": "Log masuk untuk sertai",
+      "hint": "Anda hanya akan melihat calon dan temu duga ini — anda tidak menyertai pasukan syarikat.",
+      "wrongAccount": "Anda log masuk sebagai {{signedIn}}, tetapi jemputan ini untuk {{email}}. Tukar akaun untuk sertai.",
+      "signInNotice": "Log masuk sebagai {{email}} untuk menyertai panel temu duga.",
+      "invalidHeading": "Jemputan ini tidak sah",
+      "invalidBody": "Ia mungkin telah dibatalkan. Minta jemputan baharu daripada syarikat.",
+      "expiredHeading": "Jemputan ini telah tamat tempoh",
+      "expiredBody": "Temu duga untuk {{job}} di {{company}} telah bermula sebelum anda menyertai. Jika ia telah dipindahkan, minta {{company}} menjemput anda semula.",
+      "error": "Tidak dapat menyertai. Cuba lagi."
+    },
+    "page": {
+      "heading": "Temu duga anda",
+      "subheading": "Calon yang anda dijemput untuk temu duga, dan kad skor anda bagi setiap seorang.",
+      "empty": "Anda belum dijemput ke mana-mana temu duga.",
+      "loadError": "Temu duga anda tidak dapat dimuatkan. Cuba muat semula halaman.",
+      "panel": "Panel: {{names}}",
+      "afterInterview": "Kad skor anda dibuka selepas syarikat menandakan temu duga sudah berlangsung.",
+      "incomplete": "Beri skor untuk setiap bahagian dan pilih cadangan.",
+      "saved": "Kad skor disimpan.",
+      "update": "Kemas kini kad skor",
+      "saveError": "Kad skor anda tidak dapat disimpan. Cuba lagi."
+    }
+  },
+  "analytics": {
+    "heading": "Analitik",
+    "subheading": "Prestasi kerja dan temu duga anda, dikira daripada pengambilan anda sendiri.",
+    "filterLabel": "Iklan kerja",
+    "allJobs": "Semua kerja",
+    "loadError": "Analitik tidak dapat dimuatkan. Cuba muat semula halaman.",
+    "noData": "Belum cukup data.",
+    "applicationsCount_other": "{{count}} permohonan",
+    "interviewsCount_other": "{{count}} temu duga",
+    "tabs": {
+      "overview": "Gambaran",
+      "jobs": "Kerja",
+      "interviews": "Temu duga",
+      "scoreboard": "Papan skor"
+    },
+    "summary": {
+      "liveJobs": "Kerja aktif",
+      "views": "Tontonan kerja",
+      "applied": "Permohonan",
+      "shortlisted": "Disenarai pendek",
+      "interviewed": "Ditemu duga",
+      "hired": "Diambil bekerja"
+    },
+    "regions": {
+      "title": "Tempat tinggal pemohon",
+      "hint": "Mengikut negeri, daripada profil mereka.",
+      "others": "Lain-lain / tidak ditetapkan"
+    },
+    "interviewSummary": {
+      "title": "Temu duga",
+      "scheduled": "Dijadualkan",
+      "accepted": "Diterima calon",
+      "attended": "Hadir",
+      "noShow": "Tidak hadir"
+    },
+    "funnel": {
+      "title": "Corong pengambilan",
+      "hint": "Semua yang sampai ke setiap langkah. Peratus dikira daripada langkah sebelumnya.",
+      "views": "Tontonan kerja",
+      "applied": "Memohon",
+      "shortlisted": "Disenarai pendek",
+      "interviewed": "Ditemu duga",
+      "hired": "Diambil bekerja"
+    },
+    "applyTime": {
+      "title": "Masa untuk memohon",
+      "hint": "Hari dari kerja disiarkan hingga setiap permohonan.",
+      "average": "Purata {{days}} hari selepas kerja disiarkan.",
+      "buckets": {
+        "0-1": "0–1 h",
+        "2-3": "2–3 h",
+        "4-7": "4–7 h",
+        "8-14": "8–14 h",
+        "15-30": "15–30 h",
+        "30+": "30+ h"
+      }
+    },
+    "latest": {
+      "title": "Permohonan terkini"
+    },
+    "postings": {
+      "title": "Iklan kerja aktif",
+      "empty": "Tiada kerja aktif sekarang.",
+      "job": "Kerja",
+      "views": "Tontonan",
+      "applicants": "Pemohon",
+      "closes": "Tutup",
+      "noEnd": "Tiada tarikh tamat"
+    },
+    "appliedVsScheduled": {
+      "title": "Permohonan berbanding temu duga dijadualkan",
+      "hint": "Setiap bulan, 6 bulan terakhir.",
+      "applied": "Memohon",
+      "scheduled": "Temu duga dijadualkan"
+    },
+    "peakHours": {
+      "title": "Waktu puncak temu duga",
+      "hint": "Bila temu duga anda bermula (waktu Malaysia)."
+    },
+    "responseTime": {
+      "title": "Kepantasan anda membalas",
+      "hint": "Hari dari permohonan hingga tindakan pertama anda.",
+      "average": "Purata {{days}} hari hingga tindakan pertama anda.",
+      "waiting_other": "{{count}} pemohon masih menunggu disemak.",
+      "buckets": {
+        "under1": "< 1 h",
+        "1to3": "1–3 h",
+        "3to7": "3–7 h",
+        "7to14": "7–14 h",
+        "over14": "14+ h"
+      }
+    },
+    "scoreboard": {
+      "title": "Papan skor",
+      "hint": "Calon yang ditemu duga disusun mengikut kad skor panel mereka (pusingan semasa).",
+      "empty": "Belum ada kad skor — ia muncul selepas penemu duga menghantarnya.",
+      "topChoice": "Pilihan utama",
+      "submitted": "{{done}}/{{total}} memberi skor",
+      "overall": "Purata skor",
+      "showPanel": "Tunjuk setiap penemu duga",
+      "hidePanel": "Sembunyi penemu duga",
+      "interviewer": "Penemu duga"
+    }
+  },
+  "chat": {
+    "heading": "Mesej",
+    "subheading": {
+      "employer": "Bersembang dengan pemohon dan calon yang anda hubungi.",
+      "jobseeker": "Mesej daripada majikan — balas di sini."
+    },
+    "inbox": "Peti masuk",
+    "archived": "Diarkibkan",
+    "search": "Cari sembang",
+    "you": "Anda",
+    "photo": "Foto",
+    "file": "Fail",
+    "noMessages": "Belum ada mesej",
+    "emptyEmployer": "Belum ada sembang. Mulakan dengan \"Mesej\" pada pemohon atau profil Cari bakat.",
+    "emptyJobseeker": "Belum ada mesej. Apabila majikan menulis kepada anda, ia muncul di sini.",
+    "noArchived": "Tiada sembang diarkibkan.",
+    "pick": "Pilih sembang untuk membacanya.",
+    "back": "Kembali ke sembang",
+    "more": "Lagi",
+    "archive": "Arkibkan",
+    "unarchive": "Pindah ke peti masuk",
+    "delete": "Padam sembang",
+    "deleteConfirm": "Padam sembang ini? Pencari kerja tidak akan melihatnya lagi. Menulis kepada mereka semula akan mengembalikannya.",
+    "startHint": "Ucapkan helo — mesej anda terus ke Mesej mereka.",
+    "seen": "Dilihat",
+    "placeholder": "Tulis mesej…",
+    "send": "Hantar",
+    "attach": "Lampirkan imej atau dokumen (maks 10 MB)",
+    "removeFile": "Buang fail",
+    "fileTooLarge": "Fail itu terlalu besar (maks 10 MB).",
+    "sendError": "Tidak dapat dihantar. Cuba lagi.",
+    "loadError": "Sembang ini tidak dapat dimuatkan. Cuba muat semula halaman.",
+    "message": "Mesej",
+    "startError": "Sembang tidak dapat dibuka. Cuba lagi."
+  },
+  "icVerification": {
+    "title": "Pengesahan akaun",
+    "body": "Sahkan identiti anda dengan kad pengenalan. Majikan melihat lencana \"IC disahkan\" — bukan nombor atau gambar kad pengenalan anda.",
+    "status": {
+      "unverified": "Belum disahkan",
+      "pending": "Menunggu semakan",
+      "verified": "Disahkan",
+      "rejected": "Ditolak"
+    },
+    "icLabel": "Nombor kad pengenalan",
+    "documentLabel": "Kad pengenalan (imej atau PDF)",
+    "documentHint": "Muat naik foto atau PDF kad pengenalan anda — JPG, PNG, WebP atau PDF, sehingga 10 MB",
+    "viewDocument": "Lihat yang dihantar",
+    "pendingMessage": "Pengesahan anda sedang disemak. Sila tunggu kelulusan pentadbir.",
+    "verifiedMessage": "Akaun anda telah disahkan.",
+    "rejectedMessage": "Pengesahan anda tidak diluluskan. Sila semak sebab di bawah dan hantar semula.",
+    "resubmit": "Hantar semula",
+    "replace": "Ganti yang dihantar",
+    "cancel": "Batal",
+    "consent1": "Saya bersetuju JobGiga mengumpul dan memproses imej serta nombor kad pengenalan saya untuk pengesahan identiti, menurut Notis Privasi v1.0 dan PDPA 2010.",
+    "consent2": "Saya faham nombor kad pengenalan saya akan disimpan dengan selamat menggunakan penyulitan dan akses terhad, dan hanya dipaparkan dalam format bertopeng di dalam platform.",
+    "icInvalid": "Masukkan nombor kad pengenalan 12 digit anda (cth. 900101-01-1234).",
+    "fileRequired": "Muat naik imej atau PDF kad pengenalan anda.",
+    "consentRequired": "Sila bersetuju dengan kedua-dua kenyataan persetujuan sebelum menghantar.",
+    "fileType": "Jenis fail tidak sah. Dibenarkan: JPG, PNG, WebP, PDF.",
+    "fileTooLarge": "Fail terlalu besar. Saiz maksimum: 10 MB.",
+    "submit": "Hantar untuk pengesahan",
+    "submitting": "Menghantar…",
+    "submitError": "Tidak dapat dihantar. Cuba lagi.",
+    "loadError": "Pengesahan anda tidak dapat dimuatkan. Cuba muat semula halaman.",
+    "badge": "IC disahkan"
+  },
+  "companySuspended": {
+    "banner": "Syarikat anda telah digantung oleh JobGiga. Kerja dan halaman syarikatnya disembunyikan dan ia tidak boleh menyiarkan kerja baharu. Hubungi sokongan JobGiga."
   }
 }

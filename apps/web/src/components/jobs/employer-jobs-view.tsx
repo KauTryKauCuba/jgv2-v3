@@ -51,6 +51,7 @@ import type { TFunction } from "i18next";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { siteLanguage } from "@/lib/site-language";
 import { EmployerDashboardShell } from "@/components/dashboard/employer-dashboard-shell";
 import { RichTextEditor } from "@/components/form/rich-text-editor";
 import { useRegisterUnsavedChangesGuard, type NavigationGuard } from "@/components/form/unsaved-changes-guard";
@@ -149,6 +150,10 @@ type PreviewPosting = {
   minYearsExperience: number;
   rejectionReason: string | null;
   flagReason: string | null;
+  // v1's job expiry: the date it closes (live jobs) or closed (expired ones),
+  // already formatted; `expired` = it passed that date (shown under Closed).
+  closesOn?: string | null;
+  expired?: boolean;
 };
 
 const STATUS_ORDER: JobStatus[] = ["Active", "Draft", "Pending", "Filled", "Closed", "Rejected", "Flagged"];
@@ -3344,6 +3349,7 @@ export type DbJobPosting = {
   rejectionReason: string | null;
   flagReason: string | null;
   flaggedAt: string | null;
+  expiresAt?: string | null;
   createdAt: string;
   updatedAt: string;
   applicantCount?: number;
@@ -3358,6 +3364,8 @@ const DB_STATUS_TO_DISPLAY: Record<string, JobStatus> = {
   closed: "Closed",
   rejected: "Rejected",
   flagged: "Flagged",
+  // Past its closing date (v1's "expired"): grouped with Closed.
+  expired: "Closed",
 };
 
 function postedLabel(t: TFunction, posting: DbJobPosting): string {
@@ -3372,6 +3380,8 @@ function postedLabel(t: TFunction, posting: DbJobPosting): string {
       return t("employerJobs.posted.underReview");
     case "closed":
       return t("employerJobs.posted.closed", { ago: relativeTimeAgo(t, posting.updatedAt) });
+    case "expired":
+      return t("employerJobs.posted.expired", { ago: relativeTimeAgo(t, posting.expiresAt ?? posting.updatedAt) });
     case "filled":
       return t("employerJobs.posted.filled", { ago: relativeTimeAgo(t, posting.updatedAt) });
     default:
@@ -3405,6 +3415,15 @@ function normalizeJobPosting(t: TFunction, posting: DbJobPosting): PostingWithId
     minYearsExperience: posting.minYearsExperience ?? 0,
     rejectionReason: posting.rejectionReason,
     flagReason: posting.flagReason,
+    closesOn: posting.expiresAt
+      ? new Date(posting.expiresAt).toLocaleDateString(siteLanguage() === "ms" ? "ms-MY" : "en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "Asia/Kuala_Lumpur",
+        })
+      : null,
+    expired: posting.status === "expired",
   };
 }
 
@@ -3608,7 +3627,7 @@ function PostingDetailsModal({
   const [resubmitError, setResubmitError] = useState<string | null>(null);
   const isRejected = posting.status === "Rejected";
   const isFlagged = posting.status === "Flagged";
-  const { rejectionReason, flagReason } = posting;
+  const { rejectionReason, flagReason, expired, closesOn } = posting;
 
   async function handleResubmit() {
     if (!onResubmit) return;
@@ -3669,6 +3688,26 @@ function PostingDetailsModal({
         </div>
       )}
 
+      {expired && (
+        <div data-db="employer.jobs.expired" className="mt-[14px] rounded-[12px] border border-[#E4E9F0] bg-[#F8FAFB] p-[12px]">
+          <p className="text-xs text-[#141B2E]">
+            {closesOn ? t("employerJobs.expiredOn", { date: closesOn }) : t("employerJobs.expiredNoDate")}
+          </p>
+          <p className="mt-[4px] text-xs text-[#4B5468]">{t("employerJobs.expiredHint")}</p>
+          {resubmitError && <p className="mt-[8px] text-xs text-red-600">{resubmitError}</p>}
+          {onResubmit && (
+            <button
+              type="button"
+              disabled={resubmitting}
+              onClick={handleResubmit}
+              className="mt-[10px] flex h-[34px] w-full items-center justify-center rounded-full border border-brand-teal-dark/30 bg-white text-sm text-brand-teal-dark transition-colors hover:bg-brand-teal-soft disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {resubmitting ? t("employerJobs.resubmitting") : t("employerJobs.repostForReview")}
+            </button>
+          )}
+        </div>
+      )}
+
       <dl className="mt-[16px] flex flex-col gap-[9px] text-xs">
         <DetailRow label={t("employerJobs.location")} value={posting.location} />
         <DetailRow label={t("employerJobs.jobType")} value={posting.employmentType} />
@@ -3697,6 +3736,7 @@ function PostingDetailsModal({
           </dd>
         </div>
         <DetailRow label={t("employerJobs.postedLabel")} value={posting.posted} />
+        {posting.status === "Active" && closesOn && <DetailRow label={t("employerJobs.closesLabel")} value={closesOn} />}
       </dl>
       <button
         type="button"
@@ -4095,20 +4135,20 @@ function JobPostingsPanel({ initialPostings, canManage }: { initialPostings: DbJ
                         <div className="flex flex-col gap-[8px] @[36rem]:flex-row @[36rem]:items-center @[36rem]:justify-between">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-[8px]">
-                            <p data-db="employer.jobs.list" className="truncate text-sm text-[#141B2E]">{posting.title}</p>
+                            <p data-db="job.title" className="truncate text-sm text-[#141B2E]">{posting.title}</p>
                           </div>
                           <div className="mt-[4px] flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-xs text-[#4B5468]">
-                            <span>{posting.location}</span>
+                            <span data-db="job.location">{posting.location}</span>
                             <span className="text-[#C7CDD7]">·</span>
-                            <span>{posting.employmentType}</span>
+                            <span data-db="job.type">{posting.employmentType}</span>
                             <span className="text-[#C7CDD7]">·</span>
-                            <span>{posting.workArrangement}</span>
+                            <span data-db="job.type">{posting.workArrangement}</span>
                             <span className="text-[#C7CDD7]">·</span>
-                            <span>{posting.salary}</span>
+                            <span data-db="job.salary">{posting.salary}</span>
                             <span className="text-[#C7CDD7]">·</span>
-                            <span>{t("landing.jobs.openings", { count: posting.openings })}</span>
+                            <span data-db="job.openings">{t("landing.jobs.openings", { count: posting.openings })}</span>
                             <span className="text-[#C7CDD7]">·</span>
-                            <span>
+                            <span data-db="job.experience">
                               {posting.minYearsExperience === 0
                                 ? t("employerJobs.noExperienceRequired")
                                 : t("employerJobs.yrsExperience", { years: posting.minYearsExperience })}
@@ -4116,7 +4156,7 @@ function JobPostingsPanel({ initialPostings, canManage }: { initialPostings: DbJ
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[6px] text-xs @[36rem]:shrink-0 @[36rem]:flex-nowrap">
-                          <span className="whitespace-nowrap text-[#9AA3B2]">
+                          <span data-db="job.views" className="whitespace-nowrap text-[#9AA3B2]">
                             {t("employerJobs.viewCount", { count: posting.views })}
                           </span>
                           <button
@@ -4125,11 +4165,12 @@ function JobPostingsPanel({ initialPostings, canManage }: { initialPostings: DbJ
                               e.stopPropagation();
                               navigate({ to: "/employer/applicants", search: { jobId: posting.id } });
                             }}
+                            data-db="job.applicantCount"
                             className="whitespace-nowrap rounded-full bg-brand-teal-soft px-[10px] py-[3px] text-sm text-brand-teal-dark transition-colors hover:bg-[#D2F3F5]"
                           >
                             {t("employerJobs.applicantCount", { count: posting.applicants })}
                           </button>
-                          <span className="whitespace-nowrap text-[#9AA3B2]">{posting.posted}</span>
+                          <span data-db="job.postedAt" className="whitespace-nowrap text-[#9AA3B2]">{posting.posted}</span>
                           <div className="ml-auto @[36rem]:ml-0" onClick={(e) => e.stopPropagation()}>
                             <PostingActionsMenu
                               posting={posting}

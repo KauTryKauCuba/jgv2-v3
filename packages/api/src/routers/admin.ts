@@ -6,6 +6,7 @@ import {
 	organization,
 	organizationAddress,
 	user,
+	session,
 } from "@jobgiga-app/db/schema/auth";
 import { application, job, JOB_STATUS, jobReport, savedJob } from "@jobgiga-app/db/schema/jobs";
 import { coverLetters } from "@jobgiga-app/db/schema/jobseeker-tools";
@@ -14,12 +15,24 @@ import { notifications } from "@jobgiga-app/db/schema/notifications";
 import { ORPCError } from "@orpc/server";
 import { and, asc, count, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { z } from "zod";
+import { decryptIcNumber } from "../lib/jobseeker/ic-number";
+import { auditLogs } from "@jobgiga-app/db/schema/audit";
+import { AUDITED_ACTION_KEYS } from "../lib/audit/actions";
 import { adminProcedure } from "../index";
 import { reviewAccountDeletionRequest } from "../lib/account/deletion";
 import { estimateCostUsd } from "../lib/ai/cost";
 import { loadCompanyLimitInfo, loadCompanyLimitInfoFor, MAX_COMPANY_LIMIT } from "../lib/employer/memberships";
 import { namesByJob, postingFromRow } from "../lib/jobs/posting";
 import { loadPostingRows } from "../lib/jobs/public-postings";
+import {
+	endOfMalaysiaDay,
+	expiryAfter,
+	getJobDays,
+	jobExpiresAt,
+	MAX_JOB_DAYS,
+	MIN_JOB_DAYS,
+	setJobDays,
+} from "../lib/jobs/expiry";
 import { inChunks, loadEmployerResponsiveness } from "../lib/jobs/queries";
 import { fileUrl } from "../lib/uploads";
 import { mediaUrl } from "../lib/video-interviews/video-pitch";
@@ -42,8 +55,8 @@ import {
 	WELCOME_IMAGE_MAX_BYTES,
 	WELCOME_ROLES,
 } from "../lib/site/welcome-images";
-import { toIso, toPostingStatus, v1StatusesFor } from "../shared/application-status";
-import { accountAudiences, companyOwnerUserIds, notify } from "../lib/notifications/notify";
+import { toIso, toPipelineStatus, toPostingStatus, v1StatusesFor } from "../shared/application-status";
+import { accountAudiences, companyOwnerUserIds, jobNotificationRecipients, notify } from "../lib/notifications/notify";
 import { sendJobAlertsForPosting } from "../lib/notifications/job-alerts";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
@@ -185,6 +198,7 @@ export const adminRouter = {
 			savedJobs,
 			usageRows,
 			deletionRequests,
+			pendingIc,
 		] = await Promise.all([
 			jobsWith(JOB_STATUS.PENDING),
 			jobsWith(JOB_STATUS.PUBLISHED),
@@ -219,6 +233,8 @@ export const adminRouter = {
 						and(eq(accountDeletionRequests.status, "pending"), eq(accountDeletionRequests.requiredApproverRole, "superadmin")),
 					),
 			),
+			// v1's admin "Pending → IC": jobseekers waiting for IC verification.
+			countOf(db.select({ value: count() }).from(jobseekerProfile).where(eq(jobseekerProfile.verificationStatus, "pending"))),
 		]);
 		// The redesign's "Cover letters written" tile (cover_letters, all time).
 		const coverLetterCount = await countOf(db.select({ value: count() }).from(coverLetters));
@@ -251,21 +267,84 @@ export const adminRouter = {
 			notificationsThisWeek,
 			aiCostUsd,
 			deletionRequests,
+			pendingIc,
 		};
 	}),
 
 	// The redesign's /superadmin/job-postings data: pending, active and
-	// flagged postings, and the jobseekers' reports.
+	// flagged postings, and the jobseekers' reports — plus v1's expired jobs
+	// and how many days a newly approved job stays live.
 	listJobPostings: adminProcedure.handler(async ({ context }) => {
 		const db = context.db as AnyDb;
-		const [pending, active, flagged, reports] = await Promise.all([
+		const [pending, active, flagged, expired, reports, jobDays] = await Promise.all([
 			postingRows(db, context.origin, JOB_STATUS.PENDING),
 			postingRows(db, context.origin, JOB_STATUS.PUBLISHED),
 			postingRows(db, context.origin, JOB_STATUS.FLAGGED),
+			postingRows(db, context.origin, JOB_STATUS.EXPIRED),
 			reportRows(db),
+			getJobDays(db),
 		]);
-		return { pending, active, flagged, reports };
+		return { pending, active, flagged, expired, reports, jobDays };
 	}),
+
+	// v1's plan visibility_days, as one setting: how long a job stays live
+	// after it's approved. Jobs already live keep their date.
+	setJobDays: adminProcedure.input(z.object({ days: z.number() })).handler(async ({ input, context }) => {
+		const db = context.db as AnyDb;
+		if (!(Number.isInteger(input.days) && input.days >= MIN_JOB_DAYS && input.days <= MAX_JOB_DAYS)) {
+			bad(`Enter a whole number of days from ${MIN_JOB_DAYS} to ${MAX_JOB_DAYS}.`);
+		}
+		context.audit.set({ oldValues: { days: await getJobDays(db) } });
+		await setJobDays(db, input.days);
+		return { jobDays: input.days };
+	}),
+
+	// One job's closing date (v1's closing_date / validity), to extend or
+	// shorten it: it closes at the end of that day, Malaysia time. Giving an
+	// expired job a later date puts it back on the site.
+	setJobExpiry: adminProcedure
+		.input(z.object({ id: z.string(), date: z.string() }))
+		.handler(async ({ input, context }) => {
+			const db = context.db as AnyDb;
+			const [existing] = (await db
+				.select({
+					status: job.status,
+					title: job.title,
+					slug: job.slug,
+					organizationId: job.organizationId,
+					closingDate: job.closingDate,
+					validity: job.validity,
+				})
+				.from(job)
+				.where(eq(job.id, input.id))
+				.limit(1)) as AnyDb[];
+			if (!existing) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+			context.audit.set({ oldValues: { status: existing.status, expiresAt: jobExpiresAt(existing.closingDate, existing.validity) } });
+			const allowed: string[] = [JOB_STATUS.PUBLISHED, JOB_STATUS.FLAGGED, JOB_STATUS.EXPIRED];
+			if (!allowed.includes(existing.status)) bad("Only live, flagged or expired postings have a closing date.");
+			const at = endOfMalaysiaDay(input.date);
+			if (!at) bad("Choose a date.");
+			const now = new Date();
+			if (at <= now.toISOString()) bad("Choose today or a later date.");
+			if (at > expiryAfter(now, MAX_JOB_DAYS + 1)) bad(`Choose a date within ${MAX_JOB_DAYS} days.`);
+			const reopened = existing.status === JOB_STATUS.EXPIRED;
+			await db
+				.update(job)
+				.set({ closingDate: at, validity: at, ...(reopened ? { status: JOB_STATUS.PUBLISHED } : {}) })
+				.where(eq(job.id, input.id));
+			// The company hears its job is live again.
+			if (reopened) {
+				await notify(db, await jobNotificationRecipients(db, existing.organizationId, input.id), "employer", {
+					type: "job_approved",
+					params: { job: existing.title },
+					link: existing.slug ? `/employer/jobs/${existing.slug}` : "/employer/jobs",
+					jobId: input.id,
+				});
+			}
+			const [row] = await db.select().from(job).where(eq(job.id, input.id)).limit(1);
+			const [skills, benefits] = await Promise.all([namesByJob(db, [input.id], "skills"), namesByJob(db, [input.id], "benefits")]);
+			return { posting: postingFromRow(row, { skills: skills.get(input.id) ?? [], benefits: benefits.get(input.id) ?? [] }) };
+		}),
 
 	// The redesign's PATCH /api/superadmin/job-postings/:id — approve or
 	// reject a pending posting, flag an active one. Approving publishes it
@@ -274,7 +353,8 @@ export const adminRouter = {
 		.input(z.object({ id: z.string(), action: z.string(), reason: z.string().nullish() }))
 		.handler(async ({ input, context }) => {
 			const db = context.db as AnyDb;
-			const [existing] = await db.select({ status: job.status }).from(job).where(eq(job.id, input.id)).limit(1);
+			const [existing] = await db.select({ status: job.status, title: job.title }).from(job).where(eq(job.id, input.id)).limit(1);
+			context.audit.set({ oldValues: existing ?? null });
 			if (!existing) throw new ORPCError("NOT_FOUND", { message: "Not found." });
 			const reason = input.reason?.trim() ?? "";
 			const now = sqliteTime(Date.now());
@@ -286,6 +366,19 @@ export const adminRouter = {
 			let set: Record<string, unknown>;
 			if (input.action === "approve") {
 				set = { status: JOB_STATUS.PUBLISHED, isActive: true, publishedAt: now, rejectionReason: null, flagReason: null, flaggedAt: null };
+				// v1: live for the plan's visibility days from publishing (v3: the
+				// superadmin's default). An edit sent back for review keeps a date still ahead.
+				const [dates] = (await db
+					.select({ closingDate: job.closingDate, validity: job.validity })
+					.from(job)
+					.where(eq(job.id, input.id))
+					.limit(1)) as AnyDb[];
+				const current = jobExpiresAt(dates?.closingDate, dates?.validity);
+				if (!current || current <= new Date().toISOString()) {
+					const at = expiryAfter(new Date(), await getJobDays(db));
+					set.closingDate = at;
+					set.validity = at;
+				}
 			} else if (input.action === "reject") {
 				if (!reason) bad("Give a reason for rejecting this posting.");
 				set = { status: JOB_STATUS.REJECTED, rejectionReason: reason, flagReason: null, flaggedAt: null };
@@ -306,6 +399,23 @@ export const adminRouter = {
 			]);
 			// The redesign's job alerts go out when a posting goes live.
 			if (input.action === "approve") await sendJobAlertsForPosting(db, context.origin, input.id);
+			// v1's job-posting-status email: the company hears it was approved or rejected.
+			if (input.action === "approve" || input.action === "reject") {
+				const [posted] = (await db
+					.select({ organizationId: job.organizationId, slug: job.slug })
+					.from(job)
+					.where(eq(job.id, input.id))
+					.limit(1)) as { organizationId: string; slug: string | null }[];
+				if (posted) {
+					await notify(db, await jobNotificationRecipients(db, posted.organizationId, input.id), "employer", {
+						type: input.action === "approve" ? "job_approved" : "job_rejected",
+						params: input.action === "approve" ? { job: existing.title } : { job: existing.title, reason },
+						// A rejected posting has no live page yet, so it opens Manage jobs.
+						link: input.action === "approve" && posted.slug ? `/employer/jobs/${posted.slug}` : "/employer/jobs",
+						jobId: input.id,
+					});
+				}
+			}
 			const [row] = await db.select().from(job).where(eq(job.id, input.id)).limit(1);
 			const [skills, benefits] = await Promise.all([namesByJob(db, [input.id], "skills"), namesByJob(db, [input.id], "benefits")]);
 			return { posting: postingFromRow(row, { skills: skills.get(input.id) ?? [], benefits: benefits.get(input.id) ?? [] }) };
@@ -350,6 +460,7 @@ export const adminRouter = {
 				ssmVerificationStatus: organization.ssmVerificationStatus,
 				ssmVerifiedAt: organization.ssmVerifiedAt,
 				ssmRejectionReason: organization.ssmRejectionReason,
+				status: organization.status,
 				createdAt: organization.createdAt,
 			})
 			.from(organization)
@@ -406,6 +517,8 @@ export const adminRouter = {
 				ssmVerificationStatus: c.ssmVerificationStatus as string,
 				ssmVerifiedAt: c.ssmVerifiedAt ? toIso(c.ssmVerifiedAt) : null,
 				ssmRejectionReason: c.ssmRejectionReason ?? null,
+				// v1's organization.status — v3 only uses "suspended" (everything else is active).
+				suspended: c.status === "suspended",
 				location: address ? `${address.city}, ${address.state}` : null,
 				createdAt: toIso(c.createdAt),
 				// The registrant's company limit ("Owner has 2 of 5 companies").
@@ -426,11 +539,16 @@ export const adminRouter = {
 		.handler(async ({ input, context }) => {
 			const db = context.db as AnyDb;
 			const [existing] = await db
-				.select({ ssmDocumentKey: organization.ssmDocumentKey, companyName: organization.displayName })
+				.select({
+					ssmDocumentKey: organization.ssmDocumentKey,
+					companyName: organization.displayName,
+					ssmStatus: organization.ssmVerificationStatus,
+				})
 				.from(organization)
 				.where(eq(organization.id, input.id))
 				.limit(1);
 			if (!existing) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+			context.audit.set({ organizationId: input.id, oldValues: { company: existing.companyName, ssmStatus: existing.ssmStatus } });
 			if (!existing.ssmDocumentKey) bad("This company hasn't uploaded an SSM document.");
 			const now = sqliteTime(Date.now());
 			if (input.action === "verify") {
@@ -539,6 +657,8 @@ export const adminRouter = {
 					location: jobseekerProfile.location,
 					targetRole: jobseekerProfile.jobTitle,
 					jobAlertsEnabled: jobseekerProfile.jobAlertsEnabled,
+					verificationStatus: jobseekerProfile.verificationStatus,
+					icSubmittedAt: jobseekerProfile.icConsentAt,
 					createdAt: jobseekerProfile.createdAt,
 				})
 				.from(jobseekerProfile)
@@ -593,6 +713,8 @@ export const adminRouter = {
 			location: (r.location as string) ?? "",
 			targetRole: (r.targetRole as string | null) ?? "",
 			jobAlertsEnabled: Boolean(r.jobAlertsEnabled),
+			verificationStatus: ((r.verificationStatus as string | null) ?? "unverified") as "unverified" | "pending" | "verified" | "rejected",
+			icSubmittedAt: (r.icSubmittedAt as string | null) ?? null,
 			createdAt: toIso(r.createdAt),
 			applicationCount: applicationsByUser.get(r.userId) ?? 0,
 			savedJobCount: savedByUser.get(r.userId) ?? 0,
@@ -600,6 +722,367 @@ export const adminRouter = {
 			videoPitch: pitchByProfile.get(r.id) ?? null,
 		}));
 	}),
+	// v1's getJobseekerICDetails: the IC in full (decrypted only here, for
+	// a platform admin reviewing it), the document, and when they consented.
+	icReview: adminProcedure.input(z.object({ profileId: z.string() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		const [row] = (await db
+			.select({
+				fullName: jobseekerProfile.fullName,
+				accountName: user.name,
+				email: user.email,
+				status: jobseekerProfile.verificationStatus,
+				icNumber: jobseekerProfile.icNumber,
+				icImageUrl: jobseekerProfile.icImageUrl,
+				consentAt: jobseekerProfile.icConsentAt,
+				reason: jobseekerProfile.verificationRejectionReason,
+			})
+			.from(jobseekerProfile)
+			.innerJoin(user, eq(user.id, jobseekerProfile.userId))
+			.where(eq(jobseekerProfile.id, input.profileId))
+			.limit(1)) as AnyDb[];
+		if (!row) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+		// Viewing an IC in full is itself recorded (v1's admin.viewJobseekerIC) — never the number.
+		context.audit.set({ newValues: { viewed: "IC number and document", jobseeker: row.email, status: row.status } });
+		const key = (row.icImageUrl as string | null) ?? null;
+		return {
+			name: ((row.fullName as string) || (row.accountName as string) || "") as string,
+			email: row.email as string,
+			status: ((row.status as string | null) ?? "unverified") as string,
+			icNumber: await decryptIcNumber(row.icNumber, context.icSecrets),
+			documentUrl: fileUrl(context.origin, key),
+			documentIsPdf: !!key && key.toLowerCase().endsWith(".pdf"),
+			consentAt: (row.consentAt as string | null) ?? null,
+			reason: (row.reason as string | null) ?? null,
+		};
+	}),
+
+	// v1's updateJobseekerVerificationStatus: verify, or reject with a reason
+	// the jobseeker sees. Their bell says which (v1 emailed; v1's ZUS Coffee
+	// code isn't ported — the user's choice).
+	setIcVerification: adminProcedure
+		.input(z.object({ profileId: z.string(), status: z.enum(["verified", "rejected"]), reason: z.string().optional() }))
+		.handler(async ({ context, input }) => {
+			const db = context.db as AnyDb;
+			const reason = input.reason?.trim() || null;
+			if (input.status === "rejected" && !reason) {
+				throw new ORPCError("BAD_REQUEST", { message: "Give a reason so the jobseeker knows what to fix." });
+			}
+			const [row] = (await db
+				.update(jobseekerProfile)
+				.set({ verificationStatus: input.status, verificationRejectionReason: input.status === "rejected" ? reason : null })
+				.where(and(eq(jobseekerProfile.id, input.profileId), sql`${jobseekerProfile.icNumber} is not null`))
+				.returning({ userId: jobseekerProfile.userId })) as { userId: string }[];
+			if (!row) throw new ORPCError("NOT_FOUND", { message: "This jobseeker hasn't submitted an IC." });
+			await notify(db, [row.userId], "jobseeker", {
+				type: input.status === "verified" ? "ic_verified" : "ic_rejected",
+				params: reason ? { reason } : {},
+				link: "/jobseeker/profile#verification",
+			});
+			return { status: input.status };
+		}),
+
+	// v1's admin/organizations updateOrganizationStatus, kept to suspend and
+	// reactivate: a suspended company's jobs and page disappear from the
+	// public site and it can't post; its team sees a banner. Owners are told.
+	setCompanySuspended: adminProcedure
+		.input(z.object({ id: z.string(), suspended: z.boolean(), reason: z.string().optional() }))
+		.handler(async ({ context, input }) => {
+			const db = context.db as AnyDb;
+			const reason = input.reason?.trim() || null;
+			if (input.suspended && !reason) throw new ORPCError("BAD_REQUEST", { message: "Give a reason for the company's owners." });
+			const [before] = (await db
+				.select({ status: organization.status, company: organization.displayName })
+				.from(organization)
+				.where(eq(organization.id, input.id))
+				.limit(1)) as AnyDb[];
+			context.audit.set({ organizationId: input.id, oldValues: before ?? null });
+			const [row] = (await db
+				.update(organization)
+				.set({ status: input.suspended ? "suspended" : "approved", updatedAt: sqliteTime(Date.now()) })
+				.where(eq(organization.id, input.id))
+				.returning({ id: organization.id })) as { id: string }[];
+			if (!row) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+			await notify(db, await companyOwnerUserIds(db, input.id), "employer", {
+				type: input.suspended ? "company_suspended" : "company_reactivated",
+				params: reason ? { reason } : {},
+				link: "/employer/dashboard",
+			});
+			return { suspended: input.suspended };
+		}),
+
+	// v1's admin/users: every account — what it's for (employer, jobseeker),
+	// whether it's an admin, banned or deleted. Admin roles stay on the
+	// Admins page; this is for banning.
+	listUsers: adminProcedure.handler(async ({ context }) => {
+		const db = context.db as AnyDb;
+		const [users, members, seekers, sessions] = await Promise.all([
+			db
+				.select({
+					id: user.id,
+					name: user.name,
+					email: user.email,
+					image: user.image,
+					role: user.role,
+					banned: user.banned,
+					banReason: user.banReason,
+					deletedAt: user.deletedAt,
+					createdAt: user.createdAt,
+				})
+				.from(user)
+				.orderBy(desc(user.createdAt))
+				.limit(5000) as Promise<AnyDb[]>,
+			db
+				.select({ userId: member.userId, name: member.name, company: organization.displayName })
+				.from(member)
+				.innerJoin(organization, eq(organization.id, member.organizationId))
+				.where(eq(member.status, "active")) as Promise<AnyDb[]>,
+			db.select({ userId: jobseekerProfile.userId, fullName: jobseekerProfile.fullName }).from(jobseekerProfile) as Promise<AnyDb[]>,
+			db
+				.select({ userId: session.userId, last: sql<string>`max(${session.updatedAt})` })
+				.from(session)
+				.groupBy(session.userId) as Promise<AnyDb[]>,
+		]);
+		const companiesOf = new Map<string, string[]>();
+		const memberName = new Map<string, string>();
+		for (const m of members) {
+			if (!m.userId) continue;
+			companiesOf.set(m.userId, [...(companiesOf.get(m.userId) ?? []), m.company as string]);
+			if (m.name && !memberName.has(m.userId)) memberName.set(m.userId, m.name);
+		}
+		const seekerName = new Map(seekers.map((s) => [s.userId as string, (s.fullName as string) ?? ""]));
+		const lastSeen = new Map(sessions.map((s) => [s.userId as string, s.last as string]));
+		const owners = context.superadminOwnerEmails;
+		return users.map((u) => ({
+			id: u.id as string,
+			name: (seekerName.get(u.id) || memberName.get(u.id) || (u.name as string) || "") as string,
+			email: u.email as string,
+			avatarUrl: (u.image as string | null) ?? null,
+			isAdmin: u.role === "admin" || owners.includes(String(u.email).toLowerCase()),
+			isOwner: owners.includes(String(u.email).toLowerCase()),
+			employerOf: companiesOf.get(u.id) ?? [],
+			jobseeker: seekerName.has(u.id),
+			banned: Boolean(u.banned),
+			banReason: (u.banReason as string | null) ?? null,
+			deleted: !!u.deletedAt,
+			createdAt: toIso(u.createdAt),
+			lastSeenAt: lastSeen.get(u.id) ? toIso(lastSeen.get(u.id)) : null,
+			isMe: u.id === context.session.user.id,
+		}));
+	}),
+
+	// v1's setUserBanned: a banned account can't sign in and is signed out
+	// everywhere now. Not yourself, and not an admin (remove them as an admin first).
+	setUserBanned: adminProcedure
+		.input(z.object({ userId: z.string(), banned: z.boolean(), reason: z.string().optional() }))
+		.handler(async ({ context, input }) => {
+			const db = context.db as AnyDb;
+			if (input.userId === context.session.user.id) throw new ORPCError("BAD_REQUEST", { message: "You can't ban yourself." });
+			const [target] = (await db
+				.select({ email: user.email, role: user.role, banned: user.banned, banReason: user.banReason })
+				.from(user)
+				.where(eq(user.id, input.userId))
+				.limit(1)) as AnyDb[];
+			if (!target) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+			context.audit.set({ oldValues: { email: target.email, banned: Boolean(target.banned), banReason: target.banReason ?? null } });
+			if (input.banned && (target.role === "admin" || context.superadminOwnerEmails.includes(String(target.email).toLowerCase()))) {
+				throw new ORPCError("BAD_REQUEST", { message: "Remove them as an admin before banning them." });
+			}
+			const reason = input.reason?.trim() || null;
+			if (input.banned && !reason) throw new ORPCError("BAD_REQUEST", { message: "Give a reason for the ban." });
+			await db.batch([
+				db
+					.update(user)
+					.set({ banned: input.banned, banReason: input.banned ? reason : null, banExpires: null })
+					.where(eq(user.id, input.userId)),
+				...(input.banned ? [db.delete(session).where(eq(session.userId, input.userId))] : []),
+			]);
+			return { banned: input.banned };
+		}),
+
+	// v1's admin/jobseeker-applications (adminCountJobApplications): how many
+	// applications match — by date, company and job title — and the latest of them.
+	applicationStats: adminProcedure
+		.input(
+			z.object({
+				from: z.string().optional(),
+				to: z.string().optional(),
+				organizationId: z.string().optional(),
+				jobTitle: z.string().optional(),
+			}),
+		)
+		.handler(async ({ context, input }) => {
+			const db = context.db as AnyDb;
+			const where = [] as AnyDb[];
+			if (input.from) where.push(sql`${application.dateApplied} >= ${`${input.from} 00:00:00`}`);
+			if (input.to) where.push(sql`${application.dateApplied} <= ${`${input.to} 23:59:59`}`);
+			if (input.organizationId) where.push(eq(job.organizationId, input.organizationId));
+			const title = input.jobTitle?.trim().toLowerCase();
+			// instr, not LIKE: D1 caps LIKE patterns at 50 characters.
+			if (title) where.push(sql`instr(lower(${job.title}), ${title.slice(0, 100)}) > 0`);
+			const cond = where.length ? and(...where) : undefined;
+			const [[totalRow], byStatus, latest, companies] = await Promise.all([
+				db.select({ n: count() }).from(application).innerJoin(job, eq(job.id, application.jobId)).where(cond) as Promise<AnyDb[]>,
+				db
+					.select({ status: application.status, n: count() })
+					.from(application)
+					.innerJoin(job, eq(job.id, application.jobId))
+					.where(cond)
+					.groupBy(application.status) as Promise<AnyDb[]>,
+				db
+					.select({
+						id: application.id,
+						status: application.status,
+						dateApplied: application.dateApplied,
+						jobTitle: job.title,
+						company: organization.displayName,
+						name: jobseekerProfile.fullName,
+						accountName: user.name,
+					})
+					.from(application)
+					.innerJoin(job, eq(job.id, application.jobId))
+					.innerJoin(organization, eq(organization.id, job.organizationId))
+					.innerJoin(user, eq(user.id, application.userId))
+					.leftJoin(jobseekerProfile, eq(jobseekerProfile.userId, application.userId))
+					.where(cond)
+					.orderBy(desc(application.dateApplied))
+					.limit(100) as Promise<AnyDb[]>,
+				db
+					.select({ id: organization.id, name: organization.displayName })
+					.from(organization)
+					.orderBy(organization.displayName) as Promise<AnyDb[]>,
+			]);
+			const steps = new Map<string, number>();
+			for (const r of byStatus) {
+				const step = toPipelineStatus(r.status as string);
+				steps.set(step, (steps.get(step) ?? 0) + Number(r.n));
+			}
+			return {
+				total: Number(totalRow?.n ?? 0),
+				byStatus: [...steps.entries()].map(([status, n]) => ({ status, count: n })),
+				latest: latest.map((r) => ({
+					id: r.id as string,
+					name: ((r.name as string | null) || (r.accountName as string | null) || "") as string,
+					jobTitle: r.jobTitle as string,
+					company: r.company as string,
+					status: toPipelineStatus(r.status as string),
+					appliedAt: toIso(r.dateApplied),
+				})),
+				companies: companies.map((c) => ({ id: c.id as string, name: (c.name as string) ?? "" })),
+			};
+		}),
+
+	// v1's admin/audit-logs: newest first, 50 a page, filtered by action,
+	// outcome, dates and a search over who / which record. Reading it isn't
+	// itself recorded.
+	auditLogs: adminProcedure
+		.input(
+			z.object({
+				action: z.string().optional(),
+				status: z.enum(["success", "failure"]).optional(),
+				search: z.string().optional(),
+				from: z.string().optional(),
+				to: z.string().optional(),
+				page: z.number().int().min(0).default(0),
+			}),
+		)
+		.handler(async ({ context, input }) => {
+			const db = context.db as AnyDb;
+			const where = [] as AnyDb[];
+			if (input.action) where.push(eq(auditLogs.action, input.action));
+			if (input.status) where.push(eq(auditLogs.status, input.status));
+			if (input.from) where.push(sql`${auditLogs.createdAt} >= ${`${input.from} 00:00:00`}`);
+			if (input.to) where.push(sql`${auditLogs.createdAt} <= ${`${input.to} 23:59:59`}`);
+			const term = input.search?.trim().toLowerCase().slice(0, 100);
+			// instr, not LIKE: D1 caps LIKE patterns at 50 characters.
+			if (term) {
+				where.push(
+					sql`(instr(lower(coalesce(${auditLogs.userEmail}, '')), ${term}) > 0 or instr(lower(coalesce(${auditLogs.resourceId}, '')), ${term}) > 0 or instr(lower(coalesce(${auditLogs.newValues}, '')), ${term}) > 0)`,
+				);
+			}
+			const cond = where.length ? and(...where) : undefined;
+			const PAGE = 50;
+			const [[totalRow], rows] = await Promise.all([
+				db.select({ n: count() }).from(auditLogs).where(cond) as Promise<AnyDb[]>,
+				db
+					.select({
+						id: auditLogs.id,
+						createdAt: auditLogs.createdAt,
+						userEmail: auditLogs.userEmail,
+						userRole: auditLogs.userRole,
+						orgMemberRole: auditLogs.orgMemberRole,
+						company: organization.displayName,
+						action: auditLogs.action,
+						resourceType: auditLogs.resourceType,
+						resourceId: auditLogs.resourceId,
+						status: auditLogs.status,
+					})
+					.from(auditLogs)
+					.leftJoin(organization, eq(organization.id, auditLogs.organizationId))
+					.where(cond)
+					.orderBy(desc(auditLogs.createdAt), desc(sql`"audit_logs".rowid`))
+					.limit(PAGE)
+					.offset(input.page * PAGE) as Promise<AnyDb[]>,
+			]);
+			return {
+				total: Number(totalRow?.n ?? 0),
+				pageSize: PAGE,
+				rows: rows.map((r) => ({
+					id: r.id as string,
+					createdAt: toIso(r.createdAt),
+					userEmail: (r.userEmail as string | null) ?? null,
+					userRole: (r.userRole as string | null) ?? null,
+					orgMemberRole: (r.orgMemberRole as string | null) ?? null,
+					company: (r.company as string | null) ?? null,
+					action: r.action as string,
+					resourceType: (r.resourceType as string | null) ?? null,
+					resourceId: (r.resourceId as string | null) ?? null,
+					status: r.status as "success" | "failure",
+				})),
+				actions: AUDITED_ACTION_KEYS,
+			};
+		}),
+
+	// One entry in full (v1's audit-logs/$id): before/after, IP, browser, error.
+	auditLog: adminProcedure.input(z.object({ id: z.string() })).handler(async ({ context, input }) => {
+		const db = context.db as AnyDb;
+		const [r] = (await db
+			.select({ log: auditLogs, company: organization.displayName })
+			.from(auditLogs)
+			.leftJoin(organization, eq(organization.id, auditLogs.organizationId))
+			.where(eq(auditLogs.id, input.id))
+			.limit(1)) as AnyDb[];
+		if (!r) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+		const parse = (text: string | null) => {
+			if (!text) return null;
+			try {
+				return JSON.parse(text);
+			} catch {
+				return text;
+			}
+		};
+		const log = r.log;
+		return {
+			id: log.id as string,
+			createdAt: toIso(log.createdAt),
+			userId: (log.userId as string | null) ?? null,
+			userEmail: (log.userEmail as string | null) ?? null,
+			userRole: (log.userRole as string | null) ?? null,
+			organizationId: (log.organizationId as string | null) ?? null,
+			company: (r.company as string | null) ?? null,
+			orgMemberRole: (log.orgMemberRole as string | null) ?? null,
+			action: log.action as string,
+			resourceType: (log.resourceType as string | null) ?? null,
+			resourceId: (log.resourceId as string | null) ?? null,
+			oldValues: parse(log.oldValues),
+			newValues: parse(log.newValues),
+			ipAddress: (log.ipAddress as string | null) ?? null,
+			userAgent: (log.userAgent as string | null) ?? null,
+			status: log.status as "success" | "failure",
+			errorMessage: (log.errorMessage as string | null) ?? null,
+		};
+	}),
+
 	// The redesign's Admins page (lib/superadmin-admins.ts) on v1's
 	// user.role: owners are SUPERADMIN_EMAILS (set on the server, can't be
 	// removed here, the only ones who can add or remove admins); admins are

@@ -74,7 +74,7 @@ function OptionsRow({
 	return (
 		<div className="flex flex-col gap-[12px]">
 			<div>
-				<label htmlFor={`${idPrefix}-tone`} className="mb-[6px] block text-xs text-[#4B5468]">
+				<label data-db="jobseeker.coverLetters" htmlFor={`${idPrefix}-tone`} className="mb-[6px] block text-xs text-[#4B5468]">
 					{t("coverLetters.toneLabel")}
 				</label>
 				<Dropdown
@@ -87,7 +87,7 @@ function OptionsRow({
 				/>
 			</div>
 			<div>
-				<label htmlFor={`${idPrefix}-length`} className="mb-[6px] block text-xs text-[#4B5468]">
+				<label data-db="jobseeker.coverLetters" htmlFor={`${idPrefix}-length`} className="mb-[6px] block text-xs text-[#4B5468]">
 					{t("coverLetters.lengthLabel")}
 				</label>
 				<Dropdown
@@ -100,7 +100,7 @@ function OptionsRow({
 				/>
 			</div>
 			<div>
-				<label htmlFor={`${idPrefix}-language`} className="mb-[6px] block text-xs text-[#4B5468]">
+				<label data-db="jobseeker.coverLetters" htmlFor={`${idPrefix}-language`} className="mb-[6px] block text-xs text-[#4B5468]">
 					{t("coverLetters.languageLabel")}
 				</label>
 				<Dropdown
@@ -407,7 +407,7 @@ export function CoverLetterGeneratorView() {
 					<div className={gradientFrameClass("gold")}>
 						<div className="flex flex-col gap-[12px] rounded-[19px] bg-white p-[16px] sm:p-[22px]">
 							<div>
-								<label htmlFor="cover-letter-job" className="mb-[6px] block text-xs text-[#4B5468]">
+								<label data-db="jobseeker.coverLetters" htmlFor="cover-letter-job" className="mb-[6px] block text-xs text-[#4B5468]">
 									{t("coverLetters.pickJob.label")}
 								</label>
 								<Dropdown
@@ -423,7 +423,7 @@ export function CoverLetterGeneratorView() {
 								<p className="mt-[4px] text-xs text-[#9AA3B2]">{t("coverLetters.pickJob.hint")}</p>
 							</div>
 							<div>
-								<label className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.companyName")}</label>
+								<label data-db="jobseeker.coverLetters" className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.companyName")}</label>
 								<input
 									className={inputClass("gold")}
 									value={companyName}
@@ -432,7 +432,7 @@ export function CoverLetterGeneratorView() {
 								/>
 							</div>
 							<div>
-								<label className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.jobTitle")}</label>
+								<label data-db="jobseeker.coverLetters" className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.jobTitle")}</label>
 								<input
 									className={inputClass("gold")}
 									value={jobTitle}
@@ -441,7 +441,7 @@ export function CoverLetterGeneratorView() {
 								/>
 							</div>
 							<div>
-								<label className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.postingText")}</label>
+								<label data-db="jobseeker.coverLetters" className="mb-[6px] block text-xs text-[#4B5468]">{t("coverLetters.postingText")}</label>
 								<textarea
 									className={`${textareaClass("gold")} min-h-[160px]`}
 									value={jobPostingText}
@@ -476,7 +476,7 @@ export function CoverLetterGeneratorView() {
 									}`}
 								>
 									<button type="button" onClick={() => selectLetter(letter)} className="min-w-0 flex-1 text-left">
-										<p className="truncate text-sm text-[#141B2E]">{letter.jobTitle}</p>
+										<p data-db="jobseeker.coverLetters" className="truncate text-sm text-[#141B2E]">{letter.jobTitle}</p>
 										<p className="truncate text-xs text-[#9AA3B2]">
 											{letter.companyName} · {formatDate(letter.createdAt)}
 										</p>
@@ -527,7 +527,7 @@ export function CoverLetterGeneratorView() {
 							<>
 								<div className="grid grid-cols-1 gap-[8px] sm:grid-cols-2">
 									<div>
-										<label className="mb-[4px] block text-xs text-[#4B5468]">{t("coverLetters.jobTitle")}</label>
+										<label data-db="jobseeker.coverLetters" className="mb-[4px] block text-xs text-[#4B5468]">{t("coverLetters.jobTitle")}</label>
 										<input
 											className={inputClass("gold")}
 											value={draftTitle}
@@ -535,7 +535,7 @@ export function CoverLetterGeneratorView() {
 										/>
 									</div>
 									<div>
-										<label className="mb-[4px] block text-xs text-[#4B5468]">{t("coverLetters.company")}</label>
+										<label data-db="jobseeker.coverLetters" className="mb-[4px] block text-xs text-[#4B5468]">{t("coverLetters.company")}</label>
 										<input
 											className={inputClass("gold")}
 											value={draftCompany}

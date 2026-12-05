@@ -51,6 +51,9 @@ export const user = sqliteTable("user", {
 	// v3: the redesign's users.phoneBannerDismissedAt — when they closed the
 	// "Verify your phone number" bar under the dashboard navbar (on every device).
 	phoneBannerDismissedAt: text("phone_banner_dismissed_at"),
+	// v3: the site language this person last used ("en" | "ms"), kept up to
+	// date from the web's x-jobgiga-lang header — emails go out in it.
+	language: text("language"),
 });
 
 export const session = sqliteTable(
@@ -472,6 +475,19 @@ export const jobseekerProfile = sqliteTable(
 		// The redesign's jobAlertsEnabled: the "New job alerts" switch on
 		// Saved Jobs. On by default, as in the redesign.
 		jobAlertsEnabled: integer("job_alerts_enabled", { mode: "boolean" }).notNull().default(true),
+		// v3: v1's Search talent, with the redesign's "discoverable" setting —
+		// "Let employers find me" (on by default; off hides them from Search talent).
+		discoverable: integer("discoverable", { mode: "boolean" }).notNull().default(true),
+		// v1's account verification (jobseeker.submitVerification): the IC
+		// number encrypted (AES-GCM, "enc:v1:…" — see lib/jobseeker/ic-number.ts),
+		// the IC image/PDF's storage key (private: owner + admins), when they
+		// consented (PDPA), and unverified | pending | verified | rejected.
+		icNumber: text("ic_number"),
+		icImageUrl: text("ic_image_url"),
+		icConsentAt: text("ic_consent_at"),
+		verificationStatus: text("verification_status").default("unverified"),
+		// Added: why an admin rejected it, shown to the jobseeker (v1 only emailed it).
+		verificationRejectionReason: text("verification_rejection_reason"),
 		createdAt: text("created_at")
 			.default(sql`(datetime('now'))`)
 			.notNull(),

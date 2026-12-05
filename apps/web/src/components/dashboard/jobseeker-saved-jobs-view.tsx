@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompanyLogo } from "@/components/companies/company-logo";
+import { SaveCompanyButton } from "@/components/companies/save-company-button";
 import { BellIcon } from "@/components/landing/icons";
 import { formatSalary, relativeTimeAgo } from "@/lib/dashboard/pipeline";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
@@ -17,11 +19,13 @@ import { SaveJobButton } from "./save-job-button";
  * Data: job.bookmark.listSavedJobs (v1's saved_job + job), the switch on
  * jobseeker.jobAlerts / setJobAlerts (jobseeker_profile.job_alerts_enabled).
  * v3 keeps the switch's choice but doesn't send alerts yet (no notifications).
+ * Below them, v1's saved companies (companies.bookmark.list, bookmark_company).
  */
 export function JobseekerSavedJobsView() {
   const { t } = useTranslation("common");
   const queryClient = useQueryClient();
   const savedQuery = useQuery(orpc.job.bookmark.listSavedJobs.queryOptions());
+  const savedCompaniesQuery = useQuery(orpc.companies.bookmark.list.queryOptions());
   const alertsQuery = useQuery(orpc.jobseeker.jobAlerts.queryOptions());
   const resumeQuery = useQuery(orpc.jobseeker.myResume.queryOptions());
   const alertsMutation = useMutation({ ...orpc.jobseeker.setJobAlerts.mutationOptions(), meta: { suppressErrorToast: true } });
@@ -33,6 +37,8 @@ export function JobseekerSavedJobsView() {
   const [alertsError, setAlertsError] = useState<string | null>(null);
   const alertsEnabled = alertsOverride ?? alertsQuery.data?.enabled ?? true;
   const visible = (savedQuery.data ?? []).filter((row) => !removedIds.has(row.posting.id));
+  const [removedCompanyIds, setRemovedCompanyIds] = useState<Set<string>>(() => new Set());
+  const visibleCompanies = (savedCompaniesQuery.data ?? []).filter((row) => !removedCompanyIds.has(row.company.id));
 
   async function toggleAlerts() {
     const next = !alertsEnabled;
@@ -118,7 +124,7 @@ export function JobseekerSavedJobsView() {
                   const details = (
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-[6px]">
-                        <p className={`truncate text-sm ${isOpen ? "text-[#141B2E]" : "text-[#9AA3B2]"}`}>{posting.title}</p>
+                        <p data-db="job.title" className={`truncate text-sm ${isOpen ? "text-[#141B2E]" : "text-[#9AA3B2]"}`}>{posting.title}</p>
                         {hasApplied && (
                           <span className="rounded-full bg-[#E7F6EC] px-[8px] py-[1px] text-xs text-[#2F9E56]">
                             {t("savedJobs.applied")}
@@ -130,21 +136,21 @@ export function JobseekerSavedJobsView() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-[2px] text-xs text-[#4B5468]">{companyName}</p>
+                      <p data-db="job.company" className="mt-[2px] text-xs text-[#4B5468]">{companyName}</p>
                       <div className="mt-[6px] flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-xs text-[#4B5468]">
-                        <span>{posting.location || t("dashboard.locationNotSet")}</span>
+                        <span data-db="job.location">{posting.location || t("dashboard.locationNotSet")}</span>
                         <span className="text-[#C7CDD7]">·</span>
-                        <span>
+                        <span data-db="job.type">
                           {t(`dashboard.employmentTypes.${posting.employmentType}`, { defaultValue: posting.employmentType })}
                         </span>
                         <span className="text-[#C7CDD7]">·</span>
-                        <span>
+                        <span data-db="job.type">
                           {t(`dashboard.workArrangements.${posting.workArrangement}`, { defaultValue: posting.workArrangement })}
                         </span>
                         <span className="text-[#C7CDD7]">·</span>
-                        <span>{salary}</span>
+                        <span data-db="job.salary">{salary}</span>
                       </div>
-                      <p className="mt-[4px] text-xs text-[#9AA3B2]">
+                      <p data-db="job.saved" className="mt-[4px] text-xs text-[#9AA3B2]">
                         {t("savedJobs.savedAgo", { when: relativeTimeAgo(t, savedAt) })}
                       </p>
                     </div>
@@ -178,6 +184,75 @@ export function JobseekerSavedJobsView() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className={`animate-fade-in-up ${gradientFrameClass("gold")}`} style={{ animationDelay: "120ms" }}>
+          <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
+            <div className="flex items-center gap-[8px]">
+              <p data-db="jobseeker.companies.save" className="text-sm text-[#141B2E]">{t("savedJobs.companiesTitle")}</p>
+              <span
+                data-testid="saved-companies-count"
+                className="rounded-full bg-brand-gold-soft px-[10px] py-[3px] text-xs text-brand-gold-dark"
+              >
+                {visibleCompanies.length}
+              </span>
+            </div>
+
+            {savedCompaniesQuery.isPending ? (
+              <p className="mt-[14px] rounded-[14px] bg-[#F8FAFB] p-[16px] text-center text-xs text-[#9AA3B2]">
+                {t("nav.loading")}
+              </p>
+            ) : visibleCompanies.length === 0 ? (
+              <p className="mt-[14px] rounded-[14px] bg-[#F8FAFB] p-[16px] text-xs text-[#9AA3B2]">
+                {t("savedJobs.companiesEmpty")}{" "}
+                <Link to="/companies" className="text-brand-gold-dark hover:underline">
+                  {t("savedJobs.findCompanies")}
+                </Link>
+              </p>
+            ) : (
+              <div className="mt-[14px] grid grid-cols-1 gap-[10px] md:grid-cols-2">
+                {visibleCompanies.map(({ company, savedAt }) => (
+                  <Link
+                    key={company.id}
+                    to="/companies/$companyId"
+                    params={{ companyId: company.id }}
+                    data-saved-company={company.id}
+                    className="flex items-start gap-[12px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px] transition-colors hover:bg-[#F1F4F8]"
+                  >
+                    <span data-db="organization.companyLogo" className="shrink-0">
+                      <CompanyLogo url={company.logoUrl} size={44} verified={company.ssmVerified} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p data-db="organization.legalName" className="truncate text-sm text-[#141B2E]">{company.companyName}</p>
+                      <p className="mt-[2px] truncate text-xs text-[#4B5468]">
+                        {[company.industry, company.location].filter(Boolean).join(" · ")}
+                      </p>
+                      <div className="mt-[6px] flex flex-wrap items-center gap-[6px] text-xs">
+                        <span
+                          data-db="job.activeCount"
+                          className={`rounded-full px-[8px] py-[1px] ${
+                            company.openRoles > 0 ? "bg-[#E7F6EC] text-[#2F9E56]" : "bg-[#F1F4F8] text-[#9AA3B2]"
+                          }`}
+                        >
+                          {company.openRoles > 0
+                            ? t("companies.directory.openRoles", { count: company.openRoles })
+                            : t("companies.directory.notHiring")}
+                        </span>
+                        <span className="text-[#9AA3B2]">{t("savedJobs.savedAgo", { when: relativeTimeAgo(t, savedAt) })}</span>
+                      </div>
+                    </div>
+                    <SaveCompanyButton
+                      companyId={company.id}
+                      initialSaved
+                      onChange={(saved) => {
+                        if (!saved) setRemovedCompanyIds((prev) => new Set(prev).add(company.id));
+                      }}
+                    />
+                  </Link>
+                ))}
               </div>
             )}
           </div>

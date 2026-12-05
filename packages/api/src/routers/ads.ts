@@ -37,6 +37,7 @@ import {
 	runEndDate,
 	todayMY,
 } from "../shared/ad-slots";
+import { queueAdminEmail } from "../lib/email/outbox";
 
 // The redesign's advertisement routes on v1's ad tables (lib/ads/bookings.ts):
 // - employer: /api/employer/advertisement + /api/employer/job-ads (book,
@@ -363,6 +364,18 @@ export const adsRouter = {
 					});
 				}
 			}
+			// v1's admin alert: a booking awaiting approval.
+			const [org] = (await db
+				.select({ name: organization.displayName })
+				.from(organization)
+				.where(eq(organization.id, companyId))
+				.limit(1)) as { name: string }[];
+			await queueAdminEmail(
+				db,
+				"admin_ad_request",
+				{ company: org?.name ?? "", ad: adName, adType: kind, startDate },
+				kind === "job" ? "/superadmin/job-ads" : "/superadmin/company-ads",
+			);
 			return { id: toAdId(savedId), startDate, endDate: values.endDate };
 		}),
 

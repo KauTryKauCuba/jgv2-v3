@@ -1,7 +1,23 @@
 import { ORPCError, os } from "@orpc/server";
 import type { Context } from "./context";
+import { startAudit } from "./lib/audit/middleware";
 
-export const o = os.$context<Context>();
+// Every procedure goes through v1's audit trail: the actions listed in
+// lib/audit/actions.ts are written to audit_logs (success or failure);
+// handlers can add before/after values with context.audit.set(...).
+export const o = os
+	.$context<Context>()
+	.use(async ({ context, path, next }, input) => {
+		const tracker = startAudit({ context: context as never, path, input });
+		try {
+			const result = await next({ context: { audit: tracker.audit } });
+			await tracker.finish(result.output);
+			return result;
+		} catch (error) {
+			await tracker.finish(undefined, error);
+			throw error;
+		}
+	});
 
 // Anyone can call these.
 export const publicProcedure = o;

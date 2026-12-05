@@ -22,6 +22,11 @@ import { campaignsRouter, rewardsRouter } from "./campaigns";
 import { notificationsRouter } from "./notifications";
 import { postersRouter } from "./posters";
 import { companiesRouter } from "./companies";
+import { talentRouter } from "./talent";
+import { applicationFormRouter } from "./application-form";
+import { outsideInterviewersRouter } from "./outside-interviewers";
+import { analyticsRouter } from "./analytics";
+import { chatRouter } from "./chat";
 
 // Every API procedure, grouped by area like v1 (job, application, company, …).
 // Add a file per area in this folder and register it here.
@@ -50,6 +55,11 @@ export const appRouter = {
 	notifications: notificationsRouter,
 	posters: postersRouter,
 	companies: companiesRouter,
+	talent: talentRouter,
+	applicationForm: applicationFormRouter,
+	outsideInterviewers: outsideInterviewersRouter,
+	analytics: analyticsRouter,
+	chat: chatRouter,
 };
 
 export type AppRouter = typeof appRouter;

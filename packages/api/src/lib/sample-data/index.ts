@@ -11,15 +11,22 @@ import {
 	user,
 } from "@jobgiga-app/db/schema/auth";
 import { CANDIDATE_RESPONSE, INTERVIEW_RESULT, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
-import { application, applicationFeedback, applicationStages, job, JOB_STATUS, jobHiringManagers } from "@jobgiga-app/db/schema/jobs";
+import { application, applicationFeedback, applicationStages, job, jobBenefits, JOB_STATUS, jobHiringManagers, jobSkills } from "@jobgiga-app/db/schema/jobs";
+import { skills } from "@jobgiga-app/db/schema/skills";
+import { benefits } from "@jobgiga-app/db/schema/benefits";
 import { aiInterviewQuestions, aiInterviews, videoPitches, videoPitchViews } from "@jobgiga-app/db/schema/video-interviews";
 import { AI_INTERVIEW_RETENTION_DAYS } from "../../shared/ai-interview";
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, eq, gte, inArray, like, sql } from "drizzle-orm";
 import { type PipelineStatus, toV1ApplicationStatus } from "../../shared/application-status";
 import { INDUSTRIES } from "../../shared/industries";
 import { toMalaysianMobileE164 } from "../../shared/phone";
 import { V1_MEMBER_FOR_ROLE } from "../../shared/team-roles";
 import { formatPlace } from "../../shared/work-locations";
+import { inChunks } from "../jobs/queries";
+import { meetsLanguage } from "../../shared/languages";
+import { type ScreeningAnswers, screeningEligibilityCheck } from "../../shared/matching";
+import { screeningRequirementsOf } from "../jobs/public-postings";
+import { dummyCustomAnswer } from "./screening";
 import { benefitStatements, jobValuesFrom, skillStatements, uniqueJobSlug } from "../jobs/posting";
 import { parsePostingBody } from "../jobs/posting-input";
 import type { Storage } from "../storage/types";
@@ -74,7 +81,10 @@ import { buildDummyTeamEmail, buildDummyTeamLoginEmail, DUMMY_TEAM_ROSTER, slugi
 //                shortlisted applicants (ai-interviews.ts), their answer clips
 //                played from the web app (apps/web/public/samples)
 //
-// Not ported (v3 doesn't have them): screening answers and notifications. The redesign's postingName marker "__dummy__"
+// - screening answers → `application.screening_*` for the postings with
+//                screening on, answered from the applicant's own profile (screening.ts)
+//
+// Not ported: notifications for sample moves. The redesign's postingName marker "__dummy__"
 // isn't set either — v3's Post a job form shows that field.
 //
 // D1 rules: writes go through db.batch() (no transactions), id lists through
@@ -140,7 +150,7 @@ export async function companyHasSampleData(db: AnyDb, organizationId: string): P
 		db
 			.select({ id: user.id })
 			.from(user)
-			.where(and(like(user.id, SAMPLE_LIKE), like(user.email, applicantEmailPattern(organizationId))))
+			.where(and(like(user.id, SAMPLE_LIKE), applicantEmailOf(organizationId)))
 			.limit(1),
 	])) as AnyDb[][];
 	return Boolean(postingRows?.[0] || teammateRows?.[0] || applicantRows?.[0]);
@@ -148,9 +158,41 @@ export async function companyHasSampleData(db: AnyDb, organizationId: string): P
 
 // ── Job postings ───────────────────────────────────────────────────────────
 
-/** The redesign's deleteDummyPostings. Their skills, benefits, hiring managers and applications go with them. */
+/**
+ * The redesign's deleteDummyPostings. Their hiring managers and applications
+ * go with them. The redesign keeps skills and benefits inside each posting;
+ * v3 saves them in v1's skills / benefits lists, so the names the sample
+ * postings added go too — only ones no other job uses, created when the
+ * sample postings were (v1's seeded lists and the company's own stay).
+ */
 export async function removeSamplePostings(ctx: SampleDataContext) {
-	await ctx.db.delete(job).where(and(eq(job.organizationId, ctx.organizationId), like(job.id, SAMPLE_LIKE)));
+	const { db, organizationId } = ctx;
+	const ours = and(eq(job.organizationId, organizationId), like(job.id, SAMPLE_LIKE));
+	const samples = (await db.select({ id: job.id, createdAt: job.createdAt }).from(job).where(ours)) as { id: string; createdAt: string }[];
+	if (samples.length === 0) return;
+	const ids = samples.map((s) => s.id);
+	// The sample postings are backdated a minute apart; the newest one carries
+	// the real moment they were added — when any new names were created too.
+	const newest = samples.reduce((max, s) => (s.createdAt > max ? s.createdAt : max), samples[0]!.createdAt);
+	const since = sqliteTime(new Date(new Date(`${newest.replace(" ", "T")}Z`).getTime() - 60_000));
+	const [skillIds, benefitIds] = await Promise.all([
+		inChunks(ids, (chunk) => db.select({ id: jobSkills.skillId }).from(jobSkills).where(inArray(jobSkills.jobId, chunk))) as Promise<{ id: number }[]>,
+		inChunks(ids, (chunk) => db.select({ id: jobBenefits.benefitId }).from(jobBenefits).where(inArray(jobBenefits.jobId, chunk))) as Promise<
+			{ id: number }[]
+		>,
+	]);
+	await db.delete(job).where(ours);
+	const unused = async (table: typeof skills | typeof benefits, link: typeof jobSkills | typeof jobBenefits, column: AnyDb, candidates: number[]) => {
+		const unique = [...new Set(candidates)];
+		if (unique.length === 0) return;
+		const stillUsed = new Set(
+			((await db.select({ id: column }).from(link).where(inArray(column, unique))) as { id: number }[]).map((r) => r.id),
+		);
+		const gone = unique.filter((id) => !stillUsed.has(id));
+		if (gone.length) await db.delete(table).where(and(inArray(table.id, gone), gte(table.createdAt, since)));
+	};
+	await unused(skills, jobSkills, jobSkills.skillId, skillIds.map((r) => r.id));
+	await unused(benefits, jobBenefits, jobBenefits.benefitId, benefitIds.map((r) => r.id));
 }
 
 /**
@@ -344,8 +386,14 @@ export async function addSampleTeam(ctx: SampleDataContext) {
 
 // ── Applicants ────────────────────────────────────────────────────────────
 
-function applicantEmailPattern(organizationId: string) {
-	return `%.${organizationId}@${DUMMY_APPLICANT_EMAIL_DOMAIN}`;
+/**
+ * This company's sample applicants: emails ending ".<companyId>@<domain>".
+ * A suffix compare, not LIKE — D1 refuses LIKE patterns over 50 characters
+ * ("LIKE or GLOB pattern too complex"), and this one is longer.
+ */
+function applicantEmailOf(organizationId: string) {
+	const suffix = `.${organizationId}@${DUMMY_APPLICANT_EMAIL_DOMAIN}`;
+	return sql`substr(${user.email}, -${suffix.length}) = ${suffix}`;
 }
 
 /**
@@ -359,7 +407,7 @@ export async function removeSampleApplicants(ctx: SampleDataContext) {
 	const rows = (await db
 		.select({ id: user.id })
 		.from(user)
-		.where(and(like(user.id, SAMPLE_LIKE), like(user.email, applicantEmailPattern(organizationId))))) as { id: string }[];
+		.where(and(like(user.id, SAMPLE_LIKE), applicantEmailOf(organizationId)))) as { id: string }[];
 	const ids = rows.map((r) => r.id);
 	if (ids.length === 0) return;
 	await runBatches(
@@ -624,10 +672,11 @@ function sampleAiInterviewQueries(
 export async function addSampleApplicants(ctx: SampleDataContext): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
 	const { db, organizationId, userId } = ctx;
 	const now = Date.now();
+	// Whole rows: screening answers need each posting's requirements.
 	const allPostings = (await db
-		.select({ id: job.id, title: job.title, status: job.status })
+		.select()
 		.from(job)
-		.where(and(eq(job.organizationId, organizationId), like(job.id, SAMPLE_LIKE)))) as { id: string; title: string; status: string }[];
+		.where(and(eq(job.organizationId, organizationId), like(job.id, SAMPLE_LIKE)))) as AnyDb[];
 	if (allPostings.length === 0) return { ok: false, error: "Post a job first, then add dummy applicants." };
 	// Only live postings can have applicants — in the redesign's order.
 	const order = (title: string) => DUMMY_JOB_POSTINGS.findIndex((p) => p.title === title);
@@ -811,6 +860,49 @@ export async function addSampleApplicants(ctx: SampleDataContext): Promise<{ ok:
 		const timeline = timelineFor({ status, round, appliedAt, interviewAt, index: i, now });
 		const lastAt = timeline.steps.at(-1)?.at ?? appliedAt;
 
+		// The redesign's screening answers: only the postings with screening on
+		// (Frontend Engineer, Registered Nurse, Temporary Event Crew) — answered
+		// honestly from the applicant's profile, so some pass, some miss a
+		// must-have and some only the nice-to-haves.
+		let screening: {
+			screeningAnswers: ScreeningAnswers | null;
+			screeningEligible: boolean | null;
+			screeningPreferredMet: number | null;
+			screeningPreferredTotal: number | null;
+		} = { screeningAnswers: null, screeningEligible: null, screeningPreferredMet: null, screeningPreferredTotal: null };
+		if (posting.screeningEnabled) {
+			const requirements = screeningRequirementsOf(posting);
+			const answers: ScreeningAnswers = {
+				yearsExperience: applicant.yearsExperience,
+				qualificationTier: extras.education.qualificationTier ?? null,
+				drivingLicense: extras.drivingLicense,
+				// One per requirement: their level, if they speak that language (and dialect, when asked).
+				languages: ((posting.languages ?? []) as { language: string; dialect?: string | null; level: string }[]).flatMap((required) => {
+					const spoken = extras.languages.find((l) => meetsLanguage(required, l));
+					return spoken ? [{ language: required.language, dialect: required.dialect ?? null, level: spoken.spokenLevel }] : [];
+				}),
+				workAuthorization: applicant.workAuthorization,
+				customAnswers: requirements.customQuestions.map((q) =>
+					dummyCustomAnswer(q, {
+						index: i,
+						fullName: applicant.fullName,
+						location: applicant.location,
+						yearsExperience: applicant.yearsExperience,
+						workArrangement: applicant.workArrangement,
+						noticePeriod: applicant.noticePeriod,
+						drivingLicense: extras.drivingLicense,
+					}),
+				),
+			};
+			const check = screeningEligibilityCheck(requirements, answers);
+			screening = {
+				screeningAnswers: answers,
+				screeningEligible: check.eligible,
+				screeningPreferredMet: check.preferredMet,
+				screeningPreferredTotal: check.preferredTotal,
+			};
+		}
+
 		// ── The application and its history ──
 		const applicationId = sampleId();
 		queries.push(
@@ -819,6 +911,7 @@ export async function addSampleApplicants(ctx: SampleDataContext): Promise<{ ok:
 				userId: applicantUserId,
 				jobId: posting.id,
 				status: toV1ApplicationStatus(status),
+				...screening,
 				...(status === "rejected" ? { rejectionType: "manual", rejectedBy: userId, rejectedAt: sqliteTime(lastAt) } : {}),
 				dateApplied: sqliteTime(appliedAt),
 				createdAt: sqliteTime(appliedAt),

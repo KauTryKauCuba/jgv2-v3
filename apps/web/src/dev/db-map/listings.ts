@@ -1,0 +1,266 @@
+import type { DbMapEntry } from "./registry";
+
+// Development-only: shared keys for the same data shown in many places —
+// a posting's details (Manage Job, job lists, the job page, Saved Jobs,
+// superadmin), team rows, ad bookings, a jobseeker's application progress,
+// and the superadmin lists. Each entry says where v1, the redesign (v2) and
+// v3 keep it, and which v3 API call reads it.
+
+export const LISTINGS: Record<string, DbMapEntry> = {
+	// ── A job posting ─────────────────────────────────────────────────────────
+	"job.title": {
+		kind: "both",
+		v1: "job.title",
+		v2: "job_postings.title",
+		v3: "job.title (v1's); job.posting_name (added) is the internal name employers see",
+		v3Api: "job.listOrgJobs · job.list · job.get",
+	},
+	"job.company": {
+		kind: "shape",
+		v1: "organization.display_name (via job.organization_id)",
+		v2: "employer_profiles.companyName (via job_postings.employerProfileId)",
+		v3: "organization.display_name · company_logo (v1's), via job.organization_id",
+		v3Api: "job.list · job.get",
+	},
+	"job.location": {
+		kind: "shape",
+		v1: "job.city_id · state_id (lookups) · address",
+		v2: "job_postings.location (text) · addressLine1/2 · city · state · postcode",
+		v3: "job.location (added text), else v1's city_id / state_id lookups; address in job.address · address_line2 · area · city · state · postcode",
+		v3Api: "job.list · job.get · job.listOrgJobs",
+	},
+	"job.type": {
+		kind: "both",
+		v1: "job.employment_type · location_type",
+		v2: "job_postings.employmentType · workArrangement",
+		v3: "job.employment_type · work_arrangement (v1's) + office_days_per_week (added)",
+		v3Api: "job.list · job.get · job.listOrgJobs",
+	},
+	"job.salary": {
+		kind: "shape",
+		v1: "job.salary_min · salary_max · salary_type_id · show_salary",
+		v2: "job_postings.salaryMin · salaryMax · salaryPeriod · showSalary",
+		v3: "job.salary_min · salary_max · show_salary (v1's) + salary_period (added; v1's salary_type_id kept in step)",
+		v3Api: "job.list · job.get · job.listOrgJobs",
+	},
+	"job.openings": {
+		kind: "v2",
+		v1: "— (v1 has no openings count)",
+		v2: "job_postings.openings",
+		v3: "job.openings (added)",
+		v3Api: "job.listOrgJobs · job.get",
+	},
+	"job.experience": {
+		kind: "shape",
+		v1: "job.experience_type_id (a range lookup)",
+		v2: "job_postings.minYearsExperience",
+		v3: "job.min_years_experience (added) + v1's experience_type_id",
+		v3Api: "job.listOrgJobs · job.get",
+	},
+	"job.skills": {
+		kind: "shape",
+		v1: "job_skills → skills",
+		v2: "job_postings.skills · softSkills · niceToHaveSkills (arrays)",
+		v3: "job_skills → skills (v1's) for required skills; soft_skills · nice_to_have_skills (added JSON)",
+		v3Api: "job.list · job.get",
+	},
+	"job.benefits": {
+		kind: "shape",
+		v1: "job_benefits → benefits",
+		v2: "job_postings.benefits (array)",
+		v3: "job_benefits → benefits (v1's; new names added under the company)",
+		v3Api: "job.get",
+	},
+	"job.description": {
+		kind: "both",
+		v1: "job.description · responsibilities · requirements",
+		v2: "job_postings.description · responsibilities",
+		v3: "job.description · responsibilities (v1's, sanitized HTML)",
+		v3Api: "job.get",
+	},
+	"job.postedAt": {
+		kind: "both",
+		v1: "job.published_at · created_at",
+		v2: "job_postings.createdAt",
+		v3: "job.created_at · published_at (v1's)",
+		v3Api: "job.listOrgJobs · job.list",
+	},
+	"job.views": {
+		kind: "shape",
+		v1: "job.views",
+		v2: "job_posting_views (one row per viewer)",
+		v3: "job.views (v1's, +1 per unique viewer) + job_event_log.user_id (added)",
+		v3Api: "job.recordView · job.listOrgJobs",
+	},
+	"job.applicantCount": {
+		kind: "both",
+		v1: "counted from application (by job_id)",
+		v2: "counted from job_applications",
+		v3: "counted from application on each load",
+		v3Api: "job.listOrgJobs",
+	},
+	"job.saved": {
+		kind: "both",
+		v1: "saved_job (user_id · job_id)",
+		v2: "saved_job_postings",
+		v3: "saved_job (v1's)",
+		v3Api: "job.bookmark.save · unsave (list: job.list)",
+	},
+
+	// ── Team rows ────────────────────────────────────────────────────────────
+	"team.member.name": {
+		kind: "shape",
+		v1: "member.name · email (v1's member row)",
+		v2: "employer_team_members.email + users.name",
+		v3: "member.name · email (v1's); pending invites also in invitation.email",
+		v3Api: "team.list",
+	},
+	"team.member.position": {
+		kind: "shape",
+		v1: "member.position_id (lookup)",
+		v2: "employer_team_members.position",
+		v3: "member.position_title (added) — invites keep it in invitation.position (added)",
+		v3Api: "team.list",
+	},
+	"team.member.status": {
+		kind: "both",
+		v1: "member.status (active · pending · deleted) · invitation.status · expires_at",
+		v2: "employer_team_members.status · inviteExpiresAt",
+		v3: "member.status + invitation.status · expires_at (v1's); the link is invitation.token_hash (added)",
+		v3Api: "team.list · team.resendInvite",
+	},
+
+	// ── Ad bookings ──────────────────────────────────────────────────────────
+	"ad.dates": {
+		kind: "shape",
+		v1: "ads.starts_at · ends_at (only once approved)",
+		v2: "company_ads / job_ads.startDate · endDate",
+		v3: "ad_requests.start_date · end_date (added, Malaysia days) → ads.starts_at · ends_at on approval",
+		v3Api: "ads.page · ads.book · ads.adminList",
+	},
+	"ad.status": {
+		kind: "shape",
+		v1: "ad_requests.status (pending · approved · rejected) · ads.status (scheduled · active · expired)",
+		v2: "company_ads / job_ads.status + dates (scheduled / live / ended)",
+		v3: "ad_requests.status · rejection_reason (added) + ads.status; live / ended worked out from the dates",
+		v3Api: "ads.page · ads.review",
+	},
+
+	// ── A jobseeker's application progress ───────────────────────────────────
+	"application.stages": {
+		kind: "both",
+		v1: "application_stages (one row per move)",
+		v2: "job_application_events",
+		v3: "application_stages (v1's) — the tracker's dates",
+		v3Api: "application.myApplications",
+	},
+	"application.employerResponsiveness": {
+		kind: "shape",
+		v1: "— (worked out)",
+		v2: "worked out from job_application_events",
+		v3: "worked out from application + application_stages (last 90 days)",
+		v3Api: "application.myApplications · job.get",
+	},
+
+	// ── Superadmin ───────────────────────────────────────────────────────────
+	"admin.tiles": {
+		kind: "shape",
+		v1: "counted from job · organization · jobseeker_profile · application · interviews …",
+		v2: "counted from job_postings · employer_profiles · job_applications …",
+		v3: "counted on each load from v1's tables + cover_letters · video_pitches · notifications · ai_usage",
+		v3Api: "admin.dashboard",
+	},
+	"admin.posting.review": {
+		kind: "shape",
+		v1: "job.status (pending · published · rejected)",
+		v2: "job_postings.status · rejectionReason · flagReason",
+		v3: "job.status (v1's) + rejection_reason · flag_reason · flagged_at (added); reports in job_report (added)",
+		v3Api: "admin.listJobPostings · admin.updateJobPosting",
+	},
+	"admin.jobs.duration": {
+		kind: "v1",
+		v1: "plan.visibility_days (job lives N days from publishing)",
+		v2: "—",
+		v3: "app_settings job_posting.visibility_days (default 30; v3 has no plans)",
+		v3Api: "admin.listJobPostings · admin.setJobDays",
+		note: "How long a newly approved job stays live before it expires.",
+	},
+	"admin.jobs.closingDate": {
+		kind: "v1",
+		v1: "job.closing_date · job.validity → status expired (runExpirePublishedJobs)",
+		v2: "—",
+		v3: "job.closing_date · job.validity (v1's columns, ISO times); scheduler marks status expired",
+		v3Api: "admin.setJobExpiry",
+		note: "Change one job's closing date; on an expired job it reopens it.",
+	},
+	"admin.employer.company": {
+		kind: "shape",
+		v1: "organization.display_name · industry_id · company_logo · created_at",
+		v2: "employer_profiles.companyName · industryCategory · logoUrl",
+		v3: "organization.display_name · industry_category (added) · company_logo · created_at",
+		v3Api: "admin.listEmployers",
+	},
+	"admin.employer.owner": {
+		kind: "shape",
+		v1: "the company's \"hr manager\" member (member.name · email)",
+		v2: "employer_profiles.contactName · contactEmail",
+		v3: "organization.created_by_user_id (added) → member.name · email",
+		v3Api: "admin.listEmployers",
+	},
+	"admin.employer.ssm": {
+		kind: "v2",
+		v1: "organization.ssm_number · verified",
+		v2: "employer_profiles.ssmDocument · ssmVerificationStatus · ssmRejectionReason",
+		v3: "organization.ssm_document_key · ssm_verification_status · ssm_verified_at · ssm_rejection_reason (added)",
+		v3Api: "admin.listEmployers · admin.updateEmployerSsm",
+	},
+	"admin.employer.limit": {
+		kind: "v2",
+		v1: "—",
+		v2: "users.companyLimit",
+		v3: "user.company_limit (added; null = 5)",
+		v3Api: "admin.setCompanyLimit",
+	},
+	"admin.employer.activity": {
+		kind: "shape",
+		v1: "counted from job · application",
+		v2: "counted from job_postings · job_applications",
+		v3: "counted on each load; reply speed from application_stages",
+		v3Api: "admin.listEmployers",
+	},
+	"admin.ad.review": {
+		kind: "shape",
+		v1: "ad_requests.status · reviewed_by_admin_id · reviewed_at",
+		v2: "company_ads / job_ads.status · rejectionReason",
+		v3: "ad_requests.status · rejection_reason (added) · reviewed_by_admin_id · reviewed_at; approval adds the ads row",
+		v3Api: "ads.adminList · ads.review",
+	},
+	"admin.theme": {
+		kind: "v2",
+		v1: "— (v1 has no site themes)",
+		v2: "site_themes",
+		v3: "site_themes (added table, v1 style): name · audience · preset_key · colors · banner · effect · is_active",
+		v3Api: "admin.themes · createTheme · updateTheme · setThemeActive",
+	},
+	"admin.campaign": {
+		kind: "v2",
+		v1: "— (v1 has no reward campaigns)",
+		v2: "campaigns · campaign_rewards",
+		v3: "campaigns · campaign_rewards (added tables): name · status · starts_at · ends_at, a reward per side",
+		v3Api: "campaigns.list · campaigns.get",
+	},
+	"admin.jobseeker.activity": {
+		kind: "shape",
+		v1: "counted from application · saved_job",
+		v2: "counted from job_applications · saved_job_postings · cover_letters",
+		v3: "counted on each load from application · saved_job · cover_letters · video_pitches",
+		v3Api: "admin.listJobseekers",
+	},
+	"admin.aiUsage.calls": {
+		kind: "both",
+		v1: "ai_usage (one row per call)",
+		v2: "ai_usage",
+		v3: "ai_usage (v1's): feature · provider · model · tokens · actual_cost_usd · user_id",
+		v3Api: "admin.aiUsage",
+	},
+};

@@ -106,10 +106,12 @@ function ApplicantRowButton({ applicant, match, onClick }: { applicant: Applican
         <div className="flex min-w-0 flex-1 flex-col gap-[6px] @[30rem]:flex-row @[30rem]:items-center @[30rem]:gap-[10px]">
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-[6px] text-sm text-[#141B2E]">
-              <span className="truncate">{applicant.applicantName}</span>
-              <VideoPitchBadge pitch={applicant.videoPitch} />
+              <span data-db="onboarding.jobseeker.fullName" className="truncate">{applicant.applicantName}</span>
+              <span data-db="jobseeker.videoPitch" className="inline-flex">
+                <VideoPitchBadge pitch={applicant.videoPitch} />
+              </span>
             </p>
-            <p className="mt-[1px] truncate text-xs text-[#4B5468]">
+            <p data-db="application.appliedAt" className="mt-[1px] truncate text-xs text-[#4B5468]">
               {[applicant.applicantTargetRole, t("applicants.appliedAgo", { ago: relativeTimeAgo(t, applicant.application.appliedAt) })]
                 .filter(Boolean)
                 .join(" · ")}
@@ -117,19 +119,20 @@ function ApplicantRowButton({ applicant, match, onClick }: { applicant: Applican
           </div>
           <div className="flex flex-wrap items-center gap-[6px] @[30rem]:shrink-0 @[30rem]:justify-end">
             {band && match && (
-              <span className={`rounded-full px-[10px] py-[3px] text-xs ${band.bg} ${band.text}`}>
+              <span data-db="application.match" className={`rounded-full px-[10px] py-[3px] text-xs ${band.bg} ${band.text}`}>
                 {t("dashboard.employer.jobMatch", { score: match.score })}
               </span>
             )}
             {match && !match.eligible && (
               <span
+                data-db="application.screening"
                 className="rounded-full bg-[#FDEDE8] px-[10px] py-[3px] text-xs text-[#C2410C]"
                 title={match.ineligibleReasons.join("; ") || t("dashboard.matches.doesntMeet")}
               >
                 {t("dashboard.matches.failedScreening")}
               </span>
             )}
-            <span className={`rounded-full px-[10px] py-[3px] text-xs ${color.bg} ${color.text}`}>
+            <span data-db="application.status" className={`rounded-full px-[10px] py-[3px] text-xs ${color.bg} ${color.text}`}>
               {statusLabel(t, applicant.application.status)}
             </span>
           </div>

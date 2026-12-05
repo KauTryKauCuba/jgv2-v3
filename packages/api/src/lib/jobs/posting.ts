@@ -6,8 +6,9 @@ import { postcodes } from "@jobgiga-app/db/schema/postcodes";
 import { salaryTypes } from "@jobgiga-app/db/schema/salaryTypes";
 import { skills } from "@jobgiga-app/db/schema/skills";
 import { states } from "@jobgiga-app/db/schema/states";
-import { and, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { toIso, toPostingStatus } from "../../shared/application-status";
+import { jobExpiresAt } from "./expiry-dates";
 import { inChunks } from "./queries";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
@@ -77,7 +78,9 @@ export async function uniqueJobSlug(db: AnyDb, companyName: string, title: strin
 		((await db
 			.select({ slug: job.slug })
 			.from(job)
-			.where(or(eq(job.slug, base), like(job.slug, `${base}-%`)))) as { slug: string }[]).map((r) => r.slug),
+			// "base" or "base-…" as a range, not LIKE: D1 refuses LIKE patterns over
+			// 50 characters, and a long title makes a long slug ("." follows "-").
+			.where(or(eq(job.slug, base), and(gte(job.slug, `${base}-`), lt(job.slug, `${base}.`))))) as { slug: string }[]).map((r) => r.slug),
 	);
 	if (!taken.has(base)) return base;
 	let n = 2;
@@ -378,6 +381,9 @@ export function postingFromRow(
 		rejectionReason: row.rejectionReason ?? null,
 		flagReason: row.flagReason ?? null,
 		flaggedAt: row.flaggedAt ? toIso(row.flaggedAt) : null,
+		// v1's closing_date / validity: when it leaves the site (lib/jobs/expiry.ts).
+		expiresAt: jobExpiresAt(row.closingDate, row.validity),
+		publishedAt: row.publishedAt ? toIso(row.publishedAt) : null,
 		createdAt: toIso(row.createdAt),
 		updatedAt: toIso(row.updatedAt),
 		applicantCount: extra.applicantCount ?? 0,

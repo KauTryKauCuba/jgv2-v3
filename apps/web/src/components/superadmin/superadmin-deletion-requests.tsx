@@ -69,7 +69,7 @@ export function SuperadminDeletionRequests() {
               className="flex flex-col gap-[10px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px] sm:flex-row sm:items-center"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-[#141B2E]">{request.requesterName ?? request.requesterEmail}</p>
+                <p data-db="account.delete" className="truncate text-sm text-[#141B2E]">{request.requesterName ?? request.requesterEmail}</p>
                 <p className="truncate text-xs text-[#4B5468]">
                   {[request.requesterEmail, request.organizationName].filter(Boolean).join(" · ")}
                 </p>

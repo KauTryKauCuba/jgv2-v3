@@ -17,12 +17,21 @@
 		"PERPLEXITY_API_KEY": "",
 		"LOGO_DEV_API_KEY": "",
 		"ICREAT_API_KEY": "",
+		"IC_ENCRYPTION_KEY": "",
 		"TWILIO_API_KEY_SID": "",
 		"TWILIO_API_KEY_SECRET": "",
 		"TWILIO_VERIFY_SERVICE_SID": "",
 		// Superadmin owners (comma-separated emails): who can add and remove
 		// admins on /superadmin/admins.
-		"SUPERADMIN_EMAILS": ""
+		"SUPERADMIN_EMAILS": "",
+		"RESEND_API_KEY": "",
+		"RESEND_FROM_EMAIL": "",
+		"WEB_URL": ""
+	},
+	// Every 5 minutes: due emails; once a day (from 8am Malaysia time) the
+	// screening reminders, auto-reject and certificate reminders (worker.ts).
+	"triggers": {
+		"crons": ["*/5 * * * *"]
 	},
 	// Local dev uses a local D1 database. Replace database_id with the real
 	// Cloudflare D1 id before deploying.

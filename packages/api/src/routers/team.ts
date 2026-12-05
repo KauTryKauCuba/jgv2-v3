@@ -12,6 +12,8 @@ import { CONTACT_ROLES } from "../shared/positions";
 import { isTeamRole, type TeamRole, toTeamRole, V1_MEMBER_FOR_ROLE } from "../shared/team-roles";
 import { toIso } from "../shared/application-status";
 import { accountDeletionRequests } from "@jobgiga-app/db/schema/auth";
+import { queueEmails } from "../lib/email/outbox";
+import type { EmailLanguage } from "../lib/email/config";
 
 // The redesign's Team page and invites (api/employer/team/*, api/invite/*,
 // the welcome step's api/employer/me) on v1's tables:
@@ -61,9 +63,25 @@ async function newInviteToken() {
 	};
 }
 
-/** Stands in for the redesign's sendTeamInviteEmail until an email sender is set up. */
-function sendInviteLink(webOrigin: string, email: string, companyName: string, inviter: string, role: TeamRole, token: string) {
+/**
+ * The redesign's sendTeamInviteEmail, through the email outbox (in the
+ * inviter's language — the invitee has none on file yet). The link is also
+ * printed in the API terminal, for testing without email.
+ */
+async function sendInviteLink(
+	db: AnyDb,
+	language: EmailLanguage | null,
+	webOrigin: string,
+	email: string,
+	companyName: string,
+	inviter: string,
+	role: TeamRole,
+	token: string,
+) {
 	console.log(`[team] Invite for ${email} to ${companyName} as ${role} (from ${inviter}): ${webOrigin}/invite/${token}`);
+	await queueEmails(db, [
+		{ toEmail: email, kind: "team_invite", params: { inviter, company: companyName, role }, link: `/invite/${token}`, language },
+	]);
 }
 
 function webOriginOf(headers: Headers) {
@@ -384,7 +402,7 @@ export const teamRouter = {
 					actorUserId: auth.userId,
 				});
 			}
-			sendInviteLink(webOriginOf(context.headers), email, auth.companyName, label, role, invite.token);
+			await sendInviteLink(db, context.language, webOriginOf(context.headers), email, auth.companyName, label, role, invite.token);
 			const [members, jobAssignments] = await Promise.all([
 				loadTeam(db, context.origin, auth.organizationId, auth.registrantUserId),
 				loadAssignments(db, auth.organizationId),
@@ -399,6 +417,7 @@ export const teamRouter = {
 		if (!isTeamRole(input.role)) bad("Invalid role.");
 		const role = input.role;
 		const target = await loadMember(db, auth.organizationId, input.id);
+		context.audit.set({ organizationId: auth.organizationId, oldValues: { email: target.email ?? null, name: target.name ?? null, role: target.teamRole } });
 		if ((role === "owner" || target.teamRole === "owner") && auth.teamRole !== "owner") {
 			throw new ORPCError("FORBIDDEN", { message: "Only an owner can change an owner's role." });
 		}
@@ -440,6 +459,7 @@ export const teamRouter = {
 		const db = context.db as AnyDb;
 		const auth = await requireTeamAccess(db, context.session.user.id, context.activeOrganizationId);
 		const target = await loadMember(db, auth.organizationId, input.id);
+		context.audit.set({ organizationId: auth.organizationId, oldValues: { email: target.email ?? null, name: target.name ?? null, role: target.teamRole } });
 		if (target.teamRole === "owner" && auth.teamRole !== "owner") {
 			throw new ORPCError("FORBIDDEN", { message: "Only an owner can remove an owner." });
 		}
@@ -493,7 +513,7 @@ export const teamRouter = {
 				toRole: target.teamRole,
 			}),
 		]);
-		sendInviteLink(webOriginOf(context.headers), target.email ?? "", auth.companyName, label, target.teamRole, invite.token);
+		await sendInviteLink(db, context.language, webOriginOf(context.headers), target.email ?? "", auth.companyName, label, target.teamRole, invite.token);
 		return { ok: true as const };
 	}),
 
@@ -606,6 +626,7 @@ export const teamRouter = {
 					industry: organization.industry,
 					companySize: organization.companySize,
 					createdByUserId: organization.createdByUserId,
+					status: organization.status,
 				})
 				.from(organization)
 				.where(eq(organization.id, access.organizationId))
@@ -629,6 +650,8 @@ export const teamRouter = {
 			isRegistrant,
 			needsWelcome: !isRegistrant && !row?.profileCompletedAt,
 			role: access.teamRole,
+			// A platform admin suspended this company (v1's organization.status).
+			companySuspended: org?.status === "suspended",
 			company: {
 				name: (org?.name as string) ?? "",
 				logoUrl: fileUrl(context.origin, org?.logo),

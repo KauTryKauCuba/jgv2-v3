@@ -109,7 +109,7 @@ export function SuperadminCampaignsView() {
                 <div className="flex flex-wrap items-start justify-between gap-[10px]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-[8px]">
-                      <h2 className="truncate text-base font-semibold text-[#141B2E]">{c.name}</h2>
+                      <h2 data-db="admin.campaign" className="truncate text-base font-semibold text-[#141B2E]">{c.name}</h2>
                       <PhasePill phase={c.phase} />
                       {waiting > 0 && (
                         <span className="rounded-full bg-brand-teal-dark px-[9px] py-[2px] text-xs text-white">
@@ -120,7 +120,7 @@ export function SuperadminCampaignsView() {
                         <span className="rounded-full bg-brand-teal-dark px-[9px] py-[2px] text-xs text-white">{t("campaigns.list.pickWinners")}</span>
                       )}
                     </div>
-                    <p className="mt-[4px] text-xs text-[#9AA3B2]">{periodText(t, c, i18n.resolvedLanguage)}</p>
+                    <p data-db="admin.campaign" className="mt-[4px] text-xs text-[#9AA3B2]">{periodText(t, c, i18n.resolvedLanguage)}</p>
                   </div>
                   <span className="text-sm text-brand-teal-dark">{c.phase === "draft" ? t("campaigns.list.continue") : t("campaigns.list.open")}</span>
                 </div>

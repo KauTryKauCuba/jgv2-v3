@@ -13,11 +13,13 @@ type AnyDb = any;
 // The redesign's /api/notifications on v1's notifications table: the bell's
 // latest messages for the side of the app the person is on, and "mark read".
 const LIST_LIMIT = 30;
+// The full Notifications page (v1's notification page) loads more at once.
+const PAGE_LIMIT = 200;
 const audience = z.enum(["employer", "jobseeker"]);
 const sqliteNow = () => new Date().toISOString().replace("T", " ").slice(0, 19);
 
 export const notificationsRouter = {
-	list: protectedProcedure.input(z.object({ audience })).handler(async ({ input, context }) => {
+	list: protectedProcedure.input(z.object({ audience, all: z.boolean().optional() })).handler(async ({ input, context }) => {
 		const db = context.db as AnyDb;
 		const scope = and(
 			eq(notifications.userId, context.session.user.id),
@@ -40,7 +42,7 @@ export const notificationsRouter = {
 				.where(scope)
 				// rowid breaks ties between messages made in the same second.
 				.orderBy(desc(notifications.createdAt), desc(sql`rowid`))
-				.limit(LIST_LIMIT) as Promise<AnyDb[]>,
+				.limit(input.all ? PAGE_LIMIT : LIST_LIMIT) as Promise<AnyDb[]>,
 			db
 				.select({ n: count() })
 				.from(notifications)
@@ -83,6 +85,28 @@ export const notificationsRouter = {
 			} else {
 				throw new ORPCError("BAD_REQUEST", { message: "Pass `ids` or `all: true`." });
 			}
+			return { ok: true as const };
+		}),
+
+	// v1's notification.archive: dismissed ones leave the bell and the page
+	// (notifications.is_archived), they aren't deleted.
+	archive: protectedProcedure
+		.input(z.object({ audience, ids: z.array(z.string().min(1)).min(1).max(100) }))
+		.handler(async ({ input, context }) => {
+			const db = context.db as AnyDb;
+			await inChunks(input.ids, async (chunk) => {
+				await db
+					.update(notifications)
+					.set({ isArchived: true, isRead: true, readAt: sqliteNow() })
+					.where(
+						and(
+							eq(notifications.userId, context.session.user.id),
+							eq(notifications.audience, input.audience),
+							inArray(notifications.id, chunk),
+						),
+					);
+				return [];
+			});
 			return { ok: true as const };
 		}),
 };

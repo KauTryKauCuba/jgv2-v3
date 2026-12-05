@@ -4,6 +4,7 @@ import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import type { AppRouterClient } from "@jobgiga-app/api/routers/index";
 import { toast } from "sonner";
+import { LANGUAGE_HEADER, siteLanguage } from "@/lib/site-language";
 
 export const queryClient = new QueryClient({
 	queryCache: new QueryCache({
@@ -25,6 +26,8 @@ export const queryClient = new QueryClient({
 
 export const link = new RPCLink({
 	url: `${import.meta.env.VITE_SERVER_URL}/rpc`,
+	// The site language, so the server can email this person in it.
+	headers: () => ({ [LANGUAGE_HEADER]: siteLanguage() }),
 	fetch(url, options) {
 		return fetch(url, { ...options, credentials: "include" });
 	},

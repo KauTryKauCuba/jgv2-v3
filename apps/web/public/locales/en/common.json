@@ -925,6 +925,12 @@
       "title": "Badges",
       "subtitle": "Milestones your company has reached.",
       "locked": "Locked"
+    },
+    "saveCompany": {
+      "save": "Save company",
+      "remove": "Remove from saved companies",
+      "saveShort": "Save",
+      "saved": "Saved"
     }
   },
   "auth": {
@@ -956,7 +962,8 @@
     "signOut": "Sign out",
     "signedOut": "Signed out.",
     "accountNotFound": "We couldn't find an account with that email. Try Get started instead.",
-    "accountDeleted": "This account has been deleted."
+    "accountDeleted": "This account has been deleted.",
+    "accountBanned": "This account has been suspended. Contact JobGiga support if you think this is a mistake."
   },
   "form": {
     "complete": "Complete",
@@ -1580,7 +1587,8 @@
       "resumeDesigner": "Resume Designer",
       "resumeReview": "Resume Review",
       "profile": "My Profile",
-      "rewards": "My Rewards"
+      "rewards": "My Rewards",
+      "messages": "Messages"
     },
     "employerNav": {
       "overview": "Dashboard",
@@ -1592,7 +1600,12 @@
       "team": "Team",
       "profile": "My Profile",
       "myJobs": "My jobs",
-      "rewards": "My Rewards"
+      "rewards": "My Rewards",
+      "support": "Support",
+      "searchTalent": "Search talent",
+      "forms": "Forms",
+      "analytics": "Analytics",
+      "messages": "Messages"
     },
     "status": {
       "applied": "Applied",
@@ -1673,7 +1686,8 @@
       "closed": "Closed",
       "draft": "Draft",
       "rejected": "Rejected",
-      "flagged": "Flagged"
+      "flagged": "Flagged",
+      "expired": "Expired"
     },
     "saveJob": {
       "save": "Save job",
@@ -2145,7 +2159,8 @@
       "underReview": "Under review",
       "closed": "Closed {{ago}}",
       "filled": "Filled {{ago}}",
-      "posted": "Posted {{ago}}"
+      "posted": "Posted {{ago}}",
+      "expired": "Expired {{ago}}"
     },
     "salaryHidden": "{{range}} (hidden)",
     "salaryNotSet": "Salary not set",
@@ -2262,7 +2277,12 @@
       "jobTitle": "Job title (optional)",
       "invalidEmail": "Enter a valid email.",
       "error": "Couldn't send the invite."
-    }
+    },
+    "expiredOn": "This job expired on {{date}} — jobseekers can no longer see it or apply.",
+    "expiredNoDate": "This job has expired — jobseekers can no longer see it or apply.",
+    "expiredHint": "Send it for review to post it again. Once JobGiga approves it, it goes live with a new closing date.",
+    "repostForReview": "↻ Repost for review",
+    "closesLabel": "Closes"
   },
   "jobDetails": {
     "hybrid": "Hybrid",
@@ -2312,7 +2332,10 @@
       "themes": "Themes",
       "campaigns": "Campaigns",
       "ai-usage": "AI Usage",
-      "admins": "Admins"
+      "admins": "Admins",
+      "users": "Users",
+      "applications": "Applications",
+      "audit-logs": "Audit log"
     },
     "loadError": "Couldn't load this page. Refresh to try again.",
     "cancel": "Cancel",
@@ -2338,7 +2361,8 @@
         "deletionRequests": "Account deletion requests",
         "coverLetters": "Cover letters written",
         "videoPitches": "Video pitches",
-        "notificationsThisWeek": "Notifications sent this week"
+        "notificationsThisWeek": "Notifications sent this week",
+        "pendingIc": "IC to verify"
       }
     },
     "jobPostings": {
@@ -2348,12 +2372,14 @@
         "pending": "Pending review",
         "active": "Active",
         "flagged": "Flagged",
+        "expired": "Expired",
         "reports": "Reports"
       },
       "empty": {
         "pending": "Nothing waiting on review right now.",
         "active": "No active postings right now.",
         "flagged": "No flagged postings right now.",
+        "expired": "No expired postings right now.",
         "reports": "No reports right now."
       },
       "reportCount_one": "{{count}} report",
@@ -2387,7 +2413,25 @@
       "flagError": "Couldn't flag this posting.",
       "dismissError": "Couldn't dismiss these reports.",
       "jobseekerViewSubtitle": "How {{company}}'s posting appears to jobseekers once it's live.",
-      "closeJobseekerView": "Close jobseeker view"
+      "closeJobseekerView": "Close jobseeker view",
+      "duration": {
+        "title": "How long jobs stay live",
+        "text": "A job stays live for this many days after it's approved, then it expires. Jobs already live keep their date.",
+        "label": "Days",
+        "days": "days",
+        "save": "Save",
+        "saved": "Saved",
+        "error": "Couldn't save the number of days."
+      },
+      "closes": "Closes {{date}}",
+      "expiredOn": "Expired {{date}}",
+      "noCloseDate": "No closing date yet",
+      "changeDate": "Change closing date",
+      "reopen": "Extend and reopen",
+      "newDateLabel": "New closing date",
+      "saveDate": "Save date",
+      "dateHint": "It stays live until the end of that day (Malaysia time).",
+      "dateError": "Couldn't change the closing date."
     },
     "employers": {
       "subheading": "Every employer account on the platform — and how quickly each one replies to applicants.",
@@ -2442,7 +2486,16 @@
       "limitBelow": "That’s below what they already have — nothing is removed, they just can’t add more.",
       "limitReset": "Reset to {{defaultLimit}}",
       "limitSave": "Save",
-      "limitError": "Couldn’t update the limit."
+      "limitError": "Couldn’t update the limit.",
+      "suspended": "Suspended",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "suspendTitle": "Suspend {{company}}?",
+      "suspendBody": "Its jobs and company page disappear from JobGiga and it can't post new jobs. Its team keeps access and sees why. The owners are told in their bell.",
+      "reactivateTitle": "Reactivate {{company}}?",
+      "reactivateBody": "Its live jobs and company page show again, and it can post jobs.",
+      "suspendReason": "Reason for the owners (needed)",
+      "suspendError": "Couldn't save. Try again."
     },
     "deletions": {
       "title": "Account deletion requests",
@@ -2551,7 +2604,8 @@
       "filter": {
         "all": "All jobseekers",
         "pitch": "With a video pitch",
-        "noApplications": "Haven't applied yet"
+        "noApplications": "Haven't applied yet",
+        "icPending": "IC to verify"
       },
       "none": "No jobseekers have signed up yet.",
       "noMatch": "No jobseekers match these filters.",
@@ -2570,7 +2624,25 @@
       "joined": "Joined {{date}}",
       "pitchTitle": "{{name}}'s video pitch",
       "moderationNote": "Moderation view — watching here is never shown to the jobseeker or counted as an employer view.",
-      "hiddenNote": "This pitch is currently hidden from employers."
+      "hiddenNote": "This pitch is currently hidden from employers.",
+      "icPendingCount_one": "{{count}} IC to verify",
+      "icPendingCount_other": "{{count}} ICs to verify",
+      "icStatus": {
+        "unverified": "No IC",
+        "pending": "IC pending",
+        "verified": "IC verified",
+        "rejected": "IC rejected"
+      },
+      "icReview": "Review",
+      "icReviewTitle": "Review IC verification",
+      "icNumber": "IC number",
+      "icConsent": "Consented (PDPA)",
+      "icUnreadable": "Can't be read — ask them to submit again",
+      "icOpenPdf": "Open the IC (PDF)",
+      "icDocument": "Identification card",
+      "icCurrent": "Now: {{status}}",
+      "icReasonPlaceholder": "Needed to reject — e.g. the photo is blurry, or the name doesn't match.",
+      "icError": "Couldn't save. Try again."
     },
     "admins": {
       "subheading": "Who can use this superadmin panel. Owners are set on the server and can add or remove admins; admins can use everything else.",
@@ -3062,6 +3134,102 @@
         "fixFirst": "Fix the problems above, then preview.",
         "livePreview": "Live preview"
       }
+    },
+    "users": {
+      "subheading": "Every account on JobGiga — and banning the ones that break the rules.",
+      "allTitle": "All accounts",
+      "bannedCount_one": "{{count}} banned",
+      "bannedCount_other": "{{count}} banned",
+      "searchPlaceholder": "Search name, email or company",
+      "filter": {
+        "all": "All accounts",
+        "employers": "Employers",
+        "jobseekers": "Jobseekers",
+        "admins": "Admins",
+        "banned": "Banned"
+      },
+      "owner": "Owner",
+      "admin": "Admin",
+      "employerAt": "Employer · {{company}}",
+      "jobseeker": "Jobseeker",
+      "deleted": "Deleted",
+      "banned": "Banned",
+      "lastSeen": "Last signed in {{date}}",
+      "neverSignedIn": "Never signed in",
+      "ban": "Ban",
+      "unban": "Lift ban",
+      "banTitle": "Ban {{name}}?",
+      "banBody": "They're signed out everywhere and can't sign in again until the ban is lifted. Their applications, chats and company stay as they are.",
+      "unbanTitle": "Lift the ban on {{name}}?",
+      "unbanBody": "They can sign in again straight away.",
+      "reasonPlaceholder": "Reason (needed) — e.g. spam or fake listings",
+      "narrow_one": "Showing 300 of {{count}} — search to narrow it down.",
+      "narrow_other": "Showing 300 of {{count}} — search to narrow it down.",
+      "error": "Couldn't save. Try again."
+    },
+    "applications": {
+      "subheading": "How many applications were sent — by date, company and job.",
+      "from": "From",
+      "to": "To",
+      "company": "Company",
+      "allCompanies": "All companies",
+      "jobTitle": "Job title",
+      "jobTitlePlaceholder": "e.g. Nurse",
+      "total_one": "application matches",
+      "total_other": "applications match",
+      "latest": "Latest 100",
+      "none": "No applications match these filters.",
+      "applicant": "Applicant",
+      "step": "Step",
+      "applied": "Applied"
+    },
+    "audit": {
+      "subheading": "Who did what, and when — every important change on JobGiga, including attempts that failed.",
+      "searchPlaceholder": "Search email, record or details",
+      "action": "Action",
+      "allActions": "All actions",
+      "allOutcomes": "All outcomes",
+      "status": {
+        "success": "Done",
+        "failure": "Failed"
+      },
+      "count_one": "{{count}} entry",
+      "count_other": "{{count}} entries",
+      "none": "Nothing recorded for these filters yet.",
+      "when": "When",
+      "who": "Who",
+      "record": "Record",
+      "outcome": "Outcome",
+      "company": "Company",
+      "ip": "IP address",
+      "browser": "Browser",
+      "before": "Before",
+      "after": "After / what was sent",
+      "entryTitle": "Audit entry",
+      "actions": {
+        "job_create": "Job posted",
+        "job_update": "Job edited",
+        "job_delete": "Job deleted",
+        "employer_saveProfile": "Company profile saved",
+        "team_invite": "Teammate invited",
+        "team_changeRole": "Teammate's role changed",
+        "team_remove": "Teammate removed",
+        "team_reviewDeletion": "Teammate's deletion request reviewed",
+        "jobseeker_submitVerification": "IC submitted for verification",
+        "auth_requestAccountDeletion": "Account deletion requested",
+        "admin_updateJobPosting": "Job posting reviewed (admin)",
+        "admin_updateEmployerSsm": "SSM document reviewed",
+        "admin_setCompanySuspended": "Company suspended / reactivated",
+        "admin_setCompanyLimit": "Company limit changed",
+        "admin_reviewAccountDeletion": "Account deletion reviewed (admin)",
+        "admin_icReview": "IC viewed in full",
+        "admin_setIcVerification": "IC verified / rejected",
+        "admin_setUserBanned": "User banned / unbanned",
+        "admin_addAdmin": "Admin added",
+        "admin_removeAdmin": "Admin removed",
+        "ads_review": "Advertisement reviewed",
+        "campaigns_review": "Reward claims reviewed"
+      }
     }
   },
   "applicants": {
@@ -3491,7 +3659,8 @@
       "active": "Active",
       "flagged": "Flagged",
       "filled": "Filled",
-      "closed": "Closed"
+      "closed": "Closed",
+      "expired": "Expired"
     },
     "ago": {
       "justNow": "just now",
@@ -3940,7 +4109,7 @@
   },
   "savedJobs": {
     "heading": "Saved Jobs",
-    "subheading": "Jobs you've hearted, and alerts for new ones that fit you.",
+    "subheading": "Jobs and companies you've hearted, and alerts for new jobs that fit you.",
     "alertsTitle": "New job alerts",
     "alertsBody": "Get a notification when a new job is posted that's a strong match for your profile (70% or higher). Keep your profile up to date for better matches.",
     "alertsError": "Couldn't update your alerts — try again.",
@@ -3949,7 +4118,10 @@
     "browse": "Browse jobs",
     "applied": "Applied",
     "closed": "No longer accepting applications",
-    "savedAgo": "Saved {{when}}"
+    "savedAgo": "Saved {{when}}",
+    "companiesTitle": "Saved companies",
+    "companiesEmpty": "No companies saved yet — tap the heart on a company to keep it here.",
+    "findCompanies": "Find companies"
   },
   "jobseekerProfile": {
     "heading": "My Profile",
@@ -5232,8 +5404,86 @@
       "campaign_draw_lost": {
         "title": "Lucky draw results",
         "body": "The {{reward}} lucky draw is over. You weren't picked this time — thanks for taking part!"
+      },
+      "application_form_submitted": {
+        "title": "{{applicant}} sent their job application form",
+        "body": "{{job}}"
+      },
+      "chat_message_from_jobseeker": {
+        "title": "New message from {{sender}}",
+        "body": "Open Messages to reply."
+      },
+      "chat_message_from_employer": {
+        "title": "New message from {{company}}",
+        "body": "{{sender}} sent you a message. Open Messages to reply."
+      },
+      "ic_verified": {
+        "title": "Your account is verified",
+        "body": "Employers now see an \"IC verified\" badge on your profile."
+      },
+      "ic_rejected": {
+        "title": "Your IC verification needs another look",
+        "body": "{{reason}} Open My Profile to submit it again."
+      },
+      "company_suspended": {
+        "title": "Your company has been suspended",
+        "body": "{{reason}} Its jobs are hidden and it can't post new ones. Contact JobGiga support."
+      },
+      "company_reactivated": {
+        "title": "Your company is active again",
+        "body": "Its jobs and company page are visible again."
+      },
+      "evaluation_submitted": {
+        "title": "{{interviewer}} submitted their evaluation",
+        "body": "{{applicant}} · {{job}}"
+      },
+      "screening_reminder": {
+        "title": "Screening reminder: {{applicant}}",
+        "body": "Their application for {{job}} has waited {{days}} business days. Please screen it — applications are closed automatically after {{limit}} business days."
+      },
+      "job_approved": {
+        "title": "Your job is live: {{job}}",
+        "body": "It was approved and jobseekers can now see and apply."
+      },
+      "job_rejected": {
+        "title": "Your job needs changes: {{job}}",
+        "body": "{{reason}} Edit it and submit it again."
+      },
+      "job_expired": {
+        "title": "Your job has expired: {{job}}",
+        "body": "It passed its closing date, so jobseekers can no longer see it or apply. Repost it from Manage Job."
+      },
+      "certificate_reminder": {
+        "title": "Upload your business certificate",
+        "body": "Upload {{company}}'s business certificate (SSM/ROS) in Company Profile so JobGiga can verify your company."
+      },
+      "application_auto_rejected": {
+        "title": "Update on {{job}}",
+        "body": "{{company}} didn't review your application within {{limit}} business days, so it has been closed. You're welcome to apply again or try other jobs."
       }
-    }
+    },
+    "page": {
+      "heading": "Notifications",
+      "subheading": "Everything about your applications, interviews, ads and rewards in one place.",
+      "search": "Search notifications",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "markSelectedRead": "Mark as read",
+      "dismiss": "Dismiss",
+      "noneInTab": "Nothing here yet.",
+      "selectPage": "Select all on this page",
+      "pageOf": "Page {{page}} of {{count}}",
+      "tabs": {
+        "all": "All",
+        "unread": "Unread",
+        "applications": "Applications & interviews",
+        "jobAlerts": "Job alerts",
+        "adsCompany": "Ads & company",
+        "rewards": "Rewards",
+        "system": "System"
+      }
+    },
+    "viewAll": "View all"
   },
   "poster": {
     "heading": "Poster generator",
@@ -5300,5 +5550,435 @@
       "you": "You",
       "them": "Them"
     }
+  },
+  "support": {
+    "heading": "Support",
+    "subheading": "Questions about JobGiga? Here's how to reach us.",
+    "titleLine1": "Our support team is here for you.",
+    "titleLine2": "Get in touch anytime.",
+    "tagline": "Grow together through strategic collaboration.",
+    "emailTitle": "Email",
+    "emailBody": "For general enquiries and support, drop us an email and we'll respond as soon as possible.",
+    "locationTitle": "Location",
+    "addressLabel": "Address",
+    "mapTitle": "JobGiga office on the map",
+    "openInMaps": "Open in Maps ↗"
+  },
+  "talent": {
+    "heading": "Search talent",
+    "subheading": "Jobseekers who fit your live jobs — people who applied, or want a job like yours.",
+    "filters": {
+      "job": "Job posting",
+      "allJobs": "All live jobs",
+      "arrangement": "Work arrangement",
+      "allArrangements": "Any arrangement",
+      "location": "Location",
+      "allLocations": "Anywhere",
+      "search": "Search",
+      "searchPlaceholder": "Name, role or skill"
+    },
+    "resultsTitle": "Candidates",
+    "resultsHint": "Best match first. Jobseekers can turn off \"Let employers find me\".",
+    "loadError": "Couldn't load candidates. Try refreshing the page.",
+    "noLiveJobs": "Publish a job first — Search talent finds people for your live jobs.",
+    "empty": "No one fits these filters yet.",
+    "applied": "Applied",
+    "sample": "Sample",
+    "match": "{{score}}% match",
+    "forJob": "for {{title}}",
+    "viewProfile": "View profile"
+  },
+  "discoverable": {
+    "title": "Let employers find me",
+    "body": "Employers can see your profile in Search talent when it fits one of their live jobs. Turn this off to only be seen by employers you apply to.",
+    "error": "Couldn't save. Try again."
+  },
+  "applicationForm": {
+    "title": "Job Application Form",
+    "healthQuestion": "Do you have any serious illnesses we need to take note of? If yes, please state.",
+    "healthPlaceholder": "Enter details if applicable",
+    "declarationsTitle": "Declaration",
+    "consent": "{{company}} will take all reasonable steps to ensure that my personal data is treated securely and in accordance with the PDPA. By sending this form, I consent to the personal data in it being collected, used, disclosed and processed by {{company}} to process my job application — including assessing my suitability for the position, verifying my identity and contacting me about it. I declare that the information above is true and complete. I understand that any misrepresentation or omission may be enough to withdraw an offer or end my employment.",
+    "sections": {
+      "personal-information": {
+        "title": "Personal Information",
+        "description": "Personal details and identification"
+      },
+      "family-information": {
+        "title": "Family Information / Emergency Contact",
+        "description": "Family and emergency contacts"
+      },
+      "health": {
+        "title": "Health",
+        "description": "Health-related information"
+      },
+      "education": {
+        "title": "Education",
+        "description": "Education and qualifications"
+      },
+      "other-training-certification": {
+        "title": "Other Training / Certification",
+        "description": "Additional training and certificates"
+      },
+      "languages": {
+        "title": "Languages",
+        "description": "Language skills"
+      },
+      "employment-history": {
+        "title": "Employment History",
+        "description": "Previous work"
+      },
+      "referrals": {
+        "title": "Referrals",
+        "description": "Professional references"
+      },
+      "recommendation": {
+        "title": "Recommendation",
+        "description": "Relatives or friends who recommend you"
+      }
+    },
+    "fields": {
+      "personal": {
+        "positionApplied": "Position applied",
+        "fullName": "Full name",
+        "nricPassport": "NRIC / Passport no.",
+        "email": "Email",
+        "dateOfBirth": "Date of birth",
+        "tel": "Phone",
+        "address": "Address",
+        "nationality": "Nationality",
+        "race": "Race",
+        "religion": "Religion",
+        "maritalStatus": "Marital status",
+        "pregnant": "Pregnant (for female applicants)",
+        "epfNo": "EPF no.",
+        "socsoNo": "SOCSO no.",
+        "incomeTaxNo": "Income tax no."
+      },
+      "familyContacts": {
+        "name": "Name",
+        "relation": "Relation",
+        "occupation": "Occupation",
+        "contactNumber": "Contact number"
+      },
+      "educationEntries": {
+        "educationLevel": "Education level",
+        "nameOfInstitution": "Name of institution",
+        "courseName": "Course name",
+        "yearCompleted": "Year completed"
+      },
+      "trainingEntries": {
+        "course": "Course",
+        "institution": "Institution",
+        "qualifications": "Qualifications",
+        "year": "Year"
+      },
+      "languageEntries": {
+        "language": "Language",
+        "speaking": "Speaking",
+        "reading": "Reading",
+        "writing": "Writing"
+      },
+      "employmentHistoryEntries": {
+        "company": "Company",
+        "position": "Position",
+        "fromYear": "From",
+        "toYear": "To",
+        "lastSalaryRange": "Last salary range"
+      },
+      "referralEntries": {
+        "name": "Name",
+        "address": "Address",
+        "telephone": "Phone",
+        "designation": "Designation",
+        "placeOfWork": "Place of work"
+      },
+      "recommendationEntries": {
+        "name": "Name",
+        "relationship": "Relationship"
+      }
+    },
+    "declarations": {
+      "criminalOffence": {
+        "label": "Have you ever been convicted of a criminal offence?",
+        "placeholder": "No / Yes (if yes, please describe)"
+      },
+      "prolongedIllness": {
+        "label": "Have you suffered from any prolonged illness?",
+        "placeholder": "No / Yes (if yes, describe it and whether it's ongoing or resolved)"
+      },
+      "mentalHealthIssue": {
+        "label": "Have you suffered from any mental health issue?",
+        "placeholder": "No / Yes (if yes, describe it and whether it's ongoing or resolved)"
+      },
+      "ngoInvolvement": {
+        "label": "Have you been involved with any non-governmental organisation (NGO)?",
+        "placeholder": "No / Yes (if yes, name the NGO and your role)"
+      },
+      "remunerationExpected": {
+        "label": "Expected salary"
+      },
+      "earliestAvailableDate": {
+        "label": "Earliest available date"
+      },
+      "confirmName": {
+        "label": "Confirm your name"
+      },
+      "confirmDate": {
+        "label": "Date"
+      }
+    },
+    "fill": {
+      "intro": "The company asks everyone invited to interview to fill this in. Open each section to answer it — you can send this once.",
+      "addRow": "Add another",
+      "removeRow": "Remove",
+      "send": "Send form",
+      "sending": "Sending…",
+      "later": "Later",
+      "sent": "Sent — the company can see your answers.",
+      "confirmRequired": "Confirm your name and the date to send the form.",
+      "sendError": "Couldn't send the form. Try again.",
+      "loadError": "Couldn't load the form. Try refreshing the page."
+    },
+    "row": {
+      "todo": "{{company}} asks you to fill this in before your interview.",
+      "sent": "Sent to {{company}}.",
+      "fill": "Fill in form",
+      "view": "View what you sent"
+    },
+    "settings": {
+      "heading": "Forms",
+      "subheading": "Choose what jobseekers fill in when you invite them to interview.",
+      "send": "Send to jobseekers",
+      "sendHint": "Jobseekers invited to interview see this form on My Applications. Switch sections off to leave them out.",
+      "showFields": "Show fields",
+      "hideFields": "Hide fields",
+      "repeatable": "— they can add more than one",
+      "alwaysAsked": "The closing questions (criminal record, health, NGO, expected salary, start date) and the declaration are always asked.",
+      "saveError": "Couldn't save. Try again.",
+      "loadError": "Couldn't load the form settings. Try refreshing the page."
+    }
+  },
+  "outsideInterviewers": {
+    "box": {
+      "title": "Outside interviewers",
+      "hint": "Invite someone who isn't on your team to this interview. They need a JobGiga account, see only this candidate, and send a scorecard — they're not added to your team.",
+      "placeholder": "Their email",
+      "invite": "Invite",
+      "remove": "Remove",
+      "sent": "Invite sent to {{email}}.",
+      "error": "Couldn't do that. Try again.",
+      "status": {
+        "pending": "Invited",
+        "accepted": "Joined",
+        "expired": "Expired"
+      }
+    },
+    "accept": {
+      "heading": "You're invited to an interview",
+      "joinedHeading": "You're on this interview panel",
+      "subheading": "Sit on one candidate's interview and share your scorecard.",
+      "body": "{{company}} would like you on the panel interviewing a candidate for {{job}}.",
+      "open": "Open the interview",
+      "accept": "Join the panel",
+      "signIn": "Sign in to join",
+      "hint": "You'll see only this candidate and interview — you won't join the company's team.",
+      "wrongAccount": "You're signed in as {{signedIn}}, but this invite is for {{email}}. Switch account to join.",
+      "signInNotice": "Sign in as {{email}} to join the interview panel.",
+      "invalidHeading": "This invite isn't valid",
+      "invalidBody": "It may have been cancelled. Ask the company for a new invite.",
+      "expiredHeading": "This invite has expired",
+      "expiredBody": "The interview for {{job}} at {{company}} started before you joined. If it's been moved, ask {{company}} to invite you again.",
+      "error": "Couldn't join. Try again."
+    },
+    "page": {
+      "heading": "Your interviews",
+      "subheading": "The candidates you've been invited to interview, and your scorecard for each.",
+      "empty": "You haven't been invited to any interviews yet.",
+      "loadError": "Couldn't load your interviews. Try refreshing the page.",
+      "panel": "Panel: {{names}}",
+      "afterInterview": "Your scorecard opens once the company marks the interview as done.",
+      "incomplete": "Score every area and choose a recommendation.",
+      "saved": "Scorecard saved.",
+      "update": "Update scorecard",
+      "saveError": "Couldn't save your scorecard. Try again."
+    }
+  },
+  "analytics": {
+    "heading": "Analytics",
+    "subheading": "How your jobs and interviews are doing, worked out from your own hiring.",
+    "filterLabel": "Job posting",
+    "allJobs": "All jobs",
+    "loadError": "Couldn't load analytics. Try refreshing the page.",
+    "noData": "Not enough data yet.",
+    "applicationsCount_one": "{{count}} application",
+    "applicationsCount_other": "{{count}} applications",
+    "interviewsCount_one": "{{count}} interview",
+    "interviewsCount_other": "{{count}} interviews",
+    "tabs": {
+      "overview": "Overview",
+      "jobs": "Jobs",
+      "interviews": "Interviews",
+      "scoreboard": "Scoreboard"
+    },
+    "summary": {
+      "liveJobs": "Live jobs",
+      "views": "Job views",
+      "applied": "Applications",
+      "shortlisted": "Shortlisted",
+      "interviewed": "Interviewed",
+      "hired": "Hired"
+    },
+    "regions": {
+      "title": "Where applicants live",
+      "hint": "By state, from their profile.",
+      "others": "Other / not set"
+    },
+    "interviewSummary": {
+      "title": "Interviews",
+      "scheduled": "Scheduled",
+      "accepted": "Accepted by candidate",
+      "attended": "Attended",
+      "noShow": "No-show"
+    },
+    "funnel": {
+      "title": "Hiring funnel",
+      "hint": "Everyone who reached each step. The % is from the step before.",
+      "views": "Job views",
+      "applied": "Applied",
+      "shortlisted": "Shortlisted",
+      "interviewed": "Interviewed",
+      "hired": "Hired"
+    },
+    "applyTime": {
+      "title": "Time to apply",
+      "hint": "Days from a job going live to each application.",
+      "average": "On average {{days}} days after a job goes live.",
+      "buckets": {
+        "0-1": "0–1 d",
+        "2-3": "2–3 d",
+        "4-7": "4–7 d",
+        "8-14": "8–14 d",
+        "15-30": "15–30 d",
+        "30+": "30+ d"
+      }
+    },
+    "latest": {
+      "title": "Latest applications"
+    },
+    "postings": {
+      "title": "Live job postings",
+      "empty": "No live jobs right now.",
+      "job": "Job",
+      "views": "Views",
+      "applicants": "Applicants",
+      "closes": "Closes",
+      "noEnd": "No end date"
+    },
+    "appliedVsScheduled": {
+      "title": "Applied vs interviews scheduled",
+      "hint": "Each month, last 6 months.",
+      "applied": "Applied",
+      "scheduled": "Interviews scheduled"
+    },
+    "peakHours": {
+      "title": "Peak interview hours",
+      "hint": "When your interviews start (Malaysia time)."
+    },
+    "responseTime": {
+      "title": "How fast you respond",
+      "hint": "Days from applying to your first move on the applicant.",
+      "average": "On average {{days}} days to your first move.",
+      "waiting_one": "{{count}} applicant is still waiting for a first look.",
+      "waiting_other": "{{count}} applicants are still waiting for a first look.",
+      "buckets": {
+        "under1": "< 1 d",
+        "1to3": "1–3 d",
+        "3to7": "3–7 d",
+        "7to14": "7–14 d",
+        "over14": "14+ d"
+      }
+    },
+    "scoreboard": {
+      "title": "Scoreboard",
+      "hint": "Interviewed candidates ranked by their panel's scorecards (current round).",
+      "empty": "No scorecards yet — they appear once interviewers send them.",
+      "topChoice": "Top choice",
+      "submitted": "{{done}}/{{total}} scored",
+      "overall": "Average score",
+      "showPanel": "Show each interviewer",
+      "hidePanel": "Hide interviewers",
+      "interviewer": "Interviewer"
+    }
+  },
+  "chat": {
+    "heading": "Messages",
+    "subheading": {
+      "employer": "Chat with applicants and candidates you've reached out to.",
+      "jobseeker": "Messages from employers — reply here."
+    },
+    "inbox": "Inbox",
+    "archived": "Archived",
+    "search": "Search chats",
+    "you": "You",
+    "photo": "Photo",
+    "file": "File",
+    "noMessages": "No messages yet",
+    "emptyEmployer": "No chats yet. Start one with \"Message\" on an applicant or a Search talent profile.",
+    "emptyJobseeker": "No messages yet. When an employer writes to you, it shows here.",
+    "noArchived": "No archived chats.",
+    "pick": "Choose a chat to read it.",
+    "back": "Back to chats",
+    "more": "More",
+    "archive": "Archive",
+    "unarchive": "Move to inbox",
+    "delete": "Delete chat",
+    "deleteConfirm": "Delete this chat? The jobseeker won't see it any more. Writing to them again brings it back.",
+    "startHint": "Say hello — your message goes straight to their Messages.",
+    "seen": "Seen",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "attach": "Attach an image or document (max 10 MB)",
+    "removeFile": "Remove file",
+    "fileTooLarge": "That file is too large (max 10 MB).",
+    "sendError": "Couldn't send. Try again.",
+    "loadError": "Couldn't load this chat. Try refreshing the page.",
+    "message": "Message",
+    "startError": "Couldn't open the chat. Try again."
+  },
+  "icVerification": {
+    "title": "Account verification",
+    "body": "Verify your identity with your IC. Employers see an \"IC verified\" badge — never your IC number or image.",
+    "status": {
+      "unverified": "Unverified",
+      "pending": "Pending review",
+      "verified": "Verified",
+      "rejected": "Rejected"
+    },
+    "icLabel": "IC number",
+    "documentLabel": "Identification card (image or PDF)",
+    "documentHint": "Upload a photo or PDF of your IC — JPG, PNG, WebP or PDF, up to 10 MB",
+    "viewDocument": "View what you sent",
+    "pendingMessage": "Your verification is under review. Please wait for admin approval.",
+    "verifiedMessage": "Your account has been verified.",
+    "rejectedMessage": "Your verification wasn't approved. Please check the reason below and submit again.",
+    "resubmit": "Submit again",
+    "replace": "Replace what I sent",
+    "cancel": "Cancel",
+    "consent1": "I consent to JobGiga collecting and processing my IC image and IC number for identity verification, in accordance with the Privacy Notice v1.0 and PDPA 2010.",
+    "consent2": "I understand my IC number will be stored securely with encryption and restricted access, and will only be displayed in masked format within the platform.",
+    "icInvalid": "Enter your 12-digit IC number (e.g. 900101-01-1234).",
+    "fileRequired": "Upload your IC image or PDF.",
+    "consentRequired": "Please agree to both consent statements before submitting.",
+    "fileType": "Invalid file type. Allowed: JPG, PNG, WebP, PDF.",
+    "fileTooLarge": "File too large. Maximum size: 10 MB.",
+    "submit": "Submit for verification",
+    "submitting": "Submitting…",
+    "submitError": "Couldn't submit. Try again.",
+    "loadError": "Couldn't load your verification. Try refreshing the page.",
+    "badge": "IC verified"
+  },
+  "companySuspended": {
+    "banner": "Your company has been suspended by JobGiga. Its jobs and company page are hidden and it can't post new jobs. Contact JobGiga support."
   }
 }

@@ -3,9 +3,12 @@ import { application, job, jobHiringManagers } from "@jobgiga-app/db/schema/jobs
 import { type NotificationAudience, notifications } from "@jobgiga-app/db/schema/notifications";
 import { and, eq, inArray } from "drizzle-orm";
 import { type NotificationParams, type NotificationType, renderNotificationEn } from "../../shared/notifications";
+import { DELAYED_BELL_MINUTES, EMAILED_BELLS } from "../email/kinds";
+import { queueEmails } from "../email/outbox";
 
-// The redesign's lib/notifications.ts on v1's notifications table: in-app
-// bell messages only (the redesign sends no emails for these either).
+// The redesign's lib/notifications.ts on v1's notifications table. v3 also
+// emails the bells in lib/email/kinds.ts EMAILED_BELLS (v1 emailed these
+// events), through the email outbox, in each person's language.
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -16,6 +19,8 @@ export type NotificationInput = {
 	link?: string | null;
 	jobId?: string | null;
 	applicationId?: string | null;
+	/** The chat it's about (its email waits an hour and goes only if still unread). */
+	conversationId?: number | null;
 };
 
 // A notification row binds ~14 values; D1 allows 100 per statement, so one
@@ -39,9 +44,10 @@ export async function notify(
 	try {
 		const params = input.params ?? {};
 		const { title, message } = renderNotificationEn(input.type, params);
-		const rows = recipients.map((userId) =>
+		const ids = recipients.map(() => crypto.randomUUID());
+		const rows = recipients.map((userId, i) =>
 			db.insert(notifications).values({
-				id: crypto.randomUUID(),
+				id: ids[i],
 				userId,
 				actorId: opts.exceptUserId ?? null,
 				audience,
@@ -52,10 +58,24 @@ export async function notify(
 				link: input.link ?? null,
 				jobId: input.jobId ?? null,
 				applicationId: input.applicationId ?? null,
+				conversationId: input.conversationId ?? null,
 			}),
 		);
 		for (let i = 0; i < rows.length; i += ROWS_PER_BATCH) {
 			await db.batch(rows.slice(i, i + ROWS_PER_BATCH));
+		}
+		if (EMAILED_BELLS.has(input.type)) {
+			await queueEmails(
+				db,
+				recipients.map((userId, i) => ({
+					userId,
+					kind: input.type,
+					params: input.conversationId ? { ...params, conversationId: input.conversationId } : params,
+					link: input.link ?? null,
+					notificationId: ids[i],
+					delayMinutes: DELAYED_BELL_MINUTES[input.type],
+				})),
+			);
 		}
 	} catch (err) {
 		console.error("Failed to create notifications", err);

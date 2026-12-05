@@ -1,5 +1,7 @@
 import { FIELD_MAP, type FieldKind } from "./field-data";
 import { DASHBOARDS } from "./dashboards";
+import { LISTINGS } from "./listings";
+import { PUBLIC_PAGES } from "./public-pages";
 import { ONBOARDING } from "./onboarding";
 
 // Development-only: what each `data-db="…"` element on the pages maps to.
@@ -203,7 +205,8 @@ const ACTIONS: Record<string, DbMapEntry> = {
 
 /** What a `data-db` key maps to, or undefined when the key is unknown. */
 export function lookupDbKey(key: string): DbMapEntry | undefined {
-  const action = ACTIONS[key] ?? PAGE_SECTIONS[key] ?? ONBOARDING[key] ?? DASHBOARDS[key];
+  // Newest first: the shared and public-page entries describe v3 as it is now.
+  const action = LISTINGS[key] ?? PUBLIC_PAGES[key] ?? ACTIONS[key] ?? PAGE_SECTIONS[key] ?? ONBOARDING[key] ?? DASHBOARDS[key];
   if (action) return action;
   const dot = key.indexOf(".");
   const table = key.slice(0, dot);

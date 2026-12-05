@@ -68,7 +68,7 @@ const ROLE_ICON: Record<TeamRole, (props: { className?: string }) => React.React
 
 // Statuses a Hiring manager can usefully be put on — drafts included, so
 // they're set up before the posting goes live.
-const ASSIGNABLE_STATUSES = new Set(["draft", "pending", "active", "flagged", "filled", "closed"]);
+const ASSIGNABLE_STATUSES = new Set(["draft", "pending", "active", "flagged", "filled", "closed", "expired"]);
 
 function relativeTimeAgo(t: TFunction, value: string): string {
   const minutes = Math.floor((Date.now() - new Date(value).getTime()) / (1000 * 60));
@@ -531,18 +531,18 @@ function TeamContent({ data }: { data: TeamData }) {
                   <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[10px]">
                     <MemberAvatar url={member.avatarUrl} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-[#141B2E]">
+                      <p data-db="team.member.name" className="truncate text-sm text-[#141B2E]">
                         {who(member)}
                         {isSelf && <span className="text-[#9AA3B2]"> {t("applicants.evaluation.you")}</span>}
                       </p>
-                      <p className="truncate text-xs text-[#9AA3B2]">
+                      <p data-db="team.member.position" className="truncate text-xs text-[#9AA3B2]">
                         {displayPosition ? `${displayPosition} · ${member.email}` : member.email}
                       </p>
                     </div>
 
                     <div data-db="employer.team.role" className="order-last flex w-full flex-wrap items-center gap-[8px] @[34rem]:order-none @[34rem]:w-auto">
                       {member.status === "pending" && (
-                        <div className="flex items-center gap-[6px]">
+                        <div data-db="team.member.status" className="flex items-center gap-[6px]">
                           {inviteExpired && !resentIds.has(member.id) ? (
                             <span className="rounded-full bg-[#FFF1E6] px-[9px] py-[3px] text-xs text-[#B4561F]">{t("team.inviteExpired")}</span>
                           ) : (

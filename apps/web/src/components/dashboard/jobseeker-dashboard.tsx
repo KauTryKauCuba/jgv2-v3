@@ -87,19 +87,19 @@ export function JobseekerDashboard() {
                         >
                           <div className="min-w-0 flex-1">
                             <p className="flex flex-wrap items-center gap-[8px] text-sm text-[#141B2E]">
-                              <span className="truncate">{posting.title}</span>
-                              <span className={`shrink-0 rounded-full px-[10px] py-[2px] text-xs ${color.bg} ${color.text}`}>
+                              <span data-db="job.title" className="truncate">{posting.title}</span>
+                              <span data-db="application.status" className={`shrink-0 rounded-full px-[10px] py-[2px] text-xs ${color.bg} ${color.text}`}>
                                 {statusLabel(t, application.status)}
                               </span>
                             </p>
-                            <p className="mt-[2px] text-xs text-[#4B5468]">
+                            <p data-db="job.company" className="mt-[2px] text-xs text-[#4B5468]">
                               {companyName} · {posting.location || t("dashboard.locationNotSet")}
                             </p>
-                            <p className="mt-[2px] text-xs text-[#9AA3B2]">
+                            <p data-db="application.appliedAt" className="mt-[2px] text-xs text-[#9AA3B2]">
                               {t("dashboard.jobseeker.applied", { when: relativeTimeAgo(t, application.appliedAt) })}
                             </p>
                           </div>
-                          <div className="w-full shrink-0 md:w-[340px]">
+                          <div data-db="application.stages" className="w-full shrink-0 md:w-[340px]">
                             <ApplicationSteps status={application.status} appliedAt={application.appliedAt} events={events} compact />
                           </div>
                         </div>
@@ -133,23 +133,23 @@ export function JobseekerDashboard() {
                       className="flex flex-col gap-[8px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px] transition-colors hover:bg-[#F1F4F8] sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm text-[#141B2E]">{posting.title}</p>
-                        <p className="mt-[2px] text-xs text-[#4B5468]">{posting.companyName}</p>
-                        <ResponsivenessBadge responsiveness={posting.responsiveness} className="mt-[6px]" />
+                        <p data-db="job.title" className="truncate text-sm text-[#141B2E]">{posting.title}</p>
+                        <p data-db="job.company" className="mt-[2px] text-xs text-[#4B5468]">{posting.companyName}</p>
+                        <span data-db="application.employerResponsiveness" className="inline-flex"><ResponsivenessBadge responsiveness={posting.responsiveness} className="mt-[6px]" /></span>
                         <div className="mt-[6px] flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-xs text-[#4B5468]">
-                          <span>{posting.location || t("dashboard.locationNotSet")}</span>
+                          <span data-db="job.location">{posting.location || t("dashboard.locationNotSet")}</span>
                           <span className="text-[#C7CDD7]">·</span>
-                          <span>{t(`dashboard.employmentTypes.${posting.employmentType}`, { defaultValue: posting.employmentType })}</span>
+                          <span data-db="job.type">{t(`dashboard.employmentTypes.${posting.employmentType}`, { defaultValue: posting.employmentType })}</span>
                           <span className="text-[#C7CDD7]">·</span>
-                          <span>{t(`dashboard.workArrangements.${posting.workArrangement}`, { defaultValue: posting.workArrangement })}</span>
+                          <span data-db="job.type">{t(`dashboard.workArrangements.${posting.workArrangement}`, { defaultValue: posting.workArrangement })}</span>
                           <span className="text-[#C7CDD7]">·</span>
-                          <span>
+                          <span data-db="job.salary">
                             {formatSalary(t, posting.salaryMin, posting.salaryMax, posting.salaryPeriod) ??
                               t("dashboard.salaryNotDisclosed")}
                           </span>
                         </div>
                         {posting.skills.length > 0 && (
-                          <div className="mt-[8px] flex flex-wrap gap-[6px]">
+                          <div data-db="job.skills" className="mt-[8px] flex flex-wrap gap-[6px]">
                             {posting.skills.slice(0, 5).map((skill: string) => (
                               <span key={skill} className="rounded-full bg-brand-gold-soft px-[10px] py-[3px] text-xs text-brand-gold-dark">
                                 {skill}

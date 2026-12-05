@@ -183,6 +183,55 @@
       "when": 1796434541504,
       "tag": "0025_job_posters",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1796449840700,
+      "tag": "0026_talent_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1796450382559,
+      "tag": "0027_application_form",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1796467828109,
+      "tag": "0028_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1796469575046,
+      "tag": "0029_ic_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1796484520158,
+      "tag": "0030_audit_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1796485769730,
+      "tag": "0031_bookmark_company",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1796486550253,
+      "tag": "0032_email_outbox",
+      "breakpoints": true
     }
   ]
 }

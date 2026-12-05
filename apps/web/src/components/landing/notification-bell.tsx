@@ -1,9 +1,8 @@
-import { formatNotificationParams } from "@jobgiga-app/api/shared/notifications";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import type { TFunction } from "i18next";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { notificationText, timeAgo } from "@/lib/notifications/format";
 import { orpc } from "@/utils/orpc";
 import { BellIcon } from "./icons";
 
@@ -12,17 +11,6 @@ import { BellIcon } from "./icons";
 const POLL_INTERVAL_MS = 30_000;
 
 type Audience = "employer" | "jobseeker";
-
-function timeAgo(iso: string, now: number, t: TFunction, locale: string) {
-	const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
-	if (minutes < 1) return t("notifications.justNow");
-	if (minutes < 60) return t("notifications.minutesAgo", { count: minutes });
-	const hours = Math.floor(minutes / 60);
-	if (hours < 24) return t("notifications.hoursAgo", { count: hours });
-	const days = Math.floor(hours / 24);
-	if (days < 7) return t("notifications.daysAgo", { count: days });
-	return new Date(iso).toLocaleDateString(locale === "ms" ? "ms-MY" : "en-GB", { day: "numeric", month: "short" });
-}
 
 /**
  * The redesign's NotificationBell: unread count badge, a dropdown of the
@@ -91,14 +79,7 @@ export function NotificationBell({ audience }: { audience: Audience }) {
 		if (item.link) navigate({ href: item.link });
 	}
 
-	function text(item: (typeof items)[number]) {
-		if (!item.type) return { title: item.title, body: item.message };
-		const values = formatNotificationParams(item.params, locale);
-		return {
-			title: t(`notifications.kinds.${item.type}.title`, { ...values, defaultValue: item.title }),
-			body: t(`notifications.kinds.${item.type}.body`, { ...values, defaultValue: item.message }),
-		};
-	}
+	const text = (item: (typeof items)[number]) => notificationText(t, item, locale);
 
 	const accentText = accent === "gold" ? "text-brand-gold-dark" : "text-brand-teal-dark";
 	const unreadDot = accent === "gold" ? "bg-brand-gold-dark" : "bg-brand-teal-dark";
@@ -176,6 +157,13 @@ export function NotificationBell({ audience }: { audience: Audience }) {
 							})
 						)}
 					</div>
+					<Link
+						to={audience === "jobseeker" ? "/jobseeker/notifications" : "/employer/notifications"}
+						onClick={() => setOpen(false)}
+						className={`border-t border-black/[0.06] px-[16px] py-[10px] text-center text-xs ${accentText} hover:underline`}
+					>
+						{t("notifications.viewAll")}
+					</Link>
 				</div>
 			)}
 		</div>

@@ -159,7 +159,7 @@ export function PostingCard({
 
         <div className="flex flex-col gap-[2px] text-xs text-[#141B2E]">
           <div className="flex items-center justify-between gap-[8px]">
-            <span>{posting.location === REMOTE_LOCATION ? t("landing.jobs.workArrangement.remote") : posting.location}</span>
+            <span data-db="job.location">{posting.location === REMOTE_LOCATION ? t("landing.jobs.workArrangement.remote") : posting.location}</span>
             <span data-db="job.employmentType">{posting.jobType}</span>
           </div>
           <span data-db="job.salary">{posting.salary}</span>
@@ -203,26 +203,28 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
 
       <div className="mt-[16px] flex flex-wrap items-center gap-[8px] text-xs">
         <span data-db="job.industryId" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.industry}</span>
-        {!isRemoteOnly && <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.location}</span>}
-        <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.jobType}</span>
+        {!isRemoteOnly && <span data-db="job.location" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.location}</span>}
+        <span data-db="job.type" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.jobType}</span>
         <span data-db="job.work_arrangement" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.workArrangement}</span>
         <span data-db="job.salary" className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">{posting.salary}</span>
         <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-[#4B5468]">
           {t("landing.jobs.openings", { count: posting.openings })}
         </span>
-        <span className="text-[#9AA3B2]">{t("landing.jobs.posted", { ago: posting.postedAgo })}</span>
+        <span data-db="job.postedAt" className="text-[#9AA3B2]">{t("landing.jobs.posted", { ago: posting.postedAgo })}</span>
       </div>
 
-      <RichTextContent html={posting.description} className="mt-[20px] text-sm leading-[22px] text-[#4B5468]" />
+      <div data-db="postJob.description">
+        <RichTextContent html={posting.description} className="mt-[20px] text-sm leading-[22px] text-[#4B5468]" />
+      </div>
 
       <div className="mt-[20px]">
-        <p className="text-xs text-[#141B2E]">{t("landing.jobs.jobDescription")}</p>
+        <p data-db="postJob.responsibilities" className="text-xs text-[#141B2E]">{t("landing.jobs.jobDescription")}</p>
         <RichTextContent html={posting.responsibilities} className="mt-[6px] text-sm leading-[22px] text-[#4B5468]" />
       </div>
 
       {posting.skills.length > 0 && (
         <div className="mt-[20px]">
-          <p className="text-xs text-[#141B2E]">{t("landing.jobs.skillsRequired")}</p>
+          <p data-db="postJob.skills" className="text-xs text-[#141B2E]">{t("landing.jobs.skillsRequired")}</p>
           <div className="mt-[8px] flex flex-wrap gap-[6px]">
             {posting.skills.map((skill) => (
               <span key={skill} className="rounded-full bg-brand-gold px-[12px] py-[6px] text-xs text-[#141B2E]">
@@ -235,7 +237,7 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
 
       {posting.softSkills.length > 0 && (
         <div className="mt-[16px]">
-          <p className="text-xs text-[#141B2E]">{t("landing.jobs.softSkills")}</p>
+          <p data-db="postJob.softSkills" className="text-xs text-[#141B2E]">{t("landing.jobs.softSkills")}</p>
           <div className="mt-[8px] flex flex-wrap gap-[6px]">
             {posting.softSkills.map((skill) => (
               <span key={skill} className="rounded-full bg-[#F1F4F8] px-[12px] py-[6px] text-xs text-[#141B2E]">
@@ -248,7 +250,7 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
 
       {posting.languages.length > 0 && (
         <div className="mt-[16px]">
-          <p className="text-xs text-[#141B2E]">{t("landing.jobs.languages")}</p>
+          <p data-db="postJob.languages" className="text-xs text-[#141B2E]">{t("landing.jobs.languages")}</p>
           <div className="mt-[8px] flex flex-wrap gap-[6px]">
             {posting.languages.map((l) => (
               <span key={`${l.language}|${l.dialect ?? ""}`} className="rounded-full bg-[#F1F4F8] px-[12px] py-[6px] text-xs text-[#141B2E]">
@@ -269,7 +271,7 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
 
       {posting.location && (
         <div className="mt-[16px]">
-          <p className="text-xs text-[#141B2E]">{t("landing.jobs.location")}</p>
+          <p data-db="postJob.address" className="text-xs text-[#141B2E]">{t("landing.jobs.location")}</p>
           <p className="mt-[2px] text-sm text-[#4B5468]">
             {isRemoteOnly ? t("landing.jobs.remoteAnywhere") : fullPostingAddress(posting)}
           </p>
@@ -291,25 +293,25 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
           <div className="mt-[12px] grid grid-cols-1 gap-x-[20px] gap-y-[12px] sm:grid-cols-2">
             {posting.minYearsExperience != null && (
               <div>
-                <p className="text-xs text-[#4B5468]">{t("jobDetails.minimumExperience")}</p>
+                <p data-db="postJob.minExperience" className="text-xs text-[#4B5468]">{t("jobDetails.minimumExperience")}</p>
                 <p className="mt-[2px] text-sm text-[#141B2E]">{t("jobDetails.years", { count: posting.minYearsExperience })}</p>
               </div>
             )}
             {posting.minQualificationTier && (
               <div>
-                <p className="text-xs text-[#4B5468]">{t("jobDetails.minimumEducation")}</p>
+                <p data-db="postJob.minEducation" className="text-xs text-[#4B5468]">{t("jobDetails.minimumEducation")}</p>
                 <p className="mt-[2px] text-sm text-[#141B2E]">{qualificationLabel(t, posting.minQualificationTier)}</p>
               </div>
             )}
             {posting.drivingLicense && (
               <div>
-                <p className="text-xs text-[#4B5468]">{t("jobDetails.drivingLicense")}</p>
+                <p data-db="postJob.drivingLicense" className="text-xs text-[#4B5468]">{t("jobDetails.drivingLicense")}</p>
                 <p className="mt-[2px] text-sm text-[#141B2E]">{drivingLicenseLabel(t, posting.drivingLicense)}</p>
               </div>
             )}
             {screeningLanguages.length > 0 && (
               <div>
-                <p className="text-xs text-[#4B5468]">{t("jobDetails.languagesRequired")}</p>
+                <p data-db="postJob.languages" className="text-xs text-[#4B5468]">{t("jobDetails.languagesRequired")}</p>
                 <p className="mt-[2px] text-sm text-[#141B2E]">
                   {screeningLanguages
                     .map((l) => `${languageRequirementLabel(t, l.language, l.dialect)} — ${languageLevelLabel(t, l.level)}`)
@@ -319,7 +321,7 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
             )}
             {posting.workAuthorizations.length > 0 && (
               <div className="sm:col-span-2">
-                <p className="text-xs text-[#4B5468]">{t("landing.jobs.workAuthorization")}</p>
+                <p data-db="postJob.workAuthorization" className="text-xs text-[#4B5468]">{t("landing.jobs.workAuthorization")}</p>
                 <p className="mt-[2px] text-sm text-[#141B2E]">
                   {posting.workAuthorizations.map((w) => workAuthorizationLabel(t, w)).join(", ")}
                 </p>
@@ -327,7 +329,7 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
             )}
             {posting.customQuestions.length > 0 && (
               <div className="sm:col-span-2">
-                <p className="text-xs text-[#4B5468]">{t("jobDetails.additionalQuestions")}</p>
+                <p data-db="postJob.screeningQuestions" className="text-xs text-[#4B5468]">{t("jobDetails.additionalQuestions")}</p>
                 <p className="mt-[2px] text-sm text-[#141B2E]">{t("jobDetails.questions", { count: posting.customQuestions.length })}</p>
               </div>
             )}

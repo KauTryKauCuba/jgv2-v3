@@ -11,26 +11,34 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as InterviewerRouteImport } from './routes/interviewer'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReleaseNotesRouteImport } from './routes/release-notes'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SuperadminRouteRouteImport } from './routes/superadmin/route'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AcceptPanelInviteInvitationIdRouteImport } from './routes/accept-panel-invite.$invitationId'
 import { Route as CompaniesIndexRouteImport } from './routes/companies/index'
 import { Route as CompaniesCompanyIdRouteImport } from './routes/companies/$companyId'
 import { Route as EmployerIndexRouteImport } from './routes/employer/index'
 import { Route as EmployerAboutRouteImport } from './routes/employer/about'
 import { Route as EmployerAdvertisementRouteImport } from './routes/employer/advertisement'
+import { Route as EmployerAnalyticsRouteImport } from './routes/employer/analytics'
 import { Route as EmployerApplicantsRouteImport } from './routes/employer/applicants'
 import { Route as EmployerCompanyRouteImport } from './routes/employer/company'
 import { Route as EmployerDashboardRouteImport } from './routes/employer/dashboard'
+import { Route as EmployerFormsRouteImport } from './routes/employer/forms'
 import { Route as EmployerInterviewsRouteImport } from './routes/employer/interviews'
+import { Route as EmployerMessagesRouteImport } from './routes/employer/messages'
+import { Route as EmployerNotificationsRouteImport } from './routes/employer/notifications'
 import { Route as EmployerOnboardingRouteImport } from './routes/employer/onboarding'
 import { Route as EmployerPrivacyRouteImport } from './routes/employer/privacy'
 import { Route as EmployerProfileRouteImport } from './routes/employer/profile'
 import { Route as EmployerReleaseNotesRouteImport } from './routes/employer/release-notes'
 import { Route as EmployerRewardsRouteImport } from './routes/employer/rewards'
+import { Route as EmployerSearchTalentRouteImport } from './routes/employer/search-talent'
 import { Route as EmployerSecurityRouteImport } from './routes/employer/security'
+import { Route as EmployerSupportRouteImport } from './routes/employer/support'
 import { Route as EmployerTeamRouteImport } from './routes/employer/team'
 import { Route as EmployerTermsRouteImport } from './routes/employer/terms'
 import { Route as EmployerWelcomeRouteImport } from './routes/employer/welcome'
@@ -40,6 +48,8 @@ import { Route as JobseekerAboutRouteImport } from './routes/jobseeker/about'
 import { Route as JobseekerApplicationsRouteImport } from './routes/jobseeker/applications'
 import { Route as JobseekerCoverLettersRouteImport } from './routes/jobseeker/cover-letters'
 import { Route as JobseekerDashboardRouteImport } from './routes/jobseeker/dashboard'
+import { Route as JobseekerMessagesRouteImport } from './routes/jobseeker/messages'
+import { Route as JobseekerNotificationsRouteImport } from './routes/jobseeker/notifications'
 import { Route as JobseekerOnboardingRouteImport } from './routes/jobseeker/onboarding'
 import { Route as JobseekerPrivacyRouteImport } from './routes/jobseeker/privacy'
 import { Route as JobseekerProfileRouteImport } from './routes/jobseeker/profile'
@@ -53,6 +63,8 @@ import { Route as JobseekerTermsRouteImport } from './routes/jobseeker/terms'
 import { Route as SuperadminIndexRouteImport } from './routes/superadmin/index'
 import { Route as SuperadminAdminsRouteImport } from './routes/superadmin/admins'
 import { Route as SuperadminAiUsageRouteImport } from './routes/superadmin/ai-usage'
+import { Route as SuperadminApplicationsRouteImport } from './routes/superadmin/applications'
+import { Route as SuperadminAuditLogsRouteImport } from './routes/superadmin/audit-logs'
 import { Route as SuperadminCompanyAdsRouteImport } from './routes/superadmin/company-ads'
 import { Route as SuperadminDashboardRouteImport } from './routes/superadmin/dashboard'
 import { Route as SuperadminEmployersRouteImport } from './routes/superadmin/employers'
@@ -61,6 +73,7 @@ import { Route as SuperadminJobPostingsRouteImport } from './routes/superadmin/j
 import { Route as SuperadminJobseekersRouteImport } from './routes/superadmin/jobseekers'
 import { Route as SuperadminMatchingRouteImport } from './routes/superadmin/matching'
 import { Route as SuperadminThemesRouteImport } from './routes/superadmin/themes'
+import { Route as SuperadminUsersRouteImport } from './routes/superadmin/users'
 import { Route as SuperadminWelcomePopupRouteImport } from './routes/superadmin/welcome-popup'
 import { Route as EmployerCompaniesNewRouteImport } from './routes/employer/companies/new'
 import { Route as EmployerJobsIndexRouteImport } from './routes/employer/jobs/index'
@@ -81,6 +94,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterviewerRoute = InterviewerRouteImport.update({
+  id: '/interviewer',
+  path: '/interviewer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -108,6 +126,12 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcceptPanelInviteInvitationIdRoute =
+  AcceptPanelInviteInvitationIdRouteImport.update({
+    id: '/accept-panel-invite/$invitationId',
+    path: '/accept-panel-invite/$invitationId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CompaniesIndexRoute = CompaniesIndexRouteImport.update({
   id: '/companies/',
   path: '/companies/',
@@ -133,6 +157,11 @@ const EmployerAdvertisementRoute = EmployerAdvertisementRouteImport.update({
   path: '/employer/advertisement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployerAnalyticsRoute = EmployerAnalyticsRouteImport.update({
+  id: '/employer/analytics',
+  path: '/employer/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmployerApplicantsRoute = EmployerApplicantsRouteImport.update({
   id: '/employer/applicants',
   path: '/employer/applicants',
@@ -148,9 +177,24 @@ const EmployerDashboardRoute = EmployerDashboardRouteImport.update({
   path: '/employer/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployerFormsRoute = EmployerFormsRouteImport.update({
+  id: '/employer/forms',
+  path: '/employer/forms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmployerInterviewsRoute = EmployerInterviewsRouteImport.update({
   id: '/employer/interviews',
   path: '/employer/interviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployerMessagesRoute = EmployerMessagesRouteImport.update({
+  id: '/employer/messages',
+  path: '/employer/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployerNotificationsRoute = EmployerNotificationsRouteImport.update({
+  id: '/employer/notifications',
+  path: '/employer/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmployerOnboardingRoute = EmployerOnboardingRouteImport.update({
@@ -178,9 +222,19 @@ const EmployerRewardsRoute = EmployerRewardsRouteImport.update({
   path: '/employer/rewards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployerSearchTalentRoute = EmployerSearchTalentRouteImport.update({
+  id: '/employer/search-talent',
+  path: '/employer/search-talent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmployerSecurityRoute = EmployerSecurityRouteImport.update({
   id: '/employer/security',
   path: '/employer/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployerSupportRoute = EmployerSupportRouteImport.update({
+  id: '/employer/support',
+  path: '/employer/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmployerTeamRoute = EmployerTeamRouteImport.update({
@@ -226,6 +280,16 @@ const JobseekerCoverLettersRoute = JobseekerCoverLettersRouteImport.update({
 const JobseekerDashboardRoute = JobseekerDashboardRouteImport.update({
   id: '/jobseeker/dashboard',
   path: '/jobseeker/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerMessagesRoute = JobseekerMessagesRouteImport.update({
+  id: '/jobseeker/messages',
+  path: '/jobseeker/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobseekerNotificationsRoute = JobseekerNotificationsRouteImport.update({
+  id: '/jobseeker/notifications',
+  path: '/jobseeker/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobseekerOnboardingRoute = JobseekerOnboardingRouteImport.update({
@@ -293,6 +357,16 @@ const SuperadminAiUsageRoute = SuperadminAiUsageRouteImport.update({
   path: '/ai-usage',
   getParentRoute: () => SuperadminRouteRoute,
 } as any)
+const SuperadminApplicationsRoute = SuperadminApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => SuperadminRouteRoute,
+} as any)
+const SuperadminAuditLogsRoute = SuperadminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => SuperadminRouteRoute,
+} as any)
 const SuperadminCompanyAdsRoute = SuperadminCompanyAdsRouteImport.update({
   id: '/company-ads',
   path: '/company-ads',
@@ -331,6 +405,11 @@ const SuperadminMatchingRoute = SuperadminMatchingRouteImport.update({
 const SuperadminThemesRoute = SuperadminThemesRouteImport.update({
   id: '/themes',
   path: '/themes',
+  getParentRoute: () => SuperadminRouteRoute,
+} as any)
+const SuperadminUsersRoute = SuperadminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => SuperadminRouteRoute,
 } as any)
 const SuperadminWelcomePopupRoute = SuperadminWelcomePopupRouteImport.update({
@@ -395,23 +474,31 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/superadmin': typeof SuperadminRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/interviewer': typeof InterviewerRoute
   '/privacy': typeof PrivacyRoute
   '/release-notes': typeof ReleaseNotesRoute
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
+  '/accept-panel-invite/$invitationId': typeof AcceptPanelInviteInvitationIdRoute
   '/companies/$companyId': typeof CompaniesCompanyIdRoute
   '/employer/about': typeof EmployerAboutRoute
   '/employer/advertisement': typeof EmployerAdvertisementRoute
+  '/employer/analytics': typeof EmployerAnalyticsRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/dashboard': typeof EmployerDashboardRoute
+  '/employer/forms': typeof EmployerFormsRoute
   '/employer/interviews': typeof EmployerInterviewsRoute
+  '/employer/messages': typeof EmployerMessagesRoute
+  '/employer/notifications': typeof EmployerNotificationsRoute
   '/employer/onboarding': typeof EmployerOnboardingRoute
   '/employer/privacy': typeof EmployerPrivacyRoute
   '/employer/profile': typeof EmployerProfileRoute
   '/employer/release-notes': typeof EmployerReleaseNotesRoute
   '/employer/rewards': typeof EmployerRewardsRoute
+  '/employer/search-talent': typeof EmployerSearchTalentRoute
   '/employer/security': typeof EmployerSecurityRoute
+  '/employer/support': typeof EmployerSupportRoute
   '/employer/team': typeof EmployerTeamRoute
   '/employer/terms': typeof EmployerTermsRoute
   '/employer/welcome': typeof EmployerWelcomeRoute
@@ -420,6 +507,8 @@ export interface FileRoutesByFullPath {
   '/jobseeker/applications': typeof JobseekerApplicationsRoute
   '/jobseeker/cover-letters': typeof JobseekerCoverLettersRoute
   '/jobseeker/dashboard': typeof JobseekerDashboardRoute
+  '/jobseeker/messages': typeof JobseekerMessagesRoute
+  '/jobseeker/notifications': typeof JobseekerNotificationsRoute
   '/jobseeker/onboarding': typeof JobseekerOnboardingRoute
   '/jobseeker/privacy': typeof JobseekerPrivacyRoute
   '/jobseeker/profile': typeof JobseekerProfileRoute
@@ -432,6 +521,8 @@ export interface FileRoutesByFullPath {
   '/jobseeker/terms': typeof JobseekerTermsRoute
   '/superadmin/admins': typeof SuperadminAdminsRoute
   '/superadmin/ai-usage': typeof SuperadminAiUsageRoute
+  '/superadmin/applications': typeof SuperadminApplicationsRoute
+  '/superadmin/audit-logs': typeof SuperadminAuditLogsRoute
   '/superadmin/company-ads': typeof SuperadminCompanyAdsRoute
   '/superadmin/dashboard': typeof SuperadminDashboardRoute
   '/superadmin/employers': typeof SuperadminEmployersRoute
@@ -440,6 +531,7 @@ export interface FileRoutesByFullPath {
   '/superadmin/jobseekers': typeof SuperadminJobseekersRoute
   '/superadmin/matching': typeof SuperadminMatchingRoute
   '/superadmin/themes': typeof SuperadminThemesRoute
+  '/superadmin/users': typeof SuperadminUsersRoute
   '/superadmin/welcome-popup': typeof SuperadminWelcomePopupRoute
   '/companies/': typeof CompaniesIndexRoute
   '/employer/': typeof EmployerIndexRoute
@@ -459,23 +551,31 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/interviewer': typeof InterviewerRoute
   '/privacy': typeof PrivacyRoute
   '/release-notes': typeof ReleaseNotesRoute
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
+  '/accept-panel-invite/$invitationId': typeof AcceptPanelInviteInvitationIdRoute
   '/companies/$companyId': typeof CompaniesCompanyIdRoute
   '/employer/about': typeof EmployerAboutRoute
   '/employer/advertisement': typeof EmployerAdvertisementRoute
+  '/employer/analytics': typeof EmployerAnalyticsRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/dashboard': typeof EmployerDashboardRoute
+  '/employer/forms': typeof EmployerFormsRoute
   '/employer/interviews': typeof EmployerInterviewsRoute
+  '/employer/messages': typeof EmployerMessagesRoute
+  '/employer/notifications': typeof EmployerNotificationsRoute
   '/employer/onboarding': typeof EmployerOnboardingRoute
   '/employer/privacy': typeof EmployerPrivacyRoute
   '/employer/profile': typeof EmployerProfileRoute
   '/employer/release-notes': typeof EmployerReleaseNotesRoute
   '/employer/rewards': typeof EmployerRewardsRoute
+  '/employer/search-talent': typeof EmployerSearchTalentRoute
   '/employer/security': typeof EmployerSecurityRoute
+  '/employer/support': typeof EmployerSupportRoute
   '/employer/team': typeof EmployerTeamRoute
   '/employer/terms': typeof EmployerTermsRoute
   '/employer/welcome': typeof EmployerWelcomeRoute
@@ -484,6 +584,8 @@ export interface FileRoutesByTo {
   '/jobseeker/applications': typeof JobseekerApplicationsRoute
   '/jobseeker/cover-letters': typeof JobseekerCoverLettersRoute
   '/jobseeker/dashboard': typeof JobseekerDashboardRoute
+  '/jobseeker/messages': typeof JobseekerMessagesRoute
+  '/jobseeker/notifications': typeof JobseekerNotificationsRoute
   '/jobseeker/onboarding': typeof JobseekerOnboardingRoute
   '/jobseeker/privacy': typeof JobseekerPrivacyRoute
   '/jobseeker/profile': typeof JobseekerProfileRoute
@@ -496,6 +598,8 @@ export interface FileRoutesByTo {
   '/jobseeker/terms': typeof JobseekerTermsRoute
   '/superadmin/admins': typeof SuperadminAdminsRoute
   '/superadmin/ai-usage': typeof SuperadminAiUsageRoute
+  '/superadmin/applications': typeof SuperadminApplicationsRoute
+  '/superadmin/audit-logs': typeof SuperadminAuditLogsRoute
   '/superadmin/company-ads': typeof SuperadminCompanyAdsRoute
   '/superadmin/dashboard': typeof SuperadminDashboardRoute
   '/superadmin/employers': typeof SuperadminEmployersRoute
@@ -504,6 +608,7 @@ export interface FileRoutesByTo {
   '/superadmin/jobseekers': typeof SuperadminJobseekersRoute
   '/superadmin/matching': typeof SuperadminMatchingRoute
   '/superadmin/themes': typeof SuperadminThemesRoute
+  '/superadmin/users': typeof SuperadminUsersRoute
   '/superadmin/welcome-popup': typeof SuperadminWelcomePopupRoute
   '/companies': typeof CompaniesIndexRoute
   '/employer': typeof EmployerIndexRoute
@@ -525,23 +630,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/superadmin': typeof SuperadminRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/interviewer': typeof InterviewerRoute
   '/privacy': typeof PrivacyRoute
   '/release-notes': typeof ReleaseNotesRoute
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
+  '/accept-panel-invite/$invitationId': typeof AcceptPanelInviteInvitationIdRoute
   '/companies/$companyId': typeof CompaniesCompanyIdRoute
   '/employer/about': typeof EmployerAboutRoute
   '/employer/advertisement': typeof EmployerAdvertisementRoute
+  '/employer/analytics': typeof EmployerAnalyticsRoute
   '/employer/applicants': typeof EmployerApplicantsRoute
   '/employer/company': typeof EmployerCompanyRoute
   '/employer/dashboard': typeof EmployerDashboardRoute
+  '/employer/forms': typeof EmployerFormsRoute
   '/employer/interviews': typeof EmployerInterviewsRoute
+  '/employer/messages': typeof EmployerMessagesRoute
+  '/employer/notifications': typeof EmployerNotificationsRoute
   '/employer/onboarding': typeof EmployerOnboardingRoute
   '/employer/privacy': typeof EmployerPrivacyRoute
   '/employer/profile': typeof EmployerProfileRoute
   '/employer/release-notes': typeof EmployerReleaseNotesRoute
   '/employer/rewards': typeof EmployerRewardsRoute
+  '/employer/search-talent': typeof EmployerSearchTalentRoute
   '/employer/security': typeof EmployerSecurityRoute
+  '/employer/support': typeof EmployerSupportRoute
   '/employer/team': typeof EmployerTeamRoute
   '/employer/terms': typeof EmployerTermsRoute
   '/employer/welcome': typeof EmployerWelcomeRoute
@@ -550,6 +663,8 @@ export interface FileRoutesById {
   '/jobseeker/applications': typeof JobseekerApplicationsRoute
   '/jobseeker/cover-letters': typeof JobseekerCoverLettersRoute
   '/jobseeker/dashboard': typeof JobseekerDashboardRoute
+  '/jobseeker/messages': typeof JobseekerMessagesRoute
+  '/jobseeker/notifications': typeof JobseekerNotificationsRoute
   '/jobseeker/onboarding': typeof JobseekerOnboardingRoute
   '/jobseeker/privacy': typeof JobseekerPrivacyRoute
   '/jobseeker/profile': typeof JobseekerProfileRoute
@@ -562,6 +677,8 @@ export interface FileRoutesById {
   '/jobseeker/terms': typeof JobseekerTermsRoute
   '/superadmin/admins': typeof SuperadminAdminsRoute
   '/superadmin/ai-usage': typeof SuperadminAiUsageRoute
+  '/superadmin/applications': typeof SuperadminApplicationsRoute
+  '/superadmin/audit-logs': typeof SuperadminAuditLogsRoute
   '/superadmin/company-ads': typeof SuperadminCompanyAdsRoute
   '/superadmin/dashboard': typeof SuperadminDashboardRoute
   '/superadmin/employers': typeof SuperadminEmployersRoute
@@ -570,6 +687,7 @@ export interface FileRoutesById {
   '/superadmin/jobseekers': typeof SuperadminJobseekersRoute
   '/superadmin/matching': typeof SuperadminMatchingRoute
   '/superadmin/themes': typeof SuperadminThemesRoute
+  '/superadmin/users': typeof SuperadminUsersRoute
   '/superadmin/welcome-popup': typeof SuperadminWelcomePopupRoute
   '/companies/': typeof CompaniesIndexRoute
   '/employer/': typeof EmployerIndexRoute
@@ -592,23 +710,31 @@ export interface FileRouteTypes {
     | '/'
     | '/superadmin'
     | '/about'
+    | '/interviewer'
     | '/privacy'
     | '/release-notes'
     | '/security'
     | '/terms'
+    | '/accept-panel-invite/$invitationId'
     | '/companies/$companyId'
     | '/employer/about'
     | '/employer/advertisement'
+    | '/employer/analytics'
     | '/employer/applicants'
     | '/employer/company'
     | '/employer/dashboard'
+    | '/employer/forms'
     | '/employer/interviews'
+    | '/employer/messages'
+    | '/employer/notifications'
     | '/employer/onboarding'
     | '/employer/privacy'
     | '/employer/profile'
     | '/employer/release-notes'
     | '/employer/rewards'
+    | '/employer/search-talent'
     | '/employer/security'
+    | '/employer/support'
     | '/employer/team'
     | '/employer/terms'
     | '/employer/welcome'
@@ -617,6 +743,8 @@ export interface FileRouteTypes {
     | '/jobseeker/applications'
     | '/jobseeker/cover-letters'
     | '/jobseeker/dashboard'
+    | '/jobseeker/messages'
+    | '/jobseeker/notifications'
     | '/jobseeker/onboarding'
     | '/jobseeker/privacy'
     | '/jobseeker/profile'
@@ -629,6 +757,8 @@ export interface FileRouteTypes {
     | '/jobseeker/terms'
     | '/superadmin/admins'
     | '/superadmin/ai-usage'
+    | '/superadmin/applications'
+    | '/superadmin/audit-logs'
     | '/superadmin/company-ads'
     | '/superadmin/dashboard'
     | '/superadmin/employers'
@@ -637,6 +767,7 @@ export interface FileRouteTypes {
     | '/superadmin/jobseekers'
     | '/superadmin/matching'
     | '/superadmin/themes'
+    | '/superadmin/users'
     | '/superadmin/welcome-popup'
     | '/companies/'
     | '/employer/'
@@ -656,23 +787,31 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/interviewer'
     | '/privacy'
     | '/release-notes'
     | '/security'
     | '/terms'
+    | '/accept-panel-invite/$invitationId'
     | '/companies/$companyId'
     | '/employer/about'
     | '/employer/advertisement'
+    | '/employer/analytics'
     | '/employer/applicants'
     | '/employer/company'
     | '/employer/dashboard'
+    | '/employer/forms'
     | '/employer/interviews'
+    | '/employer/messages'
+    | '/employer/notifications'
     | '/employer/onboarding'
     | '/employer/privacy'
     | '/employer/profile'
     | '/employer/release-notes'
     | '/employer/rewards'
+    | '/employer/search-talent'
     | '/employer/security'
+    | '/employer/support'
     | '/employer/team'
     | '/employer/terms'
     | '/employer/welcome'
@@ -681,6 +820,8 @@ export interface FileRouteTypes {
     | '/jobseeker/applications'
     | '/jobseeker/cover-letters'
     | '/jobseeker/dashboard'
+    | '/jobseeker/messages'
+    | '/jobseeker/notifications'
     | '/jobseeker/onboarding'
     | '/jobseeker/privacy'
     | '/jobseeker/profile'
@@ -693,6 +834,8 @@ export interface FileRouteTypes {
     | '/jobseeker/terms'
     | '/superadmin/admins'
     | '/superadmin/ai-usage'
+    | '/superadmin/applications'
+    | '/superadmin/audit-logs'
     | '/superadmin/company-ads'
     | '/superadmin/dashboard'
     | '/superadmin/employers'
@@ -701,6 +844,7 @@ export interface FileRouteTypes {
     | '/superadmin/jobseekers'
     | '/superadmin/matching'
     | '/superadmin/themes'
+    | '/superadmin/users'
     | '/superadmin/welcome-popup'
     | '/companies'
     | '/employer'
@@ -721,23 +865,31 @@ export interface FileRouteTypes {
     | '/'
     | '/superadmin'
     | '/about'
+    | '/interviewer'
     | '/privacy'
     | '/release-notes'
     | '/security'
     | '/terms'
+    | '/accept-panel-invite/$invitationId'
     | '/companies/$companyId'
     | '/employer/about'
     | '/employer/advertisement'
+    | '/employer/analytics'
     | '/employer/applicants'
     | '/employer/company'
     | '/employer/dashboard'
+    | '/employer/forms'
     | '/employer/interviews'
+    | '/employer/messages'
+    | '/employer/notifications'
     | '/employer/onboarding'
     | '/employer/privacy'
     | '/employer/profile'
     | '/employer/release-notes'
     | '/employer/rewards'
+    | '/employer/search-talent'
     | '/employer/security'
+    | '/employer/support'
     | '/employer/team'
     | '/employer/terms'
     | '/employer/welcome'
@@ -746,6 +898,8 @@ export interface FileRouteTypes {
     | '/jobseeker/applications'
     | '/jobseeker/cover-letters'
     | '/jobseeker/dashboard'
+    | '/jobseeker/messages'
+    | '/jobseeker/notifications'
     | '/jobseeker/onboarding'
     | '/jobseeker/privacy'
     | '/jobseeker/profile'
@@ -758,6 +912,8 @@ export interface FileRouteTypes {
     | '/jobseeker/terms'
     | '/superadmin/admins'
     | '/superadmin/ai-usage'
+    | '/superadmin/applications'
+    | '/superadmin/audit-logs'
     | '/superadmin/company-ads'
     | '/superadmin/dashboard'
     | '/superadmin/employers'
@@ -766,6 +922,7 @@ export interface FileRouteTypes {
     | '/superadmin/jobseekers'
     | '/superadmin/matching'
     | '/superadmin/themes'
+    | '/superadmin/users'
     | '/superadmin/welcome-popup'
     | '/companies/'
     | '/employer/'
@@ -787,23 +944,31 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SuperadminRouteRoute: typeof SuperadminRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  InterviewerRoute: typeof InterviewerRoute
   PrivacyRoute: typeof PrivacyRoute
   ReleaseNotesRoute: typeof ReleaseNotesRoute
   SecurityRoute: typeof SecurityRoute
   TermsRoute: typeof TermsRoute
+  AcceptPanelInviteInvitationIdRoute: typeof AcceptPanelInviteInvitationIdRoute
   CompaniesCompanyIdRoute: typeof CompaniesCompanyIdRoute
   EmployerAboutRoute: typeof EmployerAboutRoute
   EmployerAdvertisementRoute: typeof EmployerAdvertisementRoute
+  EmployerAnalyticsRoute: typeof EmployerAnalyticsRoute
   EmployerApplicantsRoute: typeof EmployerApplicantsRoute
   EmployerCompanyRoute: typeof EmployerCompanyRoute
   EmployerDashboardRoute: typeof EmployerDashboardRoute
+  EmployerFormsRoute: typeof EmployerFormsRoute
   EmployerInterviewsRoute: typeof EmployerInterviewsRoute
+  EmployerMessagesRoute: typeof EmployerMessagesRoute
+  EmployerNotificationsRoute: typeof EmployerNotificationsRoute
   EmployerOnboardingRoute: typeof EmployerOnboardingRoute
   EmployerPrivacyRoute: typeof EmployerPrivacyRoute
   EmployerProfileRoute: typeof EmployerProfileRoute
   EmployerReleaseNotesRoute: typeof EmployerReleaseNotesRoute
   EmployerRewardsRoute: typeof EmployerRewardsRoute
+  EmployerSearchTalentRoute: typeof EmployerSearchTalentRoute
   EmployerSecurityRoute: typeof EmployerSecurityRoute
+  EmployerSupportRoute: typeof EmployerSupportRoute
   EmployerTeamRoute: typeof EmployerTeamRoute
   EmployerTermsRoute: typeof EmployerTermsRoute
   EmployerWelcomeRoute: typeof EmployerWelcomeRoute
@@ -812,6 +977,8 @@ export interface RootRouteChildren {
   JobseekerApplicationsRoute: typeof JobseekerApplicationsRoute
   JobseekerCoverLettersRoute: typeof JobseekerCoverLettersRoute
   JobseekerDashboardRoute: typeof JobseekerDashboardRoute
+  JobseekerMessagesRoute: typeof JobseekerMessagesRoute
+  JobseekerNotificationsRoute: typeof JobseekerNotificationsRoute
   JobseekerOnboardingRoute: typeof JobseekerOnboardingRoute
   JobseekerPrivacyRoute: typeof JobseekerPrivacyRoute
   JobseekerProfileRoute: typeof JobseekerProfileRoute
@@ -850,6 +1017,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interviewer': {
+      id: '/interviewer'
+      path: '/interviewer'
+      fullPath: '/interviewer'
+      preLoaderRoute: typeof InterviewerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -883,6 +1057,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accept-panel-invite/$invitationId': {
+      id: '/accept-panel-invite/$invitationId'
+      path: '/accept-panel-invite/$invitationId'
+      fullPath: '/accept-panel-invite/$invitationId'
+      preLoaderRoute: typeof AcceptPanelInviteInvitationIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/companies/': {
@@ -920,6 +1101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerAdvertisementRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/employer/analytics': {
+      id: '/employer/analytics'
+      path: '/employer/analytics'
+      fullPath: '/employer/analytics'
+      preLoaderRoute: typeof EmployerAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/employer/applicants': {
       id: '/employer/applicants'
       path: '/employer/applicants'
@@ -941,11 +1129,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/employer/forms': {
+      id: '/employer/forms'
+      path: '/employer/forms'
+      fullPath: '/employer/forms'
+      preLoaderRoute: typeof EmployerFormsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/employer/interviews': {
       id: '/employer/interviews'
       path: '/employer/interviews'
       fullPath: '/employer/interviews'
       preLoaderRoute: typeof EmployerInterviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employer/messages': {
+      id: '/employer/messages'
+      path: '/employer/messages'
+      fullPath: '/employer/messages'
+      preLoaderRoute: typeof EmployerMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employer/notifications': {
+      id: '/employer/notifications'
+      path: '/employer/notifications'
+      fullPath: '/employer/notifications'
+      preLoaderRoute: typeof EmployerNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/employer/onboarding': {
@@ -983,11 +1192,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerRewardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/employer/search-talent': {
+      id: '/employer/search-talent'
+      path: '/employer/search-talent'
+      fullPath: '/employer/search-talent'
+      preLoaderRoute: typeof EmployerSearchTalentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/employer/security': {
       id: '/employer/security'
       path: '/employer/security'
       fullPath: '/employer/security'
       preLoaderRoute: typeof EmployerSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employer/support': {
+      id: '/employer/support'
+      path: '/employer/support'
+      fullPath: '/employer/support'
+      preLoaderRoute: typeof EmployerSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/employer/team': {
@@ -1051,6 +1274,20 @@ declare module '@tanstack/react-router' {
       path: '/jobseeker/dashboard'
       fullPath: '/jobseeker/dashboard'
       preLoaderRoute: typeof JobseekerDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/messages': {
+      id: '/jobseeker/messages'
+      path: '/jobseeker/messages'
+      fullPath: '/jobseeker/messages'
+      preLoaderRoute: typeof JobseekerMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobseeker/notifications': {
+      id: '/jobseeker/notifications'
+      path: '/jobseeker/notifications'
+      fullPath: '/jobseeker/notifications'
+      preLoaderRoute: typeof JobseekerNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobseeker/onboarding': {
@@ -1144,6 +1381,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuperadminAiUsageRouteImport
       parentRoute: typeof SuperadminRouteRoute
     }
+    '/superadmin/applications': {
+      id: '/superadmin/applications'
+      path: '/applications'
+      fullPath: '/superadmin/applications'
+      preLoaderRoute: typeof SuperadminApplicationsRouteImport
+      parentRoute: typeof SuperadminRouteRoute
+    }
+    '/superadmin/audit-logs': {
+      id: '/superadmin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/superadmin/audit-logs'
+      preLoaderRoute: typeof SuperadminAuditLogsRouteImport
+      parentRoute: typeof SuperadminRouteRoute
+    }
     '/superadmin/company-ads': {
       id: '/superadmin/company-ads'
       path: '/company-ads'
@@ -1198,6 +1449,13 @@ declare module '@tanstack/react-router' {
       path: '/themes'
       fullPath: '/superadmin/themes'
       preLoaderRoute: typeof SuperadminThemesRouteImport
+      parentRoute: typeof SuperadminRouteRoute
+    }
+    '/superadmin/users': {
+      id: '/superadmin/users'
+      path: '/users'
+      fullPath: '/superadmin/users'
+      preLoaderRoute: typeof SuperadminUsersRouteImport
       parentRoute: typeof SuperadminRouteRoute
     }
     '/superadmin/welcome-popup': {
@@ -1283,6 +1541,8 @@ declare module '@tanstack/react-router' {
 interface SuperadminRouteRouteChildren {
   SuperadminAdminsRoute: typeof SuperadminAdminsRoute
   SuperadminAiUsageRoute: typeof SuperadminAiUsageRoute
+  SuperadminApplicationsRoute: typeof SuperadminApplicationsRoute
+  SuperadminAuditLogsRoute: typeof SuperadminAuditLogsRoute
   SuperadminCompanyAdsRoute: typeof SuperadminCompanyAdsRoute
   SuperadminDashboardRoute: typeof SuperadminDashboardRoute
   SuperadminEmployersRoute: typeof SuperadminEmployersRoute
@@ -1291,6 +1551,7 @@ interface SuperadminRouteRouteChildren {
   SuperadminJobseekersRoute: typeof SuperadminJobseekersRoute
   SuperadminMatchingRoute: typeof SuperadminMatchingRoute
   SuperadminThemesRoute: typeof SuperadminThemesRoute
+  SuperadminUsersRoute: typeof SuperadminUsersRoute
   SuperadminWelcomePopupRoute: typeof SuperadminWelcomePopupRoute
   SuperadminIndexRoute: typeof SuperadminIndexRoute
   SuperadminCampaignsIdRoute: typeof SuperadminCampaignsIdRoute
@@ -1301,6 +1562,8 @@ interface SuperadminRouteRouteChildren {
 const SuperadminRouteRouteChildren: SuperadminRouteRouteChildren = {
   SuperadminAdminsRoute: SuperadminAdminsRoute,
   SuperadminAiUsageRoute: SuperadminAiUsageRoute,
+  SuperadminApplicationsRoute: SuperadminApplicationsRoute,
+  SuperadminAuditLogsRoute: SuperadminAuditLogsRoute,
   SuperadminCompanyAdsRoute: SuperadminCompanyAdsRoute,
   SuperadminDashboardRoute: SuperadminDashboardRoute,
   SuperadminEmployersRoute: SuperadminEmployersRoute,
@@ -1309,6 +1572,7 @@ const SuperadminRouteRouteChildren: SuperadminRouteRouteChildren = {
   SuperadminJobseekersRoute: SuperadminJobseekersRoute,
   SuperadminMatchingRoute: SuperadminMatchingRoute,
   SuperadminThemesRoute: SuperadminThemesRoute,
+  SuperadminUsersRoute: SuperadminUsersRoute,
   SuperadminWelcomePopupRoute: SuperadminWelcomePopupRoute,
   SuperadminIndexRoute: SuperadminIndexRoute,
   SuperadminCampaignsIdRoute: SuperadminCampaignsIdRoute,
@@ -1324,23 +1588,31 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SuperadminRouteRoute: SuperadminRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  InterviewerRoute: InterviewerRoute,
   PrivacyRoute: PrivacyRoute,
   ReleaseNotesRoute: ReleaseNotesRoute,
   SecurityRoute: SecurityRoute,
   TermsRoute: TermsRoute,
+  AcceptPanelInviteInvitationIdRoute: AcceptPanelInviteInvitationIdRoute,
   CompaniesCompanyIdRoute: CompaniesCompanyIdRoute,
   EmployerAboutRoute: EmployerAboutRoute,
   EmployerAdvertisementRoute: EmployerAdvertisementRoute,
+  EmployerAnalyticsRoute: EmployerAnalyticsRoute,
   EmployerApplicantsRoute: EmployerApplicantsRoute,
   EmployerCompanyRoute: EmployerCompanyRoute,
   EmployerDashboardRoute: EmployerDashboardRoute,
+  EmployerFormsRoute: EmployerFormsRoute,
   EmployerInterviewsRoute: EmployerInterviewsRoute,
+  EmployerMessagesRoute: EmployerMessagesRoute,
+  EmployerNotificationsRoute: EmployerNotificationsRoute,
   EmployerOnboardingRoute: EmployerOnboardingRoute,
   EmployerPrivacyRoute: EmployerPrivacyRoute,
   EmployerProfileRoute: EmployerProfileRoute,
   EmployerReleaseNotesRoute: EmployerReleaseNotesRoute,
   EmployerRewardsRoute: EmployerRewardsRoute,
+  EmployerSearchTalentRoute: EmployerSearchTalentRoute,
   EmployerSecurityRoute: EmployerSecurityRoute,
+  EmployerSupportRoute: EmployerSupportRoute,
   EmployerTeamRoute: EmployerTeamRoute,
   EmployerTermsRoute: EmployerTermsRoute,
   EmployerWelcomeRoute: EmployerWelcomeRoute,
@@ -1349,6 +1621,8 @@ const rootRouteChildren: RootRouteChildren = {
   JobseekerApplicationsRoute: JobseekerApplicationsRoute,
   JobseekerCoverLettersRoute: JobseekerCoverLettersRoute,
   JobseekerDashboardRoute: JobseekerDashboardRoute,
+  JobseekerMessagesRoute: JobseekerMessagesRoute,
+  JobseekerNotificationsRoute: JobseekerNotificationsRoute,
   JobseekerOnboardingRoute: JobseekerOnboardingRoute,
   JobseekerPrivacyRoute: JobseekerPrivacyRoute,
   JobseekerProfileRoute: JobseekerProfileRoute,

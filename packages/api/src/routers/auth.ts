@@ -11,6 +11,7 @@ import {
 import { loadMemberships, pickMembership } from "../lib/employer/memberships";
 import { fileUrl } from "../lib/uploads";
 import { type TeamRole, toTeamRole } from "../shared/team-roles";
+import { queueAdminEmail } from "../lib/email/outbox";
 
 // biome-ignore lint: context.db is driver-specific (D1 vs bun-sqlite); both
 // satisfy the same drizzle query shape at runtime, so this stays loosely
@@ -29,13 +30,13 @@ export const authRouter = {
 		.handler(async ({ input, context }) => {
 			const db = context.db as AnyDb;
 			const [existing] = await db
-				.select({ id: user.id, deletedAt: user.deletedAt })
+				.select({ id: user.id, deletedAt: user.deletedAt, banned: user.banned })
 				.from(user)
 				.where(eq(user.email, input.email.trim().toLowerCase()))
 				.limit(1);
 			// v1 refuses deleted accounts at sign-in ("This account has been
 			// deleted."); the modal shows that before sending a code.
-			return { exists: Boolean(existing), deleted: Boolean(existing?.deletedAt) };
+			return { exists: Boolean(existing), deleted: Boolean(existing?.deletedAt), banned: Boolean(existing?.banned) };
 		}),
 
 	// The redesign's /api/auth/me: what the navbar shows for the signed-in
@@ -142,6 +143,10 @@ export const authRouter = {
 				status: "pending",
 				reason: input.reason ?? null,
 			});
+			// v1's admin alert, when it's a platform admin's to approve.
+			if (path.requiredApproverRole === "superadmin") {
+				await queueAdminEmail(db, "admin_deletion_request", { name: context.session.user.name || context.session.user.email }, "/superadmin/employers");
+			}
 			return {
 				status: "pending" as const,
 				requestId,

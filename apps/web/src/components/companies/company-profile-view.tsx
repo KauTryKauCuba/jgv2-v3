@@ -13,6 +13,7 @@ import { BadgeMedal } from "./badge-medal";
 import { CompanyBanner } from "./company-banner";
 import { CompanyLogo } from "./company-logo";
 import { ResponsivenessBadge } from "./responsiveness-badge";
+import { SaveCompanyButton, useSavedCompanyIds } from "./save-company-button";
 import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 
@@ -48,6 +49,7 @@ export function CompanyProfileView({ company }: { company: PublicCompany }) {
     meta: { suppressErrorToast: true },
   });
   const isJobseeker = !!status?.jobseekerProfile;
+  const savedIds = useSavedCompanyIds(isJobseeker);
   const accentText = "text-brand-teal-dark";
   const badges = earnedBadges(company.badgeKeys as BadgeKey[]);
   const industryDetail =
@@ -93,14 +95,26 @@ export function CompanyProfileView({ company }: { company: PublicCompany }) {
                     >
                       <CompanyLogo url={company.logoUrl} size={72} verified={company.ssmVerified} />
                     </div>
-                    <div className="min-w-0 pt-[12px]">
-                      <h1
-                        data-db="organization.legalName"
-                        className="text-xl font-semibold text-[#141B2E]"
-                        style={{ lineHeight: 1.15, letterSpacing: "-0.02em" }}
-                      >
-                        {company.companyName}
-                      </h1>
+                    <div className="min-w-0 flex-1 pt-[12px]">
+                      <div className="flex items-start justify-between gap-[10px]">
+                        <h1
+                          data-db="organization.legalName"
+                          className="text-xl font-semibold text-[#141B2E]"
+                          style={{ lineHeight: 1.15, letterSpacing: "-0.02em" }}
+                        >
+                          {company.companyName}
+                        </h1>
+                        {/* Jobseekers can save the company (the Saved page's companies list). */}
+                        {savedIds && (
+                          <SaveCompanyButton
+                            key={String(savedIds.has(company.id))}
+                            companyId={company.id}
+                            initialSaved={savedIds.has(company.id)}
+                            variant="pill"
+                            className="shrink-0"
+                          />
+                        )}
+                      </div>
                       <div className="mt-[8px] flex flex-wrap gap-[6px]">
                         {facts.map((fact) => (
                           <span key={fact.text} data-db={fact.db} className="rounded-full bg-[#F1F4F8] px-[9px] py-[3px] text-xs text-[#4B5468]">
@@ -332,7 +346,7 @@ export function CompanyProfileView({ company }: { company: PublicCompany }) {
                         </div>
                       )}
                       {company.phone && (
-                        <div className="min-w-0" data-db="organization.phone">
+                        <div className="min-w-0" data-db="organization.phoneNumber">
                           <p className="text-xs text-[#9AA3B2]">{t("companies.profile.phone")}</p>
                           <a
                             href={`tel:${company.phone.replace(/[^\d+]/g, "")}`}

@@ -1,8 +1,8 @@
 import { member, organization, organizationAddress, organizationBadge } from "@jobgiga-app/db/schema/auth";
-import { CANDIDATE_RESPONSE, INTERVIEW_RESULT, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
-import { application, applicationFeedback, applicationStages, job, JOB_STATUS } from "@jobgiga-app/db/schema/jobs";
+import { CANDIDATE_RESPONSE, INTERVIEW_RESULT, interviewPanel, interviews, OUTSIDE_PANEL_ROLE } from "@jobgiga-app/db/schema/interviews";
+import { application, applicationStages, job, JOB_STATUS } from "@jobgiga-app/db/schema/jobs";
 import { ORPCError } from "@orpc/server";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { protectedProcedure } from "../index";
 import { buildApplicantExport, EXPORT_MAX_APPLICATIONS } from "../lib/applicants/export";
@@ -33,11 +33,11 @@ import {
 } from "../shared/application-status";
 import type { EmployerAddress } from "../shared/employer-profile";
 import {
-	EVALUATION_CRITERIA,
-	isPanelEvaluationComplete,
 	summarizeEvaluations,
 } from "../shared/interview-evaluation";
 import { sendStatusNotifications } from "../lib/notifications/application-events";
+import { parseApplicationForm } from "../shared/application-form";
+import { saveEvaluation, validateScorecard } from "../lib/applicants/save-evaluation";
 
 // The redesign's employer applicant routes (api/employer/applications/*,
 // applicants/export, the Applicants and posting pages' loaders) on v1's
@@ -62,10 +62,9 @@ const SETTABLE_STATUSES = [
 	"rejected",
 	"withdrawn",
 ] as const;
-const RECOMMENDATIONS = ["strong_hire", "hire", "no_hire", "strong_no_hire"] as const;
 const UNDO_WINDOW_MS = 2 * 60 * 1000;
 // v1's live-and-after statuses: the ones that can have real applicants.
-const POSTING_PAGE_STATUSES: string[] = [JOB_STATUS.PUBLISHED, JOB_STATUS.FILLED, JOB_STATUS.CLOSED, JOB_STATUS.FLAGGED];
+const POSTING_PAGE_STATUSES: string[] = [JOB_STATUS.PUBLISHED, JOB_STATUS.FILLED, JOB_STATUS.CLOSED, JOB_STATUS.EXPIRED, JOB_STATUS.FLAGGED];
 
 function bad(message: string): never {
 	throw new ORPCError("BAD_REQUEST", { message });
@@ -280,7 +279,13 @@ export const applicationEmployerProcedures = {
 		await assertCanView(db, access, app.jobId, input.id);
 		const profile = await loadApplicantProfile(db, context.origin, app.userId);
 		if (!profile) notFound();
-		return { profile };
+		// v1's Job Application Form, once the applicant has sent it.
+		const [formRow] = (await db
+			.select({ data: application.applicationFormData })
+			.from(application)
+			.where(eq(application.id, input.id))
+			.limit(1)) as { data: string | null }[];
+		return { profile, applicationForm: parseApplicationForm(formRow?.data) };
 	}),
 
 	// The redesign's PATCH /api/employer/applications/<id>: move an applicant
@@ -321,7 +326,20 @@ export const applicationEmployerProcedures = {
 				if (Number.isNaN(Date.parse(d.scheduledAt))) bad("Invalid interview details.");
 				if (d.mode === "onsite" && !nonEmpty(d.location)) bad("Invalid interview details.");
 				if (d.mode === "online" && !nonEmpty(d.meetingLink)) bad("Invalid interview details.");
-				const panel = [...new Set((d.interviewerUserIds ?? []).map((i) => i.trim()).filter(Boolean))];
+				// Outside interviewers stay on their interview by themselves
+				// (routers/outside-interviewers.ts) — not picked from the team here.
+				const outsiders = new Set(
+					(
+						(await db
+							.select({ userId: interviewPanel.interviewerId })
+							.from(interviewPanel)
+							.innerJoin(interviews, eq(interviews.id, interviewPanel.interviewId))
+							.where(and(eq(interviews.applicationId, input.id), eq(interviewPanel.role, OUTSIDE_PANEL_ROLE)))) as AnyDb[]
+					).map((r) => r.userId as string),
+				);
+				const panel = [...new Set((d.interviewerUserIds ?? []).map((i) => i.trim()).filter(Boolean))].filter(
+					(id) => !outsiders.has(id),
+				);
 				if (panel.length > 0) {
 					const active = new Set(
 						(
@@ -417,7 +435,12 @@ export const applicationEmployerProcedures = {
 					const interviewId = latest && latest.details.round === details.round ? latest.interviewId : crypto.randomUUID();
 					if (interviewId === latest?.interviewId) {
 						queries.push(db.update(interviews).set(values).where(eq(interviews.id, interviewId)));
-						queries.push(db.delete(interviewPanel).where(eq(interviewPanel.interviewId, interviewId)));
+						// Rescheduling keeps the outside interviewers invited to it.
+						queries.push(
+							db
+								.delete(interviewPanel)
+								.where(and(eq(interviewPanel.interviewId, interviewId), ne(interviewPanel.role, OUTSIDE_PANEL_ROLE))),
+						);
 					} else {
 						queries.push(
 							db.insert(interviews).values({
@@ -527,15 +550,7 @@ export const applicationEmployerProcedures = {
 			const db = context.db as AnyDb;
 			const userId = context.session.user.id;
 			const access = await requireCompany(db, userId, context.activeOrganizationId);
-			const scores: Record<string, number> = {};
-			for (const [key, raw] of Object.entries(input.scores)) {
-				if (!(EVALUATION_CRITERIA as readonly string[]).includes(key) || !Number.isInteger(raw) || raw < 1 || raw > 5) {
-					bad("Invalid scores.");
-				}
-				scores[key] = raw;
-			}
-			if (Object.keys(scores).length === 0) bad("Invalid scores.");
-			if (!(RECOMMENDATIONS as readonly string[]).includes(input.recommendation)) bad("Invalid recommendation.");
+			const scores = validateScorecard(input);
 
 			const app = await loadOwnApplication(db, access.organizationId, input.id);
 			await assertCanView(db, access, app.jobId, input.id);
@@ -545,45 +560,17 @@ export const applicationEmployerProcedures = {
 			if (panel.length > 0 && !panel.includes(userId) && access.accessLevel !== "owner") {
 				throw new ORPCError("FORBIDDEN", { message: "Only interviewers on this panel (or an Owner) can evaluate this candidate." });
 			}
-
-			const values = Object.values(scores);
-			const notes = input.notes?.trim() || null;
-			const row = {
+			return saveEvaluation(db, {
+				organizationId: access.organizationId,
+				applicationId: input.id,
+				v1Status: app.status,
 				round: latest.details.round,
+				panel,
+				userId,
 				scores,
 				recommendation: input.recommendation,
-				comment: notes,
-				// v1's 1–5 rating: the scorecard's average, rounded.
-				rating: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
-			};
-			await db
-				.insert(applicationFeedback)
-				.values({ id: crypto.randomUUID(), applicationId: input.id, panelistId: userId, ...row })
-				.onConflictDoUpdate({
-					target: [applicationFeedback.applicationId, applicationFeedback.panelistId],
-					set: { ...row, updatedAt: sqliteNow() },
-				});
-
-			const evaluations =
-				(await loadPanelEvaluations(db, access.organizationId, new Map([[input.id, latest.details.round]]))).get(input.id) ?? [];
-			let status = toPipelineStatus(app.status);
-			// Only from "evaluation" itself, once every panelist has scored.
-			if (status === "evaluation" && isPanelEvaluationComplete(panel, evaluations)) {
-				const now = sqliteNow();
-				await db.batch([
-					db.update(application).set({ status: toV1ApplicationStatus("evaluated"), updatedAt: now }).where(eq(application.id, input.id)),
-					db.insert(applicationStages).values({
-						id: crypto.randomUUID(),
-						applicationId: input.id,
-						stageName: toV1ApplicationStatus("evaluated"),
-						status: "completed",
-						createdAt: now,
-						updatedAt: now,
-					}),
-				]);
-				status = "evaluated";
-			}
-			return { evaluations, evaluation: summarizeEvaluations(evaluations), status };
+				notes: input.notes,
+			});
 		}),
 
 	// The redesign's POST /api/employer/applications/<id>/evaluation: an

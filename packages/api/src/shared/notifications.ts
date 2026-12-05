@@ -22,9 +22,23 @@ export const NOTIFICATION_TEXT_EN = {
 	interview_accepted: { title: "{{applicant}} accepted the interview", body: "{{job}}" },
 	interview_declined: { title: "{{applicant}} declined the interview", body: "{{job}}" },
 	interview_reschedule: { title: "{{applicant}} asked to reschedule the interview", body: "{{job}}" },
+	application_form_submitted: { title: "{{applicant}} sent their job application form", body: "{{job}}" },
+	chat_message_from_jobseeker: { title: "New message from {{sender}}", body: "Open Messages to reply." },
 	ai_interview_ready: {
 		title: "AI interview report ready: {{applicant}}",
 		body: "{{applicant}} finished the AI interview for {{job}}. See how well they know the job.",
+	},
+	evaluation_submitted: { title: "{{interviewer}} submitted their evaluation", body: "{{applicant}} · {{job}}" },
+	screening_reminder: {
+		title: "Screening reminder: {{applicant}}",
+		body: "Their application for {{job}} has waited {{days}} business days. Please screen it — applications are closed automatically after {{limit}} business days.",
+	},
+	job_approved: { title: "Your job is live: {{job}}", body: "It was approved and jobseekers can now see and apply." },
+	job_rejected: { title: "Your job needs changes: {{job}}", body: "{{reason}} Edit it and submit it again." },
+	job_expired: { title: "Your job has expired: {{job}}", body: "It passed its closing date, so jobseekers can no longer see it or apply. Repost it from Manage Job." },
+	certificate_reminder: {
+		title: "Upload your business certificate",
+		body: "Upload {{company}}'s business certificate (SSM/ROS) in Company Profile so JobGiga can verify your company.",
 	},
 	hiring_manager_assigned: {
 		title: "You're the hiring manager for {{job}}",
@@ -35,6 +49,8 @@ export const NOTIFICATION_TEXT_EN = {
 		title: "Your business is verified",
 		body: "{{company}}'s SSM document has been verified — a verified badge now shows on your logo.",
 	},
+	company_suspended: { title: "Your company has been suspended", body: "{{reason}} Its jobs are hidden and it can't post new ones. Contact JobGiga support." },
+	company_reactivated: { title: "Your company is active again", body: "Its jobs and company page are visible again." },
 	ssm_rejected: { title: "Your SSM document needs another look", body: "{{reason}}" },
 	company_ad_approved: { title: "Your advertisement is approved", body: "It goes live on {{startDate}} and runs until {{lastDate}}." },
 	company_ad_rejected: { title: "Your advertisement needs changes", body: "{{reason}} You can edit it and submit it again." },
@@ -75,6 +91,10 @@ export const NOTIFICATION_TEXT_EN = {
 		title: "Update on {{job}}",
 		body: "{{company}} has decided not to move forward this time. Keep going — new jobs are posted every day.",
 	},
+	application_auto_rejected: {
+		title: "Update on {{job}}",
+		body: "{{company}} didn't review your application within {{limit}} business days, so it has been closed. You're welcome to apply again or try other jobs.",
+	},
 	ai_interview_invite: {
 		title: "{{company}} sent you an AI interview",
 		body: "Answer {{count}} short questions for {{job}} before {{deadlineDay}}.",
@@ -92,6 +112,9 @@ export const NOTIFICATION_TEXT_EN = {
 		body: "Employers you apply to can see it. Keep it fresh — you can re-record anytime.",
 	},
 	job_alert: { title: "New {{score}}% match: {{job}}", body: "{{company}}{{place}}" },
+	ic_verified: { title: "Your account is verified", body: "Employers now see an \"IC verified\" badge on your profile." },
+	ic_rejected: { title: "Your IC verification needs another look", body: "{{reason}} Open My Profile to submit it again." },
+	chat_message_from_employer: { title: "New message from {{company}}", body: "{{sender}} sent you a message. Open Messages to reply." },
 	// Both sides
 	superadmin_added: { title: "You've been given superadmin access", body: "Open the Superadmin panel from your account menu." },
 	campaign_reward_ready: { title: "Your reward is ready 🎉", body: "Your {{reward}} is ready. Open My Rewards to see your code." },

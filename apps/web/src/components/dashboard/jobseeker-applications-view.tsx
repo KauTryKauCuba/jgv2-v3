@@ -8,6 +8,7 @@ import { APPLICATION_STATUS_COLOR, relativeTimeAgo, statusLabel } from "@/lib/da
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { orpc } from "@/utils/orpc";
 import { AiInterviewApplicationCard } from "@/components/video-interviews/ai-interview-application-card";
+import { ApplicationFormFill } from "@/components/application-form/application-form-fill";
 import { ApplicationTracker } from "./application-tracker";
 import { InterviewCountdown } from "./interview-countdown";
 import { JobseekerDashboardShell } from "./jobseeker-dashboard-shell";
@@ -49,6 +50,8 @@ export function JobseekerApplicationsView() {
   const [now] = useState(() => Date.now());
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [responseError, setResponseError] = useState<string | null>(null);
+  // v1's Job Application Form, open for this application.
+  const [formFor, setFormFor] = useState<string | null>(null);
 
   const rows = applicationsQuery.data ?? [];
   const locale = i18n.resolvedLanguage === "ms" ? "ms-MY" : "en-US";
@@ -177,17 +180,18 @@ export function JobseekerApplicationsView() {
                       >
                         <div className="flex flex-col gap-[8px] sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm text-[#141B2E]">{posting.title}</p>
-                            <p className="mt-[2px] text-xs text-[#4B5468]">
+                            <p data-db="job.title" className="truncate text-sm text-[#141B2E]">{posting.title}</p>
+                            <p data-db="job.company" className="mt-[2px] text-xs text-[#4B5468]">
                               {companyName} · {posting.location || t("dashboard.locationNotSet")}
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-[10px]">
-                            <span className="text-xs text-[#9AA3B2]">
+                            <span data-db="application.appliedAt" className="text-xs text-[#9AA3B2]">
                               {t("dashboard.jobseeker.applied", { when: relativeTimeAgo(t, application.appliedAt) })}
                             </span>
                             <span
                               data-testid="application-status"
+                              data-db="application.status"
                               className={`rounded-full px-[10px] py-[3px] text-xs ${color.bg} ${color.text}`}
                             >
                               {statusLabel(t, application.status)}
@@ -195,6 +199,7 @@ export function JobseekerApplicationsView() {
                           </div>
                         </div>
 
+                        <div data-db="application.stages">
                         <ApplicationTracker
                           status={application.status}
                           appliedAt={application.appliedAt}
@@ -203,13 +208,16 @@ export function JobseekerApplicationsView() {
                           responsiveness={responsiveness}
                           now={now}
                         />
+                        </div>
 
-                        <AiInterviewApplicationCard summary={aiInterviews[application.id]} companyName={companyName} />
+                        <div data-db="jobseeker.aiInterview">
+                          <AiInterviewApplicationCard summary={aiInterviews[application.id]} companyName={companyName} />
+                        </div>
 
                         {INTERVIEW_CARD_STATUSES.includes(application.status) && details && (
                           <div className="rounded-[12px] bg-[#F1ECFB] p-[12px]">
                             <div className="flex flex-wrap items-center justify-between gap-[6px]">
-                              <p className="flex items-center gap-[6px] text-xs text-[#7C5CD1]">
+                              <p data-db="interview.roundMode" className="flex items-center gap-[6px] text-xs text-[#7C5CD1]">
                                 <CalendarIcon className="h-[12px] w-[12px]" />
                                 {t("myApplications.interview.round", {
                                   round: details.round,
@@ -219,13 +227,14 @@ export function JobseekerApplicationsView() {
                               {responseStatus && responseColor && (
                                 <span
                                   data-testid="interview-response"
+                                  data-db="employer.interviews.response"
                                   className={`rounded-full px-[9px] py-[2px] text-xs ${responseColor.bg} ${responseColor.text}`}
                                 >
                                   {t(`applicants.interview.response.${responseStatus}`)}
                                 </span>
                               )}
                             </div>
-                            <p className="mt-[4px] text-xs text-[#4B5468]">
+                            <p data-db="interview.when" className="mt-[4px] text-xs text-[#4B5468]">
                               {new Date(details.scheduledAt).toLocaleString(locale, {
                                 weekday: "short",
                                 month: "short",
@@ -299,6 +308,33 @@ export function JobseekerApplicationsView() {
                             )}
                           </div>
                         )}
+
+                        {application.applicationForm !== "none" && (
+                          <div
+                            data-db="applicationForm.answers"
+                            className="flex flex-col gap-[8px] rounded-[12px] border border-[#F3E3B5] bg-[#FFF8E6] p-[12px] sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div>
+                              <p className="text-xs text-[#141B2E]">{t("applicationForm.title")}</p>
+                              <p className="text-xs text-[#4B5468]">
+                                {application.applicationForm === "submitted"
+                                  ? t("applicationForm.row.sent", { company: companyName })
+                                  : t("applicationForm.row.todo", { company: companyName })}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setFormFor(application.id)}
+                              className={`flex h-[30px] shrink-0 items-center justify-center rounded-full px-[14px] text-sm ${
+                                application.applicationForm === "submitted"
+                                  ? "border border-black/[0.1] text-[#141B2E] hover:bg-black/[0.03]"
+                                  : "bg-brand-gold-dark text-[#141B2E] hover:opacity-90"
+                              }`}
+                            >
+                              {application.applicationForm === "submitted" ? t("applicationForm.row.view") : t("applicationForm.row.fill")}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -308,6 +344,7 @@ export function JobseekerApplicationsView() {
           </div>
         </div>
       )}
+      {formFor && <ApplicationFormFill applicationId={formFor} onClose={() => setFormFor(null)} />}
     </JobseekerDashboardShell>
   );
 }

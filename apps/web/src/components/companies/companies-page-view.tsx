@@ -4,7 +4,9 @@ import { AnimatedRibbon } from "@/components/landing/animated-ribbon";
 import { CompanyHighlights, type HighlightCompany } from "@/components/landing/employer/company-highlights";
 import { Footer } from "@/components/landing/footer";
 import { Navbar } from "@/components/landing/navbar";
+import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
+import { useSavedCompanyIds } from "./save-company-button";
 import { CompanyDirectoryView } from "./company-directory-view";
 
 /**
@@ -19,6 +21,14 @@ export function CompaniesPageView() {
   // No toast if it fails — the curated showcase companies still fill the page.
   const { data } = useQuery({ ...orpc.companies.directory.queryOptions(), meta: { suppressErrorToast: true } });
   const companies = data?.companies ?? [];
+  // Signed-in jobseekers get a heart on each card (saved companies).
+  const { data: session } = authClient.useSession();
+  const { data: status } = useQuery({
+    ...orpc.onboarding.status.queryOptions(),
+    enabled: !!session,
+    meta: { suppressErrorToast: true },
+  });
+  const savedIds = useSavedCompanyIds(!!status?.jobseekerProfile);
   // The redesign's getEmployersWithPostings(6), ahead of the curated showcase companies.
   const highlightCompanies: HighlightCompany[] = data?.highlights ?? [];
 
@@ -40,7 +50,7 @@ export function CompaniesPageView() {
           </h1>
           <p className="mt-[6px] text-sm leading-[20px] text-[#4B5468]">{t("companies.directory.intro")}</p>
           <div className="mt-[24px]">
-            <CompanyDirectoryView companies={companies} />
+            <CompanyDirectoryView companies={companies} savedIds={savedIds} />
           </div>
         </div>
       </div>

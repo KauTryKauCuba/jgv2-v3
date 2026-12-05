@@ -127,17 +127,19 @@ function InterviewRow({
           <ApplicantAvatar url={applicant.applicantAvatarUrl} />
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-[6px] text-sm text-[#141B2E]">
-              <span className="truncate">{applicant.applicantName}</span>
-              <VideoPitchBadge pitch={applicant.videoPitch} />
+              <span data-db="onboarding.jobseeker.fullName" className="truncate">{applicant.applicantName}</span>
+              <span data-db="jobseeker.videoPitch" className="inline-flex">
+                <VideoPitchBadge pitch={applicant.videoPitch} />
+              </span>
             </p>
-            <p className="mt-[1px] truncate text-xs text-[#4B5468]">
+            <p data-db="onboarding.jobseeker.targetRole" className="mt-[1px] truncate text-xs text-[#4B5468]">
               {[applicant.applicantTargetRole, applicant.jobPostingTitle].filter(Boolean).join(" · ")}
             </p>
           </div>
         </div>
         <div className="flex items-center justify-between gap-[6px] pl-[48px] @[26rem]:shrink-0 @[26rem]:flex-col @[26rem]:items-end @[26rem]:pl-0">
           {responseStatus && responseColor && (
-            <span className={`whitespace-nowrap rounded-full px-[10px] py-[3px] text-xs ${responseColor.bg} ${responseColor.text}`}>
+            <span data-db="employer.interviews.response" className={`whitespace-nowrap rounded-full px-[10px] py-[3px] text-xs ${responseColor.bg} ${responseColor.text}`}>
               {t(`applicants.interview.response.${responseStatus}`)}
             </span>
           )}
@@ -146,11 +148,11 @@ function InterviewRow({
       </div>
       {details ? (
         <div className="flex w-full flex-wrap items-center gap-x-[10px] gap-y-[2px] rounded-[10px] bg-[#F1ECFB] px-[10px] py-[6px]">
-          <p className="flex shrink-0 items-center gap-[6px] text-xs text-[#7C5CD1]">
+          <p data-db="interview.roundMode" className="flex shrink-0 items-center gap-[6px] text-xs text-[#7C5CD1]">
             <CalendarIcon className="h-[12px] w-[12px]" />
             {t("interviews.roundMode", { round: details.round, mode: t(`dashboard.interviewModes.${details.mode}`) })}
           </p>
-          <p className="shrink-0 text-xs text-[#4B5468]">
+          <p data-db="interview.when" className="shrink-0 text-xs text-[#4B5468]">
             {new Date(details.scheduledAt).toLocaleString(locale, {
               weekday: "short",
               month: "short",

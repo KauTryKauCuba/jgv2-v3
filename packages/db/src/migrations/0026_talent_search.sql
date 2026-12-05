@@ -1,0 +1,1 @@
+ALTER TABLE `jobseeker_profile` ADD `discoverable` integer DEFAULT true NOT NULL;

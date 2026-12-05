@@ -9,7 +9,6 @@
 //
 // Not in v3 yet (left out):
 // - The "panel" variant (the same profile beside the JobGiga Assistant's chat).
-import { ageFromBirthYear } from "@jobgiga-app/api/shared/age";
 import type { EmployerAddress } from "@jobgiga-app/api/shared/employer-profile";
 import {
   averageScore,
@@ -20,8 +19,6 @@ import {
   type PanelEvaluation,
   RECOMMENDATION_COLOR,
 } from "@jobgiga-app/api/shared/interview-evaluation";
-import { formatSpokenLanguage } from "@jobgiga-app/api/shared/languages";
-import { formatWorkPlaces } from "@jobgiga-app/api/shared/work-locations";
 import { useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useEffect, useRef, useState } from "react";
@@ -30,7 +27,6 @@ import { InterviewCountdown } from "@/components/dashboard/interview-countdown";
 import { DatePicker } from "@/components/form/date-picker";
 import { PhoneVerifiedAvatarBadge } from "@/components/form/phone-verified-avatar-badge";
 import { TimePicker } from "@/components/form/time-picker";
-import { RichTextContent } from "@/components/jobs/rich-text-content";
 import { Dropdown } from "@/components/landing/dropdown";
 import { CheckIcon, ChevronDownIcon, FileIcon, PlusIcon, UserIcon, XIcon } from "@/components/landing/icons";
 import {
@@ -44,6 +40,10 @@ import { APPLICATION_STATUS_COLOR, relativeTimeAgo, statusLabel } from "@/lib/da
 import { orpc } from "@/utils/orpc";
 import { AiInterviewPanel } from "@/components/video-interviews/ai-interview-panel";
 import { VideoPitchPanel } from "@/components/video-interviews/video-pitch-panel";
+import { StartChatButton } from "@/components/chat/start-chat-button";
+import { OutsideInterviewersBox } from "@/components/outside-interviewers/outside-interviewers-box";
+import { ApplicationFormAnswers } from "@/components/application-form/application-form-answers";
+import { ApplicantProfileDetails } from "./applicant-profile-details";
 import { SalaryFitBadge } from "./salary-fit-badge";
 
 const PIPELINE_STATUSES = ["applied", "screened", "shortlisted", "interview", "interviewed", "evaluation", "evaluated", "offer", "hired"];
@@ -417,8 +417,6 @@ export function ApplicantDetailModal({
     setEvaluationLocked(true);
   }
 
-  const age = fullProfile ? ageFromBirthYear(fullProfile.birthYear) : null;
-  const workPlaces = fullProfile ? formatWorkPlaces(fullProfile.preferredWorkPlaces) : null;
   const inInterviewSteps = ["interview", "interviewed", "evaluation", "evaluated"].includes(status);
 
   return (
@@ -458,11 +456,26 @@ export function ApplicantDetailModal({
                   ago: relativeTimeAgo(t, applicant.application.appliedAt),
                 })}
               </p>
-              {applicant.applicantPhoneVerified && (
-                <p className="mt-[6px] inline-flex items-center gap-[5px] rounded-full bg-[#E8F7EE] px-[10px] py-[2px] text-xs text-[#2F9E56]">
-                  <CheckIcon className="h-[8px] w-[8px]" />
-                  {t("form.phone.verified")}
-                </p>
+              <div className="flex flex-wrap gap-[6px]">
+                {applicant.applicantPhoneVerified && (
+                  <p className="mt-[6px] inline-flex items-center gap-[5px] rounded-full bg-[#E8F7EE] px-[10px] py-[2px] text-xs text-[#2F9E56]">
+                    <CheckIcon className="h-[8px] w-[8px]" />
+                    {t("form.phone.verified")}
+                  </p>
+                )}
+                {/* v1's account verification: an admin checked their IC. */}
+                {applicant.applicantIcVerified && (
+                  <p data-db="icVerification.badge" className="mt-[6px] inline-flex items-center gap-[5px] rounded-full bg-[#E8F7EE] px-[10px] py-[2px] text-xs text-[#2F9E56]">
+                    <CheckIcon className="h-[8px] w-[8px]" />
+                    {t("icVerification.badge")}
+                  </p>
+                )}
+              </div>
+              {/* v1's Chat button: anyone who can move this applicant. */}
+              {applicant.canManage && (
+                <div className="mt-[8px]">
+                  <StartChatButton applicationId={applicant.application.id} />
+                </div>
               )}
             </div>
           </div>
@@ -552,217 +565,13 @@ export function ApplicantDetailModal({
               <p className="text-xs text-red-500">{profileQuery.error.message || t("applicants.modal.profileError")}</p>
             )}
 
-            {fullProfile && (
-              <>
-                {fullProfile.bio && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.about")}</p>
-                    <RichTextContent html={fullProfile.bio} className="mt-[4px] text-xs text-[#4B5468]" />
-                  </div>
-                )}
-
-                <div>
-                  <p className="text-xs text-[#141B2E]">{t("applicants.modal.contactPersonal")}</p>
-                  <div className="mt-[10px] grid grid-cols-1 gap-x-[16px] gap-y-[10px] sm:grid-cols-2">
-                    {fullProfile.phone && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.phone")}</p>
-                        <p className="text-xs text-[#141B2E]">{fullProfile.phone}</p>
-                      </div>
-                    )}
-                    {age !== null && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.age")}</p>
-                        <p className="text-xs text-[#141B2E]">{age}</p>
-                      </div>
-                    )}
-                    {workPlaces && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.preferredWorkLocation")}</p>
-                        <p className="text-xs text-[#141B2E]">{workPlaces}</p>
-                      </div>
-                    )}
-                    {fullProfile.gender && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.gender")}</p>
-                        <p className="text-xs text-[#141B2E]">
-                          {optionLabel(t, "jobseekerOnboarding.options.gender", fullProfile.gender)}
-                        </p>
-                      </div>
-                    )}
-                    {fullProfile.maritalStatus && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.maritalStatus")}</p>
-                        <p className="text-xs text-[#141B2E]">
-                          {optionLabel(t, "jobseekerOnboarding.options.maritalStatus", fullProfile.maritalStatus)}
-                        </p>
-                      </div>
-                    )}
-                    {fullProfile.nationality && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.nationality")}</p>
-                        <p className="text-xs text-[#141B2E]">{fullProfile.nationality}</p>
-                      </div>
-                    )}
-                    <div>
-                      <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.workAuthorization")}</p>
-                      <p className="text-xs text-[#141B2E]">
-                        {optionLabel(t, "landing.jobs.workAuthorizationType", fullProfile.workAuthorization)}
-                      </p>
-                    </div>
-                    {fullProfile.drivingLicense && (
-                      <div>
-                        <p className="text-xs text-[#9AA3B2]">{t("applicants.modal.drivingLicense")}</p>
-                        <p className="text-xs text-[#141B2E]">
-                          {optionLabel(t, "employerJobs.drivingLicenses", fullProfile.drivingLicense)}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {(fullProfile.linkedinUrl || fullProfile.portfolioUrl || fullProfile.githubUrl) && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.links")}</p>
-                    <div className="mt-[6px] flex flex-wrap gap-[8px] text-xs">
-                      {fullProfile.linkedinUrl && (
-                        <a href={fullProfile.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-brand-teal-dark hover:underline">
-                          LinkedIn
-                        </a>
-                      )}
-                      {fullProfile.portfolioUrl && (
-                        <a href={fullProfile.portfolioUrl} target="_blank" rel="noopener noreferrer" className="text-brand-teal-dark hover:underline">
-                          {t("applicants.modal.portfolio")}
-                        </a>
-                      )}
-                      {fullProfile.githubUrl && (
-                        <a href={fullProfile.githubUrl} target="_blank" rel="noopener noreferrer" className="text-brand-teal-dark hover:underline">
-                          GitHub
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {fullProfile.softSkills.length > 0 && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.softSkills")}</p>
-                    <div className="mt-[6px] flex flex-wrap gap-[6px]">
-                      {fullProfile.softSkills.map((skill) => (
-                        <span key={skill} className="rounded-full bg-brand-teal-dark px-[10px] py-[4px] text-xs text-white">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {fullProfile.workExperiences.length > 0 && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.workExperience")}</p>
-                    <div className="mt-[8px] flex flex-col gap-[10px]">
-                      {fullProfile.workExperiences.map((exp) => (
-                        <div key={exp.id} className="rounded-[12px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]">
-                          <p className="text-xs text-[#141B2E]">{exp.title}</p>
-                          <p className="text-xs text-[#4B5468]">{exp.company}</p>
-                          <p className="mt-[2px] text-xs text-[#9AA3B2]">
-                            {exp.startDate} – {exp.isCurrent ? t("form.present") : exp.endDate}
-                          </p>
-                          {exp.achievements && (
-                            <RichTextContent html={exp.achievements} className="mt-[4px] text-xs text-[#4B5468]" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {fullProfile.education.length > 0 && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.education")}</p>
-                    <div className="mt-[8px] flex flex-col gap-[10px]">
-                      {fullProfile.education.map((edu) => (
-                        <div key={edu.id} className="rounded-[12px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]">
-                          <p className="text-xs text-[#141B2E]">
-                            {optionLabel(t, "jobseekerOnboarding.options.qualification", edu.qualificationTier, "")}
-                            {edu.fieldOfStudy ? ` — ${edu.fieldOfStudy}` : ""}
-                          </p>
-                          <p className="text-xs text-[#4B5468]">{edu.institution}</p>
-                          <p className="mt-[2px] text-xs text-[#9AA3B2]">
-                            {[edu.graduationYear, edu.cgpa ? t("applicants.modal.cgpa", { cgpa: edu.cgpa }) : null]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {fullProfile.certifications.length > 0 && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.certifications")}</p>
-                    <div className="mt-[8px] flex flex-col gap-[6px]">
-                      {fullProfile.certifications.map((cert) => (
-                        <div key={cert.id} className="flex items-center justify-between gap-[8px]">
-                          <p className="text-xs text-[#141B2E]">
-                            {cert.name}
-                            {cert.issuer ? ` · ${cert.issuer}` : ""}
-                            {cert.year ? ` · ${cert.year}` : ""}
-                          </p>
-                          {cert.fileUrl && (
-                            <a
-                              href={cert.fileUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="shrink-0 text-xs text-brand-teal-dark hover:underline"
-                            >
-                              {t("applicants.modal.viewFile")}
-                            </a>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {fullProfile.languages.length > 0 && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.languages")}</p>
-                    <div className="mt-[6px] flex flex-wrap gap-[6px]">
-                      {fullProfile.languages.map((lang) => (
-                        <span key={lang.id} className="rounded-full bg-[#F1F4F8] px-[10px] py-[4px] text-xs text-[#141B2E]">
-                          {t("applicants.modal.languageLevels", {
-                            language: formatSpokenLanguage(lang.language, lang.dialects),
-                            spoken: optionLabel(t, "landing.jobs.languageLevel", lang.spokenLevel),
-                            written: optionLabel(t, "landing.jobs.languageLevel", lang.writtenLevel),
-                          })}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {fullProfile.references.length > 0 && (
-                  <div>
-                    <p className="text-xs text-[#141B2E]">{t("applicants.modal.references")}</p>
-                    <div className="mt-[8px] flex flex-col gap-[8px]">
-                      {fullProfile.references.map((ref) => (
-                        <div key={ref.id} className="text-xs text-[#141B2E]">
-                          <p>
-                            {ref.fullName}
-                            {ref.jobTitle || ref.company ? ` · ${[ref.jobTitle, ref.company].filter(Boolean).join(", ")}` : ""}
-                          </p>
-                          {(ref.phone || ref.email) && (
-                            <p className="text-[#4B5468]">{[ref.phone, ref.email].filter(Boolean).join(" · ")}</p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
+            {fullProfile && <ApplicantProfileDetails profile={fullProfile} />}
+          {profileQuery.data?.applicationForm && (
+            <div data-db="applicationForm.answers" className="mt-[16px] rounded-[14px] border border-[#EAEDF2] p-[14px]">
+              <p className="mb-[10px] text-sm text-[#141B2E]">{t("applicationForm.title")}</p>
+              <ApplicationFormAnswers data={profileQuery.data.applicationForm} />
+            </div>
+          )}
           </div>
 
           <div className="flex min-h-0 flex-col gap-[10px] overflow-y-auto border-t border-black/[0.06] bg-[#F8FAFB] px-[18px] pt-[18px] pb-[40px] sm:basis-1/3 sm:border-t-0 sm:border-l">
@@ -1073,6 +882,9 @@ export function ApplicantDetailModal({
                     )}
                   </div>
                 )}
+
+                {/* v1's outside interviewers: invited by email to this interview. */}
+                {existing && <OutsideInterviewersBox applicationId={applicant.application.id} />}
 
                 {existing && onSaveEvaluation && isAtOrPastInterviewStage && !interviewHasHappened && (
                   <div className="rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[14px]">

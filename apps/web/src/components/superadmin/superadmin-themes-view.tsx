@@ -756,10 +756,10 @@ function ThemesContent({ themes }: { themes: SiteTheme[] }) {
             return (
               <div key={th.id} className={gradientFrameClass("teal")}>
                 <div className="flex flex-col gap-[12px] rounded-[19px] bg-white p-[16px]">
-                  <div className="h-[8px] rounded-full" style={{ backgroundImage: gradientCss(th.colors.gradient) }} />
+                  <div data-db="admin.theme" className="h-[8px] rounded-full" style={{ backgroundImage: gradientCss(th.colors.gradient) }} />
                   <div className="flex items-start gap-[12px]">
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-[8px] text-sm font-semibold text-[#141B2E]">
+                      <p data-db="admin.theme" className="flex items-center gap-[8px] text-sm font-semibold text-[#141B2E]">
                         <span className="truncate">{th.name}</span>
                         {th.isActive && (
                           <span className="shrink-0 rounded-full bg-brand-teal-soft px-[8px] py-[2px] text-xs font-normal text-brand-teal-dark">
@@ -767,7 +767,7 @@ function ThemesContent({ themes }: { themes: SiteTheme[] }) {
                           </span>
                         )}
                       </p>
-                      <p className="mt-[2px] text-xs text-[#9AA3B2]">
+                      <p data-db="admin.theme" className="mt-[2px] text-xs text-[#9AA3B2]">
                         {preset ? t("superadmin.themes.readyMade", { name: presetName(preset.key) }) : t("superadmin.themes.custom")} ·{" "}
                         {t(`superadmin.themes.effects.${th.effect}`)} ·{" "}
                         {th.banner.enabled ? t("superadmin.themes.bannerOn") : t("superadmin.themes.noBanner")}

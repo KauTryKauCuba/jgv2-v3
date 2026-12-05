@@ -15,6 +15,11 @@ import {
   MegaphoneIcon,
   UserIcon,
   UsersIcon,
+  MailIcon,
+  UserSearchIcon,
+  FileIcon,
+  ChartBarIcon,
+  ChatIcon,
 } from "@/components/landing/icons";
 import { Navbar } from "@/components/landing/navbar";
 import { useCenterActiveTab } from "@/hooks/use-center-active-tab";
@@ -24,6 +29,7 @@ import { RewardPopup } from "@/components/rewards/reward-popup";
 import { CompanySwitcher } from "./company-switcher";
 import { SampleDataBanner } from "./sample-data-banner";
 import { orpc } from "@/utils/orpc";
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import { NavLinkIcon } from "./nav-link-icon";
 
 export type EmployerNavKey =
@@ -35,7 +41,14 @@ export type EmployerNavKey =
   | "advertisement"
   | "team"
   | "profile"
-  | "rewards";
+  | "rewards"
+  | "support"
+  | "searchTalent"
+  | "forms"
+  | "analytics"
+  | "messages"
+  // Pages without a sidebar item of their own (reached from the bell).
+  | "notifications";
 
 // Remembered per browser, like the redesign.
 const SIDEBAR_COLLAPSED_KEY = "jobgiga:employerSidebarCollapsed";
@@ -47,11 +60,21 @@ const NAV_ITEMS = [
   { key: "overview", href: "/employer/dashboard", icon: HomeIcon, ready: true },
   { key: "jobs", href: "/employer/jobs", icon: BriefcaseIcon, ready: true },
   { key: "applicants", href: "/employer/applicants", icon: UsersIcon, ready: true },
+  // v1's chat.
+  { key: "messages", href: "/employer/messages", icon: ChatIcon, ready: true },
+  // v1's Search talent.
+  { key: "searchTalent", href: "/employer/search-talent", icon: UserSearchIcon, ready: true },
   { key: "interviews", href: "/employer/interviews", icon: CalendarIcon, ready: true },
   { key: "company", href: "/employer/company", icon: BuildingIcon, ready: true },
   { key: "advertisement", href: "/employer/advertisement", icon: MegaphoneIcon, ready: true },
+  // v1's Analytics + Scoreboard.
+  { key: "analytics", href: "/employer/analytics", icon: ChartBarIcon, ready: true },
+  // v1's Forms (the Job Application Form).
+  { key: "forms", href: "/employer/forms", icon: FileIcon, ready: true },
   { key: "team", href: "/employer/team", icon: UsersIcon, ready: true },
   { key: "profile", href: "/employer/profile", icon: UserIcon, ready: true },
+  // v1's Support page — every team role.
+  { key: "support", href: "/employer/support", icon: MailIcon, ready: true },
 ] as const;
 // Only once someone has a campaign reward. Rewards belong to the person, so every team role sees it.
 const REWARDS_ITEM = { key: "rewards", href: "/employer/rewards", icon: GiftIcon, ready: true } as const;
@@ -59,8 +82,8 @@ const REWARDS_ITEM = { key: "rewards", href: "/employer/rewards", icon: GiftIcon
 // Hiring managers work on their assigned jobs only; Panel members only on
 // the interviews they're on (the pages themselves enforce the same).
 const LIMITED_NAV: Partial<Record<TeamRole, EmployerNavKey[]>> = {
-  hiring_manager: ["overview", "jobs", "applicants", "interviews", "profile"],
-  panel: ["interviews", "profile"],
+  hiring_manager: ["overview", "jobs", "applicants", "messages", "searchTalent", "interviews", "analytics", "profile", "support"],
+  panel: ["interviews", "profile", "support"],
 };
 
 const NAV_ITEM =
@@ -136,6 +159,7 @@ function Sidebar({
           >
             <NavLinkIcon icon={item.icon} pending={routerLoading && clickedKey === item.key} />
             <span className={collapsed ? "xl:hidden" : ""}>{label}</span>
+            {item.key === "messages" && <ChatUnreadBadge side="employer" className={collapsed ? "xl:hidden" : "ml-auto"} />}
           </a>
         );
       })}
@@ -188,6 +212,7 @@ export function EmployerDashboardShell({
   subheading: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation("common");
   // The rail sticks 85px below the top — unless it's taller than the
   // screen, then it scrolls with the page until its bottom is in view.
   const railRef = useRef<HTMLDivElement>(null);
@@ -211,6 +236,8 @@ export function EmployerDashboardShell({
     meta: { suppressErrorToast: true },
   });
   const hints = hintsQuery.data;
+  // Same query the sidebar uses (shared cache): is this company suspended?
+  const membership = useQuery({ ...orpc.team.myMembership.queryOptions(), meta: { suppressErrorToast: true } });
   const hasRewards = !!hints?.hasRewards || active === "rewards";
   function toggleSidebarCollapsed() {
     setSidebarCollapsed((prev) => {
@@ -267,6 +294,15 @@ export function EmployerDashboardShell({
                   {headerAction}
                 </div>
                 <p className="mt-[6px] text-sm leading-[20px] text-[#4B5468]">{subheading}</p>
+                {membership.data?.companySuspended && (
+                  <p
+                    data-db="admin.employer.status"
+                    role="status"
+                    className="mt-[14px] rounded-[12px] border border-[#F2C4C4] bg-[#FDF1F1] px-[14px] py-[10px] text-sm text-[#C0362C]"
+                  >
+                    {t("companySuspended.banner")}
+                  </p>
+                )}
 
                 <div className="mt-[24px]">{children}</div>
               </div>

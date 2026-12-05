@@ -564,7 +564,7 @@ function SectionCard({
 	return (
 		<div className={`animate-fade-in-up ${gradientFrameClass("gold")}`} style={delay ? { animationDelay: `${delay}ms` } : undefined}>
 			<div className={card}>
-				<h2 className="text-sm font-semibold text-[#141B2E]">{title}</h2>
+				<h2 data-db="jobseeker.resumeReview" className="text-sm font-semibold text-[#141B2E]">{title}</h2>
 				{subtitle && <p className="mt-[2px] text-xs text-[#9AA3B2]">{subtitle}</p>}
 				<div className="mt-[12px]">{children}</div>
 			</div>

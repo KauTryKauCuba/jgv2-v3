@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EmployerJobsView } from "@/components/jobs/employer-jobs-view";
-import { requireOnboarded } from "@/lib/route-guards";
+import { redirectScopedTeammate, requireOnboarded } from "@/lib/route-guards";
 
 type PostAJobSearch = {
 	// Editing an existing posting (or finishing a draft).
@@ -20,6 +20,8 @@ export const Route = createFileRoute("/employer/jobs/postajob")({
 	}),
 	beforeLoad: async () => {
 		await requireOnboarded("employer");
+		// Owners and Admins post jobs; teammates go home (the redesign).
+		await redirectScopedTeammate();
 	},
 	component: EmployerPostAJobPage,
 });

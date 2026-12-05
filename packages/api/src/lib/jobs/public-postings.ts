@@ -1,7 +1,7 @@
 import { jobseekerProfile, member, organization } from "@jobgiga-app/db/schema/auth";
 import { industries } from "@jobgiga-app/db/schema/industries";
 import { job, JOB_STATUS } from "@jobgiga-app/db/schema/jobs";
-import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import {
 	employmentTypeMatchScore,
 	experienceFitScore,
@@ -17,6 +17,7 @@ import { toWorkArrangement } from "../../shared/application-status";
 import { acceptedWorkAuthorizations, MIN_YEARS_BY_EXPERIENCE_TYPE } from "../employer/dashboard";
 import { canonicalizeSkill } from "../matching/skills-taxonomy";
 import { fileUrl } from "../uploads";
+import { notPastExpirySql } from "./expiry-dates";
 import { namesByJob, postingFromRow } from "./posting";
 import { inChunks } from "./queries";
 
@@ -29,9 +30,16 @@ type AnyDb = any;
 // public "Posted by" contact. The screening questions' right answers never
 // leave the server (stripCustomQuestionAnswers).
 
-/** v1's live jobs: published (the redesign's "active") and switched on. */
+/** v1's live jobs: published (the redesign's "active"), switched on and not past their closing date. */
 export function liveJobWhere(extra?: SQL): SQL {
-	const live = and(eq(job.status, JOB_STATUS.PUBLISHED), eq(job.isActive, true)) as SQL;
+	// A company a platform admin suspended (v1's organization.status) shows no jobs.
+	const live = and(
+		eq(job.status, JOB_STATUS.PUBLISHED),
+		eq(job.isActive, true),
+		// The scheduler marks it "expired" within minutes; until then it's already off the site.
+		notPastExpirySql(),
+		sql`${job.organizationId} not in (select "id" from "organization" where "status" = 'suspended')`,
+	) as SQL;
 	return extra ? (and(live, extra) as SQL) : live;
 }
 

@@ -1,3 +1,4 @@
+import { isPastExpiry } from "./expiry-dates";
 import { organization } from "@jobgiga-app/db/schema/auth";
 import { cities } from "@jobgiga-app/db/schema/cities";
 import { application, job, JOB_STATUS, savedJob } from "@jobgiga-app/db/schema/jobs";
@@ -39,6 +40,8 @@ export async function loadSavedJobs(db: AnyDb, userId: string) {
 				salaryTypeName: salaryTypes.name,
 				salaryPeriodText: job.salaryPeriod,
 				companyName: organization.displayName,
+				closingDate: job.closingDate,
+				validity: job.validity,
 			})
 			.from(savedJob)
 			.innerJoin(job, eq(job.id, savedJob.jobId))
@@ -62,7 +65,12 @@ export async function loadSavedJobs(db: AnyDb, userId: string) {
 			id: r.jobId as string,
 			slug: (r.slug as string | null) ?? null,
 			title: r.title as string,
-			status: r.status === JOB_STATUS.PUBLISHED && !r.isActive ? "inactive" : toPostingStatus(r.status),
+			status:
+				r.status === JOB_STATUS.PUBLISHED && !r.isActive
+					? "inactive"
+					: r.status === JOB_STATUS.PUBLISHED && isPastExpiry(r.closingDate, r.validity)
+						? "expired"
+						: toPostingStatus(r.status),
 			employmentType: r.employmentType as string,
 			workArrangement: toWorkArrangement(r.workArrangement),
 			location: jobLocation(r),

@@ -1,5 +1,6 @@
 import { adRequests } from "@jobgiga-app/db/schema/ads";
 import { member, organization } from "@jobgiga-app/db/schema/auth";
+import { conversation, conversationParticipant } from "@jobgiga-app/db/schema/chat";
 import { employerOnboardingDraft } from "@jobgiga-app/db/schema/onboarding";
 import { application } from "@jobgiga-app/db/schema/jobs";
 import { aiInterviewQuestions, aiInterviews } from "@jobgiga-app/db/schema/video-interviews";
@@ -150,4 +151,42 @@ export async function canPlayAiInterviewAnswer(
 	if (row.applicantUserId === user.id) return true;
 	const activeOrganizationId = await activeOrganizationOf(db, sessionId);
 	return !!(await loadEmployerApplication(db, user.id, activeOrganizationId, row.applicationId));
+}
+
+// ── Chat attachments ──────────────────────────────────────────────────────
+// chat/<conversation id>/<file>: only the conversation's two people — and
+// not the jobseeker once the employer has deleted the chat (v1's rule).
+
+const CHAT_PREFIX = "chat/";
+
+export function isChatFileKey(key: string) {
+	return key.startsWith(CHAT_PREFIX);
+}
+
+export async function canReadChatFile(db: AnyDb, user: { id: string }, key: string): Promise<boolean> {
+	const conversationId = Number(key.slice(CHAT_PREFIX.length).split("/")[0]);
+	if (!Number.isInteger(conversationId)) return false;
+	const [row] = (await db
+		.select({ role: conversationParticipant.role, hidden: conversation.jobseekerHidden })
+		.from(conversationParticipant)
+		.innerJoin(conversation, eq(conversation.id, conversationParticipant.conversationId))
+		.where(and(eq(conversationParticipant.conversationId, conversationId), eq(conversationParticipant.userId, user.id)))
+		.limit(1)) as { role: string; hidden: boolean }[];
+	if (!row) return false;
+	return !(row.role === "jobseeker" && row.hidden);
+}
+
+// ── IC documents ──────────────────────────────────────────────────────────
+// ic-documents/<user id>/<file>: v1's account verification image/PDF — only
+// the jobseeker it belongs to and platform admins (v1's admin pending/ic).
+
+const IC_PREFIX = "ic-documents/";
+
+export function isIcDocumentKey(key: string) {
+	return key.startsWith(IC_PREFIX);
+}
+
+export function canReadIcDocument(user: { id: string; role?: string | null }, key: string): boolean {
+	if (user.role === "admin") return true;
+	return key.slice(IC_PREFIX.length).split("/")[0] === user.id;
 }

@@ -18,7 +18,7 @@ function TileGrid({ title, tiles }: { title: string; tiles: Tile[] }) {
   return (
     <div className="rounded-[20px] bg-gradient-to-br from-brand-teal via-white to-brand-teal p-px shadow-[0_1px_2px_rgba(0,0,0,0.04),0_16px_40px_-24px_rgba(20,27,46,0.2)]">
       <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px]">
-        <p className="mb-[12px] text-sm text-[#141B2E]">{title}</p>
+        <p data-db="admin.tiles" className="mb-[12px] text-sm text-[#141B2E]">{title}</p>
         <div className="grid grid-cols-2 gap-[12px] sm:grid-cols-3 lg:grid-cols-4">
           {tiles.map((tile) => {
             const body = (
@@ -69,6 +69,14 @@ export function SuperadminDashboard() {
           urgent: data.deletionRequests > 0,
           href: "/superadmin/employers",
           hash: "deletion-requests",
+        },
+        // v1's admin "Pending → IC" (not in the redesign).
+        {
+          label: t("superadmin.dashboard.tiles.pendingIc"),
+          value: data.pendingIc,
+          urgent: data.pendingIc > 0,
+          href: "/superadmin/jobseekers",
+          hash: "ic-pending",
         },
         { label: t("superadmin.dashboard.tiles.jobseekers"), value: data.jobseekers, href: "/superadmin/jobseekers" },
       ]

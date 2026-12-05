@@ -17,6 +17,9 @@ import {
   UserCheckIcon,
   UserIcon,
   UsersIcon,
+  UserSearchIcon,
+  ChartBarIcon,
+  FileIcon,
 } from "@/components/landing/icons";
 import { Navbar } from "@/components/landing/navbar";
 import { useCenterActiveTab } from "@/hooks/use-center-active-tab";
@@ -28,6 +31,8 @@ export type SuperadminNavKey =
   | "job-postings"
   | "jobseekers"
   | "employers"
+  | "users"
+  | "applications"
   | "matching"
   | "company-ads"
   | "job-ads"
@@ -35,7 +40,8 @@ export type SuperadminNavKey =
   | "themes"
   | "campaigns"
   | "ai-usage"
-  | "admins";
+  | "admins"
+  | "audit-logs";
 
 const NAV_PENDING_TIMEOUT_MS = 10_000;
 
@@ -46,6 +52,9 @@ const NAV_ITEMS = [
   { key: "job-postings", href: "/superadmin/job-postings", icon: BriefcaseIcon, ready: true },
   { key: "jobseekers", href: "/superadmin/jobseekers", icon: UserIcon, ready: true },
   { key: "employers", href: "/superadmin/employers", icon: UsersIcon, ready: true },
+  // v1's admin/users and admin/jobseeker-applications.
+  { key: "users", href: "/superadmin/users", icon: UserSearchIcon, ready: true },
+  { key: "applications", href: "/superadmin/applications", icon: ChartBarIcon, ready: true },
   { key: "matching", href: "/superadmin/matching", icon: ConnectionsIcon, ready: true },
   { key: "company-ads", href: "/superadmin/company-ads", icon: MegaphoneIcon, ready: true },
   { key: "job-ads", href: "/superadmin/job-ads", icon: ImageIcon, ready: true },
@@ -54,6 +63,8 @@ const NAV_ITEMS = [
   { key: "campaigns", href: "/superadmin/campaigns", icon: GiftIcon, ready: true },
   { key: "ai-usage", href: "/superadmin/ai-usage", icon: TrendUpIcon, ready: true },
   { key: "admins", href: "/superadmin/admins", icon: UserCheckIcon, ready: true },
+  // v1's admin/audit-logs.
+  { key: "audit-logs", href: "/superadmin/audit-logs", icon: FileIcon, ready: true },
 ] as const satisfies readonly { key: SuperadminNavKey; href: string; icon: unknown; ready: boolean }[];
 
 /**

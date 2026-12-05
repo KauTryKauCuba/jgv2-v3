@@ -96,6 +96,14 @@ export const interviews = sqliteTable(
 // Interview Panel Table (Pivot Table)
 // ============================================
 
+/**
+ * interview_panel.role / interview_invitations.role for an outside
+ * interviewer: someone invited by email to one interview who isn't on the
+ * company's team (v1's invitePanelist). v3 marks them so a reschedule keeps
+ * them and the team's panel picker leaves them alone.
+ */
+export const OUTSIDE_PANEL_ROLE = "outside";
+
 export const interviewPanel = sqliteTable(
 	"interview_panel",
 	{

@@ -27,7 +27,7 @@ type ReportRow = {
   reporterName: string;
 };
 
-const TABS = ["pending", "active", "flagged", "reports"] as const;
+const TABS = ["pending", "active", "flagged", "expired", "reports"] as const;
 type TabKey = (typeof TABS)[number];
 
 /**
@@ -107,6 +107,184 @@ function JobseekerViewModal({
   );
 }
 
+/** Today in Malaysia as "YYYY-MM-DD" (the date picker's earliest day). */
+function malaysiaToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date());
+}
+
+/** An ISO time → its Malaysian day, "YYYY-MM-DD". */
+function malaysiaDay(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(new Date(iso));
+}
+
+/**
+ * v1's plan visibility days as one setting: how long a newly approved job
+ * stays live (admin.setJobDays).
+ */
+function JobDaysSetting({ days }: { days: number }) {
+  const { t } = useTranslation("common");
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(String(days));
+  const [saved, setSaved] = useState(false);
+  const save = useMutation({ ...orpc.admin.setJobDays.mutationOptions(), meta: { suppressErrorToast: true } });
+  useEffect(() => setValue(String(days)), [days]);
+  const parsed = Number(value);
+  const valid = Number.isInteger(parsed) && parsed >= 1 && parsed <= 365;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!valid || parsed === days) return;
+    setSaved(false);
+    try {
+      await save.mutateAsync({ days: parsed });
+      queryClient.setQueryData<ListData>(orpc.admin.listJobPostings.queryKey(), (prev) => (prev ? { ...prev, jobDays: parsed } : prev));
+      setSaved(true);
+    } catch {
+      // Shown below from save.isError.
+    }
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      data-db="admin.jobs.duration"
+      className="mb-[16px] flex flex-col gap-[10px] rounded-[16px] border border-[#EAEDF2] bg-white p-[16px] sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="max-w-[520px]">
+        <p className="text-sm text-[#141B2E]">{t("superadmin.jobPostings.duration.title")}</p>
+        <p className="mt-[2px] text-xs text-[#4B5468]">{t("superadmin.jobPostings.duration.text")}</p>
+        {save.isError && <p className="mt-[4px] text-xs text-red-500">{save.error instanceof Error ? save.error.message : t("superadmin.jobPostings.duration.error")}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-[8px]">
+        <label className="flex h-[38px] items-center gap-[6px] rounded-[12px] border border-black/[0.1] px-[12px] focus-within:border-brand-teal-dark">
+          <span className="sr-only">{t("superadmin.jobPostings.duration.label")}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={365}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setSaved(false);
+            }}
+            className="w-[56px] bg-transparent text-sm text-[#141B2E] outline-none"
+          />
+          <span className="text-xs text-[#9AA3B2]">{t("superadmin.jobPostings.duration.days")}</span>
+        </label>
+        <button
+          type="submit"
+          disabled={!valid || parsed === days || save.isPending}
+          className="flex h-[38px] items-center justify-center rounded-full bg-brand-teal-dark px-[16px] text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {saved && parsed === days ? t("superadmin.jobPostings.duration.saved") : t("superadmin.jobPostings.duration.save")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The job's closing date, and changing it (admin.setJobExpiry). On an
+ * expired job the new date puts it back on the site.
+ */
+function ClosingDate({
+  posting,
+  expired,
+  onChanged,
+}: {
+  posting: { id: string; expiresAt: string | null };
+  expired: boolean;
+  onChanged: (posting: { id: string; status: string; expiresAt: string | null }) => void;
+}) {
+  const { t, i18n } = useTranslation("common");
+  const dateLocale = i18n.resolvedLanguage === "ms" ? "ms-MY" : "en-GB";
+  const [editing, setEditing] = useState(false);
+  const [date, setDate] = useState("");
+  const change = useMutation({ ...orpc.admin.setJobExpiry.mutationOptions(), meta: { suppressErrorToast: true } });
+  const shown = posting.expiresAt
+    ? new Date(posting.expiresAt).toLocaleDateString(dateLocale, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kuala_Lumpur",
+      })
+    : null;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!date) return;
+    try {
+      const data = await change.mutateAsync({ id: posting.id, date });
+      setEditing(false);
+      onChanged(data.posting);
+    } catch {
+      // Shown below from change.isError.
+    }
+  }
+
+  return (
+    <div data-db="admin.jobs.closingDate" className="mt-[10px] text-xs">
+      {editing ? (
+        <form onSubmit={submit} className="flex flex-col gap-[8px] border-t border-black/[0.06] pt-[12px]">
+          <label className="flex flex-col gap-[4px]">
+            <span className="text-[#4B5468]">{t("superadmin.jobPostings.newDateLabel")}</span>
+            <input
+              type="date"
+              autoFocus
+              min={malaysiaToday()}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="h-[38px] w-full max-w-[220px] rounded-[12px] border border-black/[0.1] px-[12px] text-sm text-[#141B2E] outline-none focus:border-brand-teal-dark"
+            />
+          </label>
+          <p className="text-[#9AA3B2]">{t("superadmin.jobPostings.dateHint")}</p>
+          {change.isError && (
+            <p className="text-red-500">{change.error instanceof Error ? change.error.message : t("superadmin.jobPostings.dateError")}</p>
+          )}
+          <div className="flex gap-[8px]">
+            <button
+              type="submit"
+              disabled={!date || change.isPending}
+              className="flex h-[36px] items-center justify-center rounded-full bg-brand-teal-dark px-[16px] text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t("superadmin.jobPostings.saveDate")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                change.reset();
+              }}
+              className="flex h-[36px] items-center justify-center rounded-full border border-black/[0.1] px-[16px] text-sm text-[#141B2E] hover:bg-black/[0.03]"
+            >
+              {t("superadmin.cancel")}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex flex-wrap items-center gap-[8px]">
+          <span className={expired ? "text-[#C2600A]" : "text-[#4B5468]"}>
+            {shown
+              ? t(expired ? "superadmin.jobPostings.expiredOn" : "superadmin.jobPostings.closes", { date: shown })
+              : t("superadmin.jobPostings.noCloseDate")}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setDate(posting.expiresAt && !expired ? malaysiaDay(posting.expiresAt) : "");
+              setEditing(true);
+            }}
+            className="text-brand-teal-dark underline-offset-2 hover:underline"
+          >
+            {expired ? t("superadmin.jobPostings.reopen") : t("superadmin.jobPostings.changeDate")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * The redesign's SuperadminJobPostingsView: pending postings to approve or
  * reject, live ones to flag, flagged ones awaiting the employer's fix, and
@@ -131,9 +309,11 @@ export function SuperadminJobPostingsView() {
   const rows = listQuery.data?.pending ?? [];
   const activeRows = listQuery.data?.active ?? [];
   const flaggedRows = listQuery.data?.flagged ?? [];
+  const expiredRows = listQuery.data?.expired ?? [];
   const reportRows = useMemo(() => (listQuery.data?.reports ?? []) as ReportRow[], [listQuery.data]);
 
-  const visibleRows = tab === "pending" ? rows : tab === "active" ? activeRows : flaggedRows;
+  const visibleRows =
+    tab === "pending" ? rows : tab === "active" ? activeRows : tab === "expired" ? expiredRows : flaggedRows;
 
   // Grouped by posting so a posting reported by several jobseekers shows as
   // one card listing every reason, rather than one row per report.
@@ -264,6 +444,7 @@ export function SuperadminJobPostingsView() {
         <SuperadminPageMessage error>{t("superadmin.loadError")}</SuperadminPageMessage>
       ) : (
         <>
+          <JobDaysSetting days={listQuery.data.jobDays} />
           <div
             role="tablist"
             aria-label={t("superadmin.jobPostings.tabsLabel")}
@@ -277,13 +458,16 @@ export function SuperadminJobPostingsView() {
                     ? activeRows.length
                     : key === "flagged"
                       ? flaggedRows.length
-                      : groupedReports.length;
+                      : key === "expired"
+                        ? expiredRows.length
+                        : groupedReports.length;
               const selected = tab === key;
               return (
                 <button
                   key={key}
                   type="button"
                   role="tab"
+                  data-db="admin.posting.review"
                   aria-selected={selected}
                   onClick={() => setTab(key)}
                   className={`flex shrink-0 items-center gap-[6px] whitespace-nowrap rounded-full px-[16px] py-[8px] text-sm transition-colors ${
@@ -312,8 +496,8 @@ export function SuperadminJobPostingsView() {
                       <div key={group.postingId} className="rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[16px]">
                         <div className="flex flex-wrap items-start justify-between gap-[8px]">
                           <div>
-                            <p className="text-sm text-[#141B2E]">{group.postingTitle}</p>
-                            <p className="mt-[2px] text-xs text-[#4B5468]">{group.companyName}</p>
+                            <p data-db="job.title" className="text-sm text-[#141B2E]">{group.postingTitle}</p>
+                            <p data-db="job.company" className="mt-[2px] text-xs text-[#4B5468]">{group.companyName}</p>
                           </div>
                           <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">
                             {t("superadmin.jobPostings.reportCount", { count: group.reports.length })}
@@ -322,7 +506,7 @@ export function SuperadminJobPostingsView() {
 
                         <div className="mt-[10px] flex flex-col gap-[8px]">
                           {group.reports.map((r, i) => (
-                            <div key={r.id} className="rounded-[12px] border border-[#FBDBBE] bg-[#FFF7F0] p-[10px]">
+                            <div key={r.id} data-db="jobseeker.jobs.report" className="rounded-[12px] border border-[#FBDBBE] bg-[#FFF7F0] p-[10px]">
                               <div className="flex items-center justify-between gap-[8px]">
                                 <span className="text-xs text-[#C2600A]">
                                   {REPORT_REASONS.includes(r.reason) ? t(`superadmin.jobPostings.reportReasons.${r.reason}`) : r.reason}
@@ -424,11 +608,11 @@ export function SuperadminJobPostingsView() {
                       <div key={posting.id} className="rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[16px]">
                         <div className="flex flex-wrap items-start justify-between gap-[8px]">
                           <div>
-                            <p className="text-sm text-[#141B2E]">{posting.title}</p>
-                            <p className="mt-[2px] text-xs text-[#4B5468]">{companyName}</p>
+                            <p data-db="job.title" className="text-sm text-[#141B2E]">{posting.title}</p>
+                            <p data-db="job.company" className="mt-[2px] text-xs text-[#4B5468]">{companyName}</p>
                           </div>
                           <div className="flex flex-wrap items-center gap-[8px]">
-                            <span className="rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">
+                            <span data-db="postJob.industry" className="rounded-full bg-[#F1F4F8] px-[10px] py-[3px] text-xs text-[#4B5468]">
                               {posting.industry ?? t("superadmin.jobPostings.noIndustry")}
                             </span>
                             <button
@@ -442,23 +626,25 @@ export function SuperadminJobPostingsView() {
                         </div>
 
                         <div className="mt-[8px] flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-xs text-[#4B5468]">
-                          <span>{posting.location || t("dashboard.locationNotSet")}</span>
+                          <span data-db="job.location">{posting.location || t("dashboard.locationNotSet")}</span>
                           <span className="text-[#C7CDD7]">·</span>
-                          <span>
+                          <span data-db="job.salary">
                             {formatSalary(t, posting.salaryMin, posting.salaryMax, posting.salaryPeriod) ??
                               t("dashboard.salaryNotDisclosed")}
                             {!posting.showSalary && t("superadmin.jobPostings.salaryHidden")}
                           </span>
                           <span className="text-[#C7CDD7]">·</span>
-                          <span>{t("superadmin.jobPostings.openings", { count: posting.openings })}</span>
+                          <span data-db="job.openings">{t("superadmin.jobPostings.openings", { count: posting.openings })}</span>
                         </div>
 
                         {posting.description && (
-                          <RichTextContent html={posting.description} className="mt-[10px] text-xs text-[#4B5468]" />
+                          <div data-db="job.description">
+                            <RichTextContent html={posting.description} className="mt-[10px] text-xs text-[#4B5468]" />
+                          </div>
                         )}
 
                         {posting.skills.length > 0 && (
-                          <div className="mt-[10px] flex flex-wrap gap-[6px]">
+                          <div data-db="job.skills" className="mt-[10px] flex flex-wrap gap-[6px]">
                             {posting.skills.map((skill) => (
                               <span key={skill} className="rounded-full bg-brand-teal-soft px-[10px] py-[4px] text-xs text-brand-teal-dark">
                                 {skill}
@@ -467,8 +653,30 @@ export function SuperadminJobPostingsView() {
                           </div>
                         )}
 
+                        {(tab === "active" || tab === "flagged" || tab === "expired") && (
+                          <ClosingDate
+                            key={`${posting.id}:${posting.expiresAt}`}
+                            posting={posting}
+                            expired={tab === "expired"}
+                            onChanged={(updated) => {
+                              // A reopened job moves to Active; a moved date shows at once.
+                              const merged = { ...row, posting: { ...row.posting, status: updated.status, expiresAt: updated.expiresAt } };
+                              const swap = (list: PendingRow[]) => list.map((r) => (r.posting.id === updated.id ? merged : r));
+                              removeLocally((d) =>
+                                tab === "expired"
+                                  ? {
+                                      ...d,
+                                      expired: d.expired.filter((r) => r.posting.id !== updated.id),
+                                      active: [merged, ...d.active],
+                                    }
+                                  : { ...d, active: swap(d.active), flagged: swap(d.flagged) },
+                              );
+                            }}
+                          />
+                        )}
+
                         {tab === "flagged" && posting.flagReason && (
-                          <div className="mt-[10px] rounded-[12px] border border-[#FBDBBE] bg-[#FFF7F0] p-[12px]">
+                          <div data-db="admin.posting.review" className="mt-[10px] rounded-[12px] border border-[#FBDBBE] bg-[#FFF7F0] p-[12px]">
                             <p className="mb-[4px] text-xs text-[#C2600A]">{t("superadmin.jobPostings.flaggedAwaitingFix")}</p>
                             <p className="text-xs text-[#9A5209]">{posting.flagReason}</p>
                           </div>

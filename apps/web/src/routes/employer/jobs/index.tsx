@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EmployerJobsView } from "@/components/jobs/employer-jobs-view";
-import { requireOnboarded } from "@/lib/route-guards";
+import { redirectPanelMember, requireOnboarded } from "@/lib/route-guards";
 
 // The redesign's src/app/employer/jobs/page.tsx (Manage Job). `?id=` is
 // what the dashboard's per-posting cards link with, as in the redesign —
@@ -11,6 +11,8 @@ export const Route = createFileRoute("/employer/jobs/")({
 	}),
 	beforeLoad: async () => {
 		await requireOnboarded("employer");
+		// A Panel member only works from Interviews (the redesign).
+		await redirectPanelMember();
 	},
 	component: EmployerJobsPage,
 });

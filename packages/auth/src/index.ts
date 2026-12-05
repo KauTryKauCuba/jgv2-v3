@@ -12,6 +12,9 @@ export type CreateAuthOptions = {
 	corsOrigins: string[];
 	secret: string;
 	baseURL: string;
+	// Sends the sign-in code (app.ts: Resend, in the visitor's language).
+	// Missing → the code is only printed in the API terminal.
+	sendOtpEmail?: (args: { email: string; otp: string; headers: Headers | null }) => Promise<void>;
 };
 
 // Built as a factory instead of reading `cloudflare:workers` directly, so
@@ -28,7 +31,7 @@ export type CreateAuthOptions = {
 //   organization table, but ours uses v1's `legalName`/`displayName`
 //   columns instead. Add it back (with a field mapping, or once v1's org
 //   creation flow is ported) alongside Phase 2/3's company features.
-export function createAuth({ db, corsOrigins, secret, baseURL }: CreateAuthOptions) {
+export function createAuth({ db, corsOrigins, secret, baseURL, sendOtpEmail }: CreateAuthOptions) {
 	return betterAuth<BetterAuthOptions>({
 		// biome-ignore lint: drizzleAdapter's db param type is driver-specific (D1 vs bun-sqlite);
 		// both satisfy the same shape at runtime, so this stays loosely typed here.
@@ -47,11 +50,14 @@ export function createAuth({ db, corsOrigins, secret, baseURL }: CreateAuthOptio
 					async before(newSession) {
 						// biome-ignore lint: driver-specific drizzle instance, see above.
 						const [row] = await (db as any)
-							.select({ deletedAt: schema.user.deletedAt })
+							.select({ deletedAt: schema.user.deletedAt, banned: schema.user.banned })
 							.from(schema.user)
 							.where(eq(schema.user.id, newSession.userId))
 							.limit(1);
 						if (row?.deletedAt) throw new APIError("FORBIDDEN", { message: "This account has been deleted." });
+						// Banned by a platform admin (v1's user.banned; Better-Auth's
+						// admin plugin refuses it too, with a vaguer message).
+						if (row?.banned) throw new APIError("FORBIDDEN", { message: "This account has been suspended. Contact JobGiga support." });
 					},
 				},
 			},
@@ -70,9 +76,12 @@ export function createAuth({ db, corsOrigins, secret, baseURL }: CreateAuthOptio
 				// the role (employer/jobseeker) is decided by the caller, not by
 				// this plugin, same as v1's separate sign-up step.
 				disableSignUp: false,
-				async sendVerificationOTP({ email, otp, type }) {
-					// TODO(api): send through Resend once a key is provided (Phase 1).
-					// Dev mode: print the code so sign-in is testable without one.
+				async sendVerificationOTP({ email, otp, type }, ctx) {
+					if (sendOtpEmail) {
+						await sendOtpEmail({ email, otp, headers: ctx?.request?.headers ?? ctx?.headers ?? null });
+						return;
+					}
+					// Dev mode: print the code so sign-in is testable without email.
 					console.log(`[auth] OTP for ${email} (${type}): ${otp}`);
 				},
 			}),

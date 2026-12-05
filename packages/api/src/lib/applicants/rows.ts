@@ -84,6 +84,22 @@ async function memberNames(db: AnyDb, organizationId: string) {
 	);
 }
 
+/**
+ * Outside interviewers (interview_panel rows with no member — see
+ * routers/outside-interviewers.ts) aren't in the company's member list:
+ * their account name fills the gap.
+ */
+async function withAccountNames(db: AnyDb, names: Map<string, string>, userIds: string[]) {
+	const missing = [...new Set(userIds)].filter((id) => !names.has(id));
+	if (missing.length === 0) return names;
+	const rows = (await inChunks(missing, (chunk) =>
+		db.select({ id: user.id, name: user.name, email: user.email }).from(user).where(inArray(user.id, chunk)),
+	)) as { id: string; name: string | null; email: string | null }[];
+	const out = new Map(names);
+	for (const r of rows) out.set(r.id, r.name || r.email || "");
+	return out;
+}
+
 /** Each application's latest interview in the redesign's interviewDetails shape. */
 export async function loadLatestInterviews(db: AnyDb, organizationId: string, applicationIds: string[]) {
 	const rows = (await inChunks(applicationIds, (chunk) =>
@@ -121,7 +137,11 @@ export async function loadLatestInterviews(db: AnyDb, organizationId: string, ap
 			.where(inArray(interviewPanel.interviewId, chunk))
 			.orderBy(asc(interviewPanel.createdAt)),
 	)) as AnyDb[];
-	const names = await memberNames(db, organizationId);
+	const names = await withAccountNames(
+		db,
+		await memberNames(db, organizationId),
+		panelRows.map((p) => p.userId).filter(Boolean),
+	);
 	const panelOf = new Map<string, string[]>();
 	for (const p of panelRows) {
 		if (!p.userId) continue;
@@ -176,7 +196,11 @@ export async function loadPanelEvaluations(
 			.where(inArray(applicationFeedback.applicationId, chunk))
 			.orderBy(asc(applicationFeedback.createdAt)),
 	)) as AnyDb[];
-	const names = await memberNames(db, organizationId);
+	const names = await withAccountNames(
+		db,
+		await memberNames(db, organizationId),
+		rows.map((r) => r.panelistId),
+	);
 	const result = new Map<string, PanelEvaluation[]>();
 	for (const row of rows) {
 		// v1 feedback (a plain 1–5 rating) has no round or scorecard — the
@@ -233,6 +257,7 @@ export async function loadApplicantRows(
 		accountImage: user.image,
 		accountPhone: user.phoneNumber,
 		accountPhoneVerified: user.phoneVerified,
+		icVerification: jobseekerProfile.verificationStatus,
 		profileId: jobseekerProfile.id,
 		fullName: jobseekerProfile.fullName,
 		avatarKey: jobseekerProfile.avatarKey,
@@ -263,7 +288,7 @@ export async function loadApplicantRows(
 				)
 			: await base()
 					.where(and(...conditions))
-					.orderBy(desc(application.dateApplied), desc(sql`rowid`))
+					.orderBy(desc(application.dateApplied), desc(sql`"application".rowid`))
 	) as AnyDb[];
 	rows.sort((a, b) => toIso(b.dateApplied).localeCompare(toIso(a.dateApplied)));
 	const ids = rows.map((r) => r.id as string);
@@ -342,6 +367,8 @@ export async function loadApplicantRows(
 			applicantNoticePeriod: (r.noticePeriod as string | null) ?? null,
 			applicantResumeFileName: (r.resumeFileName as string | null) ?? null,
 			applicantPhoneVerified: !!e164 && Boolean(r.accountPhoneVerified) && r.accountPhone === e164,
+			// v1's account verification: only whether an admin verified their IC — never the IC itself.
+			applicantIcVerified: r.icVerification === "verified",
 			evaluations,
 			evaluation: summarizeEvaluations(evaluations),
 			videoPitch: (r.profileId ? pitches.get(r.profileId as string) : null) ?? null,

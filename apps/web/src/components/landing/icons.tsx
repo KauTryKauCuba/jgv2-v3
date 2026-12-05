@@ -956,3 +956,52 @@ export function GridIcon({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+export function MailIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <rect x="2" y="3.5" width="12" height="9" rx="1.6" />
+      <path d="M2.5 4.5 8 8.6l5.5-4.1" />
+    </svg>
+  );
+}
+
+export function ChartBarIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <path d="M2.5 13.5h11" />
+      <path d="M4.5 11V8" />
+      <path d="M8 11V4.5" />
+      <path d="M11.5 11V6.5" />
+    </svg>
+  );
+}
+
+export function UserSearchIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <circle cx="6.5" cy="5" r="2.5" />
+      <path d="M2 13c.4-2.3 2.2-3.7 4.5-3.7 1 0 1.9.3 2.6.8" />
+      <circle cx="11.5" cy="11" r="2" />
+      <path d="M13 12.5 14.5 14" />
+    </svg>
+  );
+}
+
+export function ChatIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <path d="M13.5 8a5.5 5 0 0 1-8 4.45L2.5 13.5l1.05-2.7A5 5 0 0 1 2.5 8a5.5 5 0 0 1 11 0Z" />
+      <path d="M5.5 8h.01M8 8h.01M10.5 8h.01" />
+    </svg>
+  );
+}
+
+export function PaperPlaneIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      <path d="M14 2 7 9" />
+      <path d="M14 2 9.5 14l-2.5-5-5-2.5L14 2Z" />
+    </svg>
+  );
+}

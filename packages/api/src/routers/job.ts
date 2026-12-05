@@ -1,4 +1,4 @@
-import { jobseekerProfile, member, organizationBadge } from "@jobgiga-app/db/schema/auth";
+import { jobseekerProfile, member, organization, organizationBadge } from "@jobgiga-app/db/schema/auth";
 import {
 	application,
 	job,
@@ -28,6 +28,7 @@ import { parsePostingBody } from "../lib/jobs/posting-input";
 import { liveJobWhere, loadPostingRows, scoreJobseekerForPosting } from "../lib/jobs/public-postings";
 import { inChunks, type JobCard, loadEmployerResponsiveness, loadJobCards } from "../lib/jobs/queries";
 import { loadSavedJobs } from "../lib/jobs/saved";
+import { queueAdminEmail } from "../lib/email/outbox";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -118,7 +119,8 @@ export const jobRouter = {
 			const db = context.db as AnyDb;
 			const jobs: JobCard[] = await loadJobCards(
 				db,
-				and(eq(job.status, JOB_STATUS.PUBLISHED), eq(job.isActive, true)),
+				// Live jobs — and none from a suspended company.
+				liveJobWhere(),
 				input?.limit ?? 50,
 			);
 			const responsiveness = await loadEmployerResponsiveness(
@@ -237,12 +239,12 @@ export const jobRouter = {
 			const db = context.db as AnyDb;
 			const userId = context.session.user.id;
 			const [jobRow] = await db
-				.select({ id: job.id, status: job.status, isActive: job.isActive })
+				.select({ id: job.id })
 				.from(job)
-				.where(eq(job.id, input.jobId))
+				.where(liveJobWhere(eq(job.id, input.jobId)))
 				.limit(1);
-			// The redesign's rule: only live postings can be newly saved.
-			if (!jobRow || jobRow.status !== JOB_STATUS.PUBLISHED || !jobRow.isActive) {
+			// The redesign's rule: only live postings can be newly saved (not a suspended company's).
+			if (!jobRow) {
 				throw new ORPCError("NOT_FOUND", { message: "This job isn't available to save." });
 			}
 			const [existing] = await db
@@ -309,6 +311,15 @@ export const jobRouter = {
 		const db = context.db as AnyDb;
 		const userId = context.session.user.id;
 		const company = await companyFor(db, userId, { activeOrganizationId: context.activeOrganizationId, manage: true, message: "Only an owner or admin can post jobs." });
+		// A company a platform admin suspended can't post (v1's organization.status).
+		const [org] = (await db
+			.select({ status: organization.status })
+			.from(organization)
+			.where(eq(organization.id, company.organizationId))
+			.limit(1)) as { status: string }[];
+		if (org?.status === "suspended") {
+			throw new ORPCError("FORBIDDEN", { message: "Your company is suspended, so it can't post jobs. Contact JobGiga support." });
+		}
 		const parsed = parsePostingBody(input, { mode: "create" });
 		if (!parsed.ok) bad(parsed.error);
 		const managerIds = parseHiringManagerIds(input.hiringManagerIds);
@@ -346,6 +357,10 @@ export const jobRouter = {
 			if (!set.ok) bad(set.error);
 		}
 		const [row] = await db.select().from(job).where(eq(job.id, id)).limit(1);
+		// v1's admin alert: a new posting awaiting approval (not a draft).
+		if (row?.status === JOB_STATUS.PENDING) {
+			await queueAdminEmail(db, "admin_job_pending", { job: row.title, company: company.companyName }, "/superadmin/job-postings");
+		}
 		const [posting] = await toPostings(db, [row]);
 		return { posting: { ...posting!, hiringManagerIds: await hiringManagerIdsOf(db, context.origin, id) } };
 	}),
@@ -363,6 +378,11 @@ export const jobRouter = {
 				.where(and(eq(job.id, input.id), eq(job.organizationId, company.organizationId)))
 				.limit(1);
 			if (!existing) throw new ORPCError("NOT_FOUND", { message: "Not found." });
+			// Audit trail: the posting as it was.
+			context.audit.set({
+				organizationId: company.organizationId,
+				oldValues: { title: existing.title, status: existing.status, salaryMin: existing.salaryMin, salaryMax: existing.salaryMax, workArrangement: existing.work_arrangement },
+			});
 			const { id, hiringManagerIds, ...body } = input;
 			const managerIds = parseHiringManagerIds(hiringManagerIds);
 			const parsed = parsePostingBody(body, { mode: "update", screeningEnabledBefore: Boolean(existing.screeningEnabled) });
@@ -393,6 +413,15 @@ export const jobRouter = {
 				if (!set.ok) bad(set.error);
 			}
 			const [row] = await db.select().from(job).where(eq(job.id, id)).limit(1);
+			// v1's admin alerts: sent for review, or a live posting edited back into review.
+			if (row?.status === JOB_STATUS.PENDING && existing.status !== JOB_STATUS.PENDING) {
+				await queueAdminEmail(
+					db,
+					existing.status === JOB_STATUS.PUBLISHED ? "admin_job_edited" : "admin_job_pending",
+					{ job: row.title, company: company.companyName },
+					"/superadmin/job-postings",
+				);
+			}
 			const [posting] = await toPostings(db, [row]);
 			return { posting: { ...posting!, hiringManagerIds: await hiringManagerIdsOf(db, context.origin, id) } };
 		}),
@@ -401,6 +430,12 @@ export const jobRouter = {
 	delete: protectedProcedure.input(z.object({ id: z.string() })).handler(async ({ input, context }) => {
 		const db = context.db as AnyDb;
 		const company = await companyFor(db, context.session.user.id, { activeOrganizationId: context.activeOrganizationId, manage: true });
+		const [gone] = (await db
+			.select({ title: job.title, status: job.status })
+			.from(job)
+			.where(and(eq(job.id, input.id), eq(job.organizationId, company.organizationId)))
+			.limit(1)) as AnyDb[];
+		context.audit.set({ organizationId: company.organizationId, oldValues: gone ?? null });
 		await db.delete(job).where(and(eq(job.id, input.id), eq(job.organizationId, company.organizationId)));
 		return { ok: true as const };
 	}),

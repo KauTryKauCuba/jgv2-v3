@@ -1,20 +1,30 @@
 import { createContext } from "@jobgiga-app/api/context";
+import { emailConfig, toEmailLanguage } from "@jobgiga-app/api/lib/email/config";
+import { renderOtpEmail } from "@jobgiga-app/api/lib/email/kinds";
+import { flushOutbox, outboxHasNew, storedLanguageForEmail } from "@jobgiga-app/api/lib/email/outbox";
+import { sendEmail } from "@jobgiga-app/api/lib/email/send";
 import {
 	adForMediaKey,
 	canPlayAiInterviewAnswer,
+	canReadChatFile,
+	canReadIcDocument,
 	canReadPrivateFile,
 	canSeeUnreviewedAd,
 	canWatchVideoPitch,
 	isAdMediaKey,
 	isAiInterviewKey,
+	isChatFileKey,
+	isIcDocumentKey,
 	isPrivateFileKey,
 	isPublicFileKey,
 	isVideoPitchKey,
 } from "@jobgiga-app/api/lib/storage/file-access";
 import type { Storage } from "@jobgiga-app/api/lib/storage/types";
+import { icSecrets } from "@jobgiga-app/api/lib/jobseeker/ic-number";
 import { CONTENT_TYPE_BY_EXTENSION } from "@jobgiga-app/api/lib/uploads";
 import { appRouter } from "@jobgiga-app/api/routers/index";
 import { createAuth } from "@jobgiga-app/auth";
+import { ORPCError, onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -34,6 +44,8 @@ export type AppEnv = {
 	// The Poster generator's image model (icreat.ai, as in the redesign).
 	// Missing → a labelled sample poster (packages/api/src/lib/posters/).
 	ICREAT_API_KEY?: string;
+	// Encrypts jobseekers' IC numbers (falls back to BETTER_AUTH_SECRET, like v1).
+	IC_ENCRYPTION_KEY?: string;
 	// Twilio Verify, for onboarding's phone verification. Missing keys fall
 	// back to a dev-mode stub (see packages/api/src/lib/phone/verify.ts).
 	TWILIO_API_KEY_SID?: string;
@@ -43,6 +55,12 @@ export type AppEnv = {
 	// and remove platform admins on /superadmin/admins (admins are v1's
 	// user.role = "admin"); everyone else with that role can't.
 	SUPERADMIN_EMAILS?: string;
+	// Email through Resend (v1 and the redesign): the API key and the sender
+	// address. Missing → emails are printed in the API terminal instead.
+	RESEND_API_KEY?: string;
+	RESEND_FROM_EMAIL?: string;
+	// The web app's public address for links in emails (default: the first CORS_ORIGIN).
+	WEB_URL?: string;
 	// The drizzle instance the entrypoint built (D1 on Cloudflare, SQLite
 	// file on Bun/VPS). Typed loosely until the schema has real tables —
 	// narrow this once routers need to query it.
@@ -64,7 +82,8 @@ export function createApp(env: AppEnv) {
 		cors({
 			origin: (env.CORS_ORIGIN ?? "http://localhost:4400").split(","),
 			allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-			allowHeaders: ["Content-Type", "Authorization"],
+			// x-jobgiga-lang: the site language, so emails go out in it.
+			allowHeaders: ["Content-Type", "Authorization", "x-jobgiga-lang"],
 			credentials: true,
 		}),
 	);
@@ -73,17 +92,41 @@ export function createApp(env: AppEnv) {
 	// from the db/config this entrypoint picked — email + OTP code (matches
 	// the redesign), not v1's password; social providers come later.
 	const corsOrigins = (env.CORS_ORIGIN ?? "http://localhost:4400").split(",");
+	const email = emailConfig(env);
 	const auth = createAuth({
 		db: env.db,
 		corsOrigins,
 		secret: env.BETTER_AUTH_SECRET ?? "dev-only-insecure-secret",
 		baseURL: env.BETTER_AUTH_URL ?? "http://localhost:4401",
+		// The redesign's sendOtpEmail: sent straight away (never stored), in the
+		// language the visitor is looking at, else the one on their account.
+		sendOtpEmail: async ({ email: to, otp, headers }) => {
+			if (!email.apiKey || !email.from) {
+				console.log(`[auth] OTP for ${to} (sign-in): ${otp}`);
+				return;
+			}
+			let language = toEmailLanguage(headers?.get("x-jobgiga-lang"));
+			if (!language && env.db) language = await storedLanguageForEmail(env.db, to);
+			const sent = await sendEmail(email, { to, ...renderOtpEmail(otp, language ?? "en") });
+			if (!sent.ok) {
+				console.error("[auth] couldn't email the sign-in code", sent.error);
+				throw new Error("We couldn't send the code. Check the email address and try again.");
+			}
+		},
 	});
 
 	app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 	// Typed API calls from the web app (oRPC), same path as v1.
-	const rpcHandler = new RPCHandler(appRouter);
+	const rpcHandler = new RPCHandler(appRouter, {
+		// Unexpected errors reach the browser only as "Internal server error" —
+		// print the real one in the API terminal (expected ORPCErrors are skipped).
+		interceptors: [
+			onError((error) => {
+				if (!(error instanceof ORPCError) || error.code === "INTERNAL_SERVER_ERROR") console.error("[rpc]", error);
+			}),
+		],
+	});
 
 	app.use("/rpc/*", async (c, next) => {
 		const { matched, response } = await rpcHandler.handle(c.req.raw, {
@@ -99,6 +142,8 @@ export function createApp(env: AppEnv) {
 				},
 				auth,
 				storage: env.storage,
+				icSecrets: icSecrets(env.IC_ENCRYPTION_KEY, env.BETTER_AUTH_SECRET ?? "dev-only-insecure-secret"),
+				email,
 				superadminOwnerEmails: (env.SUPERADMIN_EMAILS ?? "")
 					.split(",")
 					.map((email) => email.trim().toLowerCase())
@@ -114,6 +159,16 @@ export function createApp(env: AppEnv) {
 			}),
 		});
 		if (matched) {
+			// Emails the call queued go out once the response is on its way
+			// (the scheduled run picks up anything this misses).
+			if (outboxHasNew() && env.db) {
+				const flush = flushOutbox(env.db, email);
+				try {
+					c.executionCtx.waitUntil(flush);
+				} catch {
+					// Bun: no ExecutionContext — the promise just runs on.
+				}
+			}
 			return c.newResponse(response.body, response);
 		}
 		await next();
@@ -148,13 +203,21 @@ export function createApp(env: AppEnv) {
 			if (isVideoPitchKey(key) && !(await canWatchVideoPitch(env.db, session.user, session.session.id, key))) {
 				return c.text("Not found.", 404);
 			}
+			// An IC document: only its jobseeker and platform admins.
+			if (isIcDocumentKey(key) && !canReadIcDocument(session.user, key)) {
+				return c.text("Not found.", 404);
+			}
+			// A chat attachment: only that conversation's two people.
+			if (isChatFileKey(key) && !(await canReadChatFile(env.db, session.user, key))) {
+				return c.text("Not found.", 404);
+			}
 			// An AI interview answer: the jobseeker and that application's hiring team.
 			if (isAiInterviewKey(key) && !(await canPlayAiInterviewAnswer(env.db, session.user, session.session.id, key))) {
 				return c.text("Not found.", 404);
 			}
 		}
 		// Candidate recordings: never kept by any cache.
-		const noStore = isAiInterviewKey(key);
+		const noStore = isAiInterviewKey(key) || isIcDocumentKey(key);
 
 		const bytes = await env.storage.read(key);
 		if (!bytes) return c.text("Not found.", 404);

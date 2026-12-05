@@ -206,6 +206,7 @@ function AdsContent({ kind, data }: { kind: Kind; data: AdminList }) {
                 <div
                   key={ad.id}
                   data-ad={ad.id}
+                  data-db="admin.ad.review"
                   className="flex flex-col gap-[10px] rounded-[16px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]"
                 >
                   {kind === "company" ? (
@@ -227,8 +228,8 @@ function AdsContent({ kind, data }: { kind: Kind; data: AdminList }) {
                     />
                   )}
                   <div className="flex flex-wrap items-center gap-[6px] text-xs">
-                    <span className={`rounded-full px-[9px] py-[3px] ${PHASE_CLASS[ad.phase]}`}>{t(`superadmin.ads.phase.${ad.phase}`)}</span>
-                    <span className="flex items-center gap-[4px] text-[#4B5468]">
+                    <span data-db="ad.status" className={`rounded-full px-[9px] py-[3px] ${PHASE_CLASS[ad.phase]}`}>{t(`superadmin.ads.phase.${ad.phase}`)}</span>
+                    <span data-db="ad.dates" className="flex items-center gap-[4px] text-[#4B5468]">
                       <CalendarIcon className="h-[11px] w-[11px] text-[#9AA3B2]" />
                       {formatAdRun(ad.startDate, ad.endDate, locale)}
                     </span>

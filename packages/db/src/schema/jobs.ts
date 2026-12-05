@@ -460,6 +460,51 @@ export const savedJob = sqliteTable(
 );
 
 // ============================================
+// Bookmark Company Table — v1's (schema/auth.ts there), kept here beside
+// saved_job: a jobseeker's saved companies (the Saved page's second list).
+// ============================================
+
+export const bookmarkCompany = sqliteTable(
+	"bookmark_company",
+	{
+		id: text("id").primaryKey(),
+		companyId: text("company_id")
+			.notNull()
+			.references(() => organization.id, { onDelete: "cascade" }),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		bookmarkedAt: text("bookmarked_at")
+			.default(sql`(datetime('now'))`)
+			.notNull(),
+		createdAt: text("created_at")
+			.default(sql`(datetime('now'))`)
+			.notNull(),
+		updatedAt: text("updated_at")
+			.default(sql`(datetime('now'))`)
+			.$onUpdate(() => sql`datetime('now')`)
+			.notNull(),
+	},
+	(table) => [
+		index("bookmarkCompany_companyId_idx").on(table.companyId),
+		index("bookmarkCompany_userId_idx").on(table.userId),
+		index("bookmarkCompany_bookmarkedAt_idx").on(table.bookmarkedAt),
+		unique("bookmarkCompany_unique").on(table.companyId, table.userId), // Prevent duplicate bookmarks
+	],
+);
+
+export const bookmarkCompanyRelations = relations(bookmarkCompany, ({ one }) => ({
+	company: one(organization, {
+		fields: [bookmarkCompany.companyId],
+		references: [organization.id],
+	}),
+	user: one(user, {
+		fields: [bookmarkCompany.userId],
+		references: [user.id],
+	}),
+}));
+
+// ============================================
 // Application Feedback Table
 // ============================================
 

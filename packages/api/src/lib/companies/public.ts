@@ -1,6 +1,6 @@
 import { member, organization, organizationAddress, organizationBadge, user } from "@jobgiga-app/db/schema/auth";
 import { application, job } from "@jobgiga-app/db/schema/jobs";
-import { and, asc, count, desc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { toIso, toPipelineStatus, toV1ApplicationStatus } from "../../shared/application-status";
 import { toMalaysianMobileE164 } from "../../shared/phone";
 import { liveJobWhere } from "../jobs/public-postings";
@@ -60,8 +60,9 @@ async function badgeKeysByCompany(db: AnyDb, organizationIds: string[]) {
 const isVerified = (status: string | null) => status === "verified";
 
 /** Every company, hiring ones first (most open roles), then A–Z. */
-export async function listCompanyDirectory(db: AnyDb, origin: string) {
-	const companies = (await db
+export async function listCompanyDirectory(db: AnyDb, origin: string, onlyIds?: string[]) {
+	if (onlyIds && onlyIds.length === 0) return [];
+	const rows = (await db
 		.select({
 			id: organization.id,
 			companyName: organization.displayName,
@@ -72,7 +73,13 @@ export async function listCompanyDirectory(db: AnyDb, origin: string) {
 			companySize: organization.companySize,
 			ssmStatus: organization.ssmVerificationStatus,
 		})
-		.from(organization)) as AnyDb[];
+		.from(organization)
+		// Suspended by a platform admin (v1's organization.status): not listed.
+		.where(ne(organization.status, "suspended"))) as AnyDb[];
+	// Just these companies (a jobseeker's saved ones) — filtered here, not in
+	// SQL, so a long list never hits D1's bound-parameter limit.
+	const wanted = onlyIds ? new Set(onlyIds) : null;
+	const companies = wanted ? rows.filter((c) => wanted.has(c.id as string)) : rows;
 	const ids = companies.map((c) => c.id as string);
 	const [locations, openRoles, badges] = await Promise.all([
 		headlineLocations(db, ids),
@@ -124,7 +131,7 @@ export async function getPublicCompany(db: AnyDb, origin: string, idOrSlug: stri
 		.from(organization)
 		.where(or(eq(organization.id, idOrSlug), eq(organization.slug, idOrSlug)))
 		.limit(1)) as AnyDb[];
-	if (!c) return null;
+	if (!c || c.status === "suspended") return null;
 	const id = c.id as string;
 
 	const [addresses, jobs, badges, responsiveness, owner] = await Promise.all([
@@ -241,7 +248,7 @@ export async function employersWithPostings(db: AnyDb, origin: string, limit: nu
 				industryText: organization.industry,
 			})
 			.from(organization)
-			.where(inArray(organization.id, ids)) as Promise<AnyDb[]>,
+			.where(and(inArray(organization.id, ids), ne(organization.status, "suspended"))) as Promise<AnyDb[]>,
 		headlineLocations(db, ids),
 	]);
 	const byId = new Map(orgs.map((o) => [o.id as string, o]));

@@ -60,6 +60,30 @@ export async function employerHomePath(): Promise<string> {
 	return membership?.role === "panel" ? "/employer/interviews" : "/employer/dashboard";
 }
 
+/** The caller's team role in the current company (null if it can't be read). */
+async function myTeamRole(): Promise<string | null> {
+	const membership = await queryClient
+		.fetchQuery({ ...orpc.team.myMembership.queryOptions(), staleTime: 0 })
+		.catch(() => null);
+	return membership?.role ?? null;
+}
+
+/** The redesign's `if (access.role === "panel") redirect(employerHomePath("panel"))`. */
+export async function redirectPanelMember() {
+	if ((await myTeamRole()) === "panel") throw redirect({ to: "/employer/interviews" });
+}
+
+/**
+ * The redesign's redirectScopedTeammate: pages only Owners and Admins use
+ * (Post a job, Poster generator, …) send Hiring managers to the Dashboard
+ * and Panel members to Interviews.
+ */
+export async function redirectScopedTeammate() {
+	const role = await myTeamRole();
+	if (role === "panel") throw redirect({ to: "/employer/interviews" });
+	if (role === "hiring_manager") throw redirect({ to: "/employer/dashboard" });
+}
+
 // Set by a team-invite link (/invite/<token>) before the sign-in modal opens:
 // the invite to finish joining once signed in.
 const PENDING_INVITE_KEY = "jobgiga:pendingInvite";

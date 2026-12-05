@@ -38,6 +38,7 @@ import { MALAYSIA_STATES } from "../shared/malaysia";
 import { isValidMalaysianPhone, toMalaysianMobileE164 } from "../shared/phone";
 import { toIso } from "../shared/application-status";
 import type { EmployerAddress, EmployerProfile } from "../shared/employer-profile";
+import { queueAdminEmail } from "../lib/email/outbox";
 
 // The redesign's /api/employer/{onboarding-draft,lookup-company,uploads,
 // profile} routes as oRPC procedures. Validation rules and error messages are
@@ -682,6 +683,10 @@ export const employerRouter = {
 			// A brand-new company becomes the one the dashboard shows from now on.
 			...(current ? [] : [setActiveCompanyQuery(db, context.session.session.id, organizationId)]),
 		]);
+		// v1's admin alert: a new or changed business certificate to verify.
+		if (ssmNeedsReview && ssmVerificationStatus === "pending") {
+			await queueAdminEmail(db, "admin_ssm_submitted", { company: cleanName }, "/superadmin/employers");
+		}
 
 		return {
 			ok: true as const,

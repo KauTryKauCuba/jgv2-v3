@@ -6,6 +6,8 @@ import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 import { VideoPitchCard } from "@/components/video-interviews/video-pitch-card";
 import { DeleteAccountCard } from "./delete-account-card";
+import { DiscoverableCard } from "./discoverable-card";
+import { IcVerificationCard } from "./ic-verification-card";
 import { JobseekerDashboardShell } from "./jobseeker-dashboard-shell";
 
 /**
@@ -62,6 +64,8 @@ export function JobseekerProfilePage() {
               topSlot={<VideoPitchCard key="video-pitch" />}
             />
           )}
+          <IcVerificationCard />
+          <DiscoverableCard />
           {email && <DeleteAccountCard email={email} role="jobseeker" />}
         </div>
       )}

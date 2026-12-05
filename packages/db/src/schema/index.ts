@@ -36,3 +36,11 @@ export * from "./site-themes";
 export * from "./campaigns";
 // v1's notifications, with audience + params for the bell (see notifications.ts).
 export * from "./notifications";
+// v1's Job Application Form: sections + each company's on/off (see forms.ts).
+export * from "./forms";
+// v1's chat: conversations, participants, messages (see chat.ts).
+export * from "./chat";
+// v1's audit trail: who did what, when, before/after (see audit.ts).
+export * from "./audit";
+// v3: emails waiting to go out through Resend, and what became of them (see email.ts).
+export * from "./email";

@@ -12,6 +12,8 @@ import { inChunks, jobLocation, loadApplicationEvents, loadEmployerResponsivenes
 import { toInterviewMode, toIso, toPipelineStatus } from "../shared/application-status";
 import { applicationNotificationContext, jobNotificationRecipients, notify } from "../lib/notifications/notify";
 import type { NotificationType } from "../shared/notifications";
+import { loadFormSettings } from "../lib/application-form/sections";
+import { applicationFormState } from "../lib/application-form/state";
 
 const RESPONSE_NOTIFICATION: Record<string, NotificationType> = {
 	[CANDIDATE_RESPONSE.ACCEPTED]: "interview_accepted",
@@ -136,6 +138,7 @@ export const applicationJobseekerProcedures = {
 				stateName: states.name,
 				organizationId: job.organizationId,
 				companyName: organization.displayName,
+				hasForm: sql<number>`"application"."application_form_data" is not null`,
 			})
 			.from(application)
 			.innerJoin(job, eq(job.id, application.jobId))
@@ -144,12 +147,16 @@ export const applicationJobseekerProcedures = {
 			.leftJoin(states, eq(states.id, job.stateId))
 			.where(eq(application.userId, userId))
 			// rowid: newest first even within the same second.
-			.orderBy(desc(application.dateApplied), desc(sql`rowid`))) as AnyDb[];
+			.orderBy(desc(application.dateApplied), desc(sql`"application".rowid`))) as AnyDb[];
 		const ids = rows.map((r) => r.id as string);
-		const [events, latestInterviews, responsiveness] = await Promise.all([
+		const [events, latestInterviews, responsiveness, formSettings] = await Promise.all([
 			loadApplicationEvents(db, ids),
 			loadMyLatestInterviews(db, userId, ids),
 			loadEmployerResponsiveness(
+				db,
+				rows.map((r) => r.organizationId as string),
+			),
+			loadFormSettings(
 				db,
 				rows.map((r) => r.organizationId as string),
 			),
@@ -164,6 +171,13 @@ export const applicationJobseekerProcedures = {
 					interviewDetails: interview?.details ?? null,
 					interviewResponseStatus: interview?.response ?? null,
 					jobseekerConfirmedAttendance: interview?.confirmed ?? false,
+					// v1's Job Application Form: "todo" once invited to interview.
+					applicationForm: applicationFormState({
+						pipelineStatus: toPipelineStatus(r.status),
+						interviewResponse: interview?.response ?? null,
+						hasData: Boolean(r.hasForm),
+						enabledCount: (formSettings.get(r.organizationId) ?? []).filter((f) => f.enabled).length,
+					}),
 				},
 				posting: {
 					id: r.jobId as string,

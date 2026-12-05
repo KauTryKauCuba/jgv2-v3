@@ -9,7 +9,7 @@ import {
 } from "@jobgiga-app/db/schema/ads";
 import { organization } from "@jobgiga-app/db/schema/auth";
 import { JOB_STATUS, job } from "@jobgiga-app/db/schema/jobs";
-import { and, asc, desc, eq, gt, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, ne } from "drizzle-orm";
 import {
 	AD_ENDING_SOON_DAYS,
 	type AdRules,
@@ -196,6 +196,8 @@ export async function loadLiveAds(db: AnyDb, origin: string, kind: AdKind, place
 				lte(adRequests.startDate, today),
 				gt(adRequests.endDate, today),
 				...(kind === "job" ? [eq(job.status, JOB_STATUS.PUBLISHED)] : []),
+				// A suspended company's ads don't show either.
+				ne(organization.status, "suspended"),
 			),
 		)
 		.orderBy(asc(adRequests.startDate), asc(adRequests.reviewedAt))

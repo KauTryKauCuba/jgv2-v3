@@ -297,11 +297,11 @@ function parseSettings(raw: string | null): DesignSettings {
 	}
 }
 
-function SectionCard({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function SectionCard({ title, hint, db, children }: { title: string; hint?: string; db?: string; children: React.ReactNode }) {
 	return (
 		<div className="flex flex-col gap-[10px] border-t border-black/[0.06] pt-[16px] first:border-t-0 first:pt-0">
 			<div>
-				<p className="text-sm font-semibold text-[#141B2E]">{title}</p>
+				<p data-db={db} className="text-sm font-semibold text-[#141B2E]">{title}</p>
 				{hint && <p className="mt-[2px] text-xs text-[#9AA3B2]">{hint}</p>}
 			</div>
 			{children}
@@ -684,7 +684,7 @@ function ResumeDesignerView({
 	const editor = (
 		<div className={`animate-fade-in-up min-w-0 ${gradientFrameClass("gold")}`}>
 			<div className="flex flex-col gap-[16px] rounded-[19px] bg-white p-[16px] text-left sm:p-[22px]">
-				<SectionCard title={t("resumeDesigner.sections.basics")}>
+				<SectionCard db="onboarding.jobseeker.fullName" title={t("resumeDesigner.sections.basics")}>
 					<div className="grid grid-cols-1 gap-[10px] sm:grid-cols-2">
 						<div>
 							<label htmlFor="rz-name" className="mb-[6px] block text-xs text-[#4B5468]">
@@ -740,7 +740,7 @@ function ResumeDesignerView({
 					<p className="text-xs text-[#9AA3B2]">{t("resumeDesigner.locationNote", { location })}</p>
 				</SectionCard>
 
-				<SectionCard title={t("resumeDesigner.sections.summary")} hint={t("resumeDesigner.hints.summary")}>
+				<SectionCard db="onboarding.jobseeker.bio" title={t("resumeDesigner.sections.summary")} hint={t("resumeDesigner.hints.summary")}>
 					<RichTextEditor
 						value={draft.bio}
 						onChange={(bio) => patch({ bio })}
@@ -749,7 +749,7 @@ function ResumeDesignerView({
 					/>
 				</SectionCard>
 
-				<SectionCard title={t("resumeDesigner.sections.experience")}>
+				<SectionCard db="onboarding.jobseeker.workExperiences" title={t("resumeDesigner.sections.experience")}>
 					{draft.workExperiences.map((e) => (
 						<div key={e.id} className="flex flex-col gap-[8px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]">
 							<div className="flex items-start gap-[8px]">
@@ -809,7 +809,7 @@ function ResumeDesignerView({
 					</AddButton>
 				</SectionCard>
 
-				<SectionCard title={t("resumeDesigner.sections.education")}>
+				<SectionCard db="onboarding.jobseeker.education" title={t("resumeDesigner.sections.education")}>
 					{draft.education.map((e) => (
 						<div key={e.id} className="flex flex-col gap-[8px] rounded-[14px] border border-[#EAEDF2] bg-[#F8FAFB] p-[12px]">
 							<div className="flex items-start gap-[8px]">
@@ -866,7 +866,7 @@ function ResumeDesignerView({
 					</AddButton>
 				</SectionCard>
 
-				<SectionCard title={t("resumeDesigner.sections.skills")} hint={t("resumeDesigner.hints.skills")}>
+				<SectionCard db="onboarding.jobseeker.skills" title={t("resumeDesigner.sections.skills")} hint={t("resumeDesigner.hints.skills")}>
 					<ChipsInput
 						values={draft.professionalSkills}
 						onChange={(professionalSkills) => patch({ professionalSkills })}
@@ -880,7 +880,7 @@ function ResumeDesignerView({
 					/>
 				</SectionCard>
 
-				<SectionCard title={t("resumeDesigner.sections.certifications")}>
+				<SectionCard db="onboarding.jobseeker.certifications" title={t("resumeDesigner.sections.certifications")}>
 					{draft.certifications.map((c) => (
 						<div key={c.id} className="flex items-start gap-[8px]">
 							<div className="grid flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_70px] gap-[8px]">
@@ -917,7 +917,7 @@ function ResumeDesignerView({
 					</AddButton>
 				</SectionCard>
 
-				<SectionCard title={t("resumeDesigner.sections.languages")}>
+				<SectionCard db="onboarding.jobseeker.languages" title={t("resumeDesigner.sections.languages")}>
 					{draft.languages.map((l) => (
 						<div key={l.id} className="flex items-start gap-[8px]">
 							<div className="grid flex-1 grid-cols-2 gap-[8px]">
