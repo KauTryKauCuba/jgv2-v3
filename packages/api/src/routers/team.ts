@@ -14,6 +14,7 @@ import { toIso } from "../shared/application-status";
 import { accountDeletionRequests } from "@jobgiga-app/db/schema/auth";
 import { queueEmails } from "../lib/email/outbox";
 import type { EmailLanguage } from "../lib/email/config";
+import { hasCompanyAccess } from "../lib/employer/has-access";
 
 // The redesign's Team page and invites (api/employer/team/*, api/invite/*,
 // the welcome step's api/employer/me) on v1's tables:
@@ -124,7 +125,7 @@ async function loadTeam(db: AnyDb, origin: string, organizationId: string, regis
 		.from(member)
 		.leftJoin(user, eq(user.id, member.userId))
 		.leftJoin(invitation, eq(invitation.id, member.invitationId))
-		.where(and(eq(member.organizationId, organizationId), or(eq(member.status, "active"), eq(member.status, "pending"))))
+		.where(and(eq(member.organizationId, organizationId), or(eq(member.status, "active"), eq(member.status, "pending")), hasCompanyAccess()))
 		.orderBy(asc(member.createdAt))) as AnyDb[];
 	const members = rows.map((r) => ({
 		id: r.id as string,
@@ -182,7 +183,7 @@ async function loadMember(db: AnyDb, organizationId: string, id: string) {
 	const [row] = (await db
 		.select()
 		.from(member)
-		.where(and(eq(member.id, id), eq(member.organizationId, organizationId), or(eq(member.status, "active"), eq(member.status, "pending"))))
+		.where(and(eq(member.id, id), eq(member.organizationId, organizationId), or(eq(member.status, "active"), eq(member.status, "pending")), hasCompanyAccess()))
 		.limit(1)) as AnyDb[];
 	if (!row) notFound();
 	return { ...row, teamRole: toTeamRole(row.role, row.accessLevel) } as AnyDb & { teamRole: TeamRole };
@@ -346,6 +347,8 @@ export const teamRouter = {
 					and(
 						eq(member.organizationId, auth.organizationId),
 						or(eq(member.status, "active"), eq(member.status, "pending")),
+						// Someone v1 listed with no access can still be invited properly.
+						hasCompanyAccess(),
 						or(eq(member.email, email), eq(user.email, email)),
 					),
 				)

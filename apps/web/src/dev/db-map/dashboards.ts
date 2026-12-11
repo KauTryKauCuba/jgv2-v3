@@ -519,6 +519,15 @@ export const DASHBOARDS: Record<string, DbMapEntry> = {
 		v3: "application · application_stages · interviews (v1's tables)",
 		v3Api: "application.myApplications",
 	},
+	"application.withdraw": {
+		kind: "shape",
+		v1: "application (the row is deleted)",
+		v2: "job_applications.status = withdrawn (no button)",
+		v3: "application.status = withdrawn · application_stages (new row)",
+		api: "application.withdraw",
+		v3Api: "application.withdraw",
+		note: "v3 keeps the row so the employer still sees it; applying again reopens it.",
+	},
 	"jobseeker.applications.interview": {
 		kind: "shape",
 		v1: "interviews.candidate_response",

@@ -30,6 +30,8 @@ const app = createApp({
 	SUPERADMIN_EMAILS: process.env.SUPERADMIN_EMAILS,
 	RESEND_API_KEY: process.env.RESEND_API_KEY,
 	RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+	RESEND_BLAST_FROM_EMAIL: process.env.RESEND_BLAST_FROM_EMAIL,
+	FIREBASE_SERVICE_ACCOUNT_JSON: process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
 	WEB_URL: process.env.WEB_URL,
 	db,
 	storage,
@@ -45,11 +47,13 @@ if (process.env.RUN_SCHEDULED_TASKS === "true") {
 	const email = emailConfig({
 		RESEND_API_KEY: process.env.RESEND_API_KEY,
 		RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+		RESEND_BLAST_FROM_EMAIL: process.env.RESEND_BLAST_FROM_EMAIL,
 		WEB_URL: process.env.WEB_URL,
 		CORS_ORIGIN: process.env.CORS_ORIGIN,
+		BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
 	});
 	const run = () =>
-		runScheduledTasks(db, email).then(
+		runScheduledTasks(db, email, { firebaseServiceAccount: process.env.FIREBASE_SERVICE_ACCOUNT_JSON }).then(
 			(r: unknown) => console.log("[scheduler]", JSON.stringify(r)),
 			(err: unknown) => console.error("[scheduler] failed", err),
 		);

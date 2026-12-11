@@ -38,6 +38,7 @@ import {
 import { sendStatusNotifications } from "../lib/notifications/application-events";
 import { parseApplicationForm } from "../shared/application-form";
 import { saveEvaluation, validateScorecard } from "../lib/applicants/save-evaluation";
+import { hasCompanyAccess } from "../lib/employer/has-access";
 
 // The redesign's employer applicant routes (api/employer/applications/*,
 // applicants/export, the Applicants and posting pages' loaders) on v1's
@@ -221,7 +222,7 @@ export const applicationEmployerProcedures = {
 							and(
 								eq(member.organizationId, access.organizationId),
 								eq(member.userId, row.contactUserId),
-								eq(member.status, "active"),
+								eq(member.status, "active"), hasCompanyAccess(),
 							),
 						)
 						.limit(1) as Promise<AnyDb[]>)
@@ -346,7 +347,7 @@ export const applicationEmployerProcedures = {
 							(await db
 								.select({ userId: member.userId })
 								.from(member)
-								.where(and(eq(member.organizationId, access.organizationId), eq(member.status, "active")))) as AnyDb[]
+								.where(and(eq(member.organizationId, access.organizationId), eq(member.status, "active"), hasCompanyAccess()))) as AnyDb[]
 						)
 							.map((m) => m.userId)
 							.filter(Boolean),
@@ -376,6 +377,8 @@ export const applicationEmployerProcedures = {
 				throw new ORPCError("FORBIDDEN", { message: "Only the job's hiring manager or an admin can move this applicant." });
 			}
 			const current = toPipelineStatus(existing.status);
+			// Only the jobseeker can bring it back, by applying again.
+			if (current === "withdrawn") bad("The candidate withdrew this application.");
 
 			if (input.undo) {
 				// Only the latest move, from exactly that stage, within the window.

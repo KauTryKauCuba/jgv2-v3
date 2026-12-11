@@ -1,10 +1,11 @@
 import { organization } from "@jobgiga-app/db/schema/auth";
 import { cities } from "@jobgiga-app/db/schema/cities";
-import { CANDIDATE_RESPONSE, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
-import { application, job } from "@jobgiga-app/db/schema/jobs";
+import { CANDIDATE_RESPONSE, INTERVIEW_RESULT, interviewPanel, interviews } from "@jobgiga-app/db/schema/interviews";
+import { APPLICATION_STATUS, application, applicationStages, job } from "@jobgiga-app/db/schema/jobs";
 import { states } from "@jobgiga-app/db/schema/states";
+import { AI_INTERVIEW_STATUS, aiInterviews } from "@jobgiga-app/db/schema/video-interviews";
 import { ORPCError } from "@orpc/server";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { protectedProcedure } from "../index";
 import { type InterviewResponseStatus, toInterviewResponse } from "../lib/applicants/rows";
@@ -263,4 +264,64 @@ export const applicationJobseekerProcedures = {
 			]);
 			return { jobseekerConfirmedAttendance: true as const };
 		}),
+
+	// v1's application.withdraw (same name and input). v1 deletes the row so
+	// the jobseeker can apply again; v3 keeps it as "withdrawn", so the
+	// employer still sees what happened, and Apply reopens it (see
+	// application-apply.ts). Not once it's decided: hired, rejected or
+	// already withdrawn.
+	withdraw: protectedProcedure.input(z.object({ id: z.string() })).handler(async ({ input, context }) => {
+		const db = context.db as AnyDb;
+		const userId = context.session.user.id;
+		const { status } = await loadOwnApplication(db, userId, input.id);
+		if (status === "hired" || status === "rejected" || status === "withdrawn") {
+			throw new ORPCError("BAD_REQUEST", { message: "This application can't be withdrawn any more." });
+		}
+		const now = sqliteNow();
+		await db.batch([
+			db
+				.update(application)
+				.set({ status: APPLICATION_STATUS.WITHDRAWN, updatedAt: now })
+				.where(and(eq(application.id, input.id), eq(application.userId, userId))),
+			db.insert(applicationStages).values({
+				id: crypto.randomUUID(),
+				applicationId: input.id,
+				stageName: APPLICATION_STATUS.WITHDRAWN,
+				status: "active",
+				createdAt: now,
+				updatedAt: now,
+			}),
+			// An interview still to come won't happen, and an open AI interview closes.
+			db
+				.update(interviews)
+				.set({ candidateResponse: CANDIDATE_RESPONSE.DECLINED })
+				.where(
+					and(
+						eq(interviews.applicationId, input.id),
+						eq(interviews.result, INTERVIEW_RESULT.PENDING),
+						gt(interviews.scheduledAt, new Date().toISOString()),
+					),
+				),
+			db
+				.update(aiInterviews)
+				.set({ status: AI_INTERVIEW_STATUS.CANCELLED, updatedAt: now })
+				.where(
+					and(
+						eq(aiInterviews.applicationId, input.id),
+						inArray(aiInterviews.status, [AI_INTERVIEW_STATUS.INVITED, AI_INTERVIEW_STATUS.IN_PROGRESS]),
+					),
+				),
+		]);
+		const ctx = await applicationNotificationContext(db, input.id);
+		if (ctx) {
+			await notify(db, await jobNotificationRecipients(db, ctx.organizationId, ctx.jobId), "employer", {
+				type: "application_withdrawn",
+				params: { applicant: ctx.applicantName, job: ctx.jobTitle },
+				link: `/employer/applicants?jobId=${ctx.jobId}`,
+				jobId: ctx.jobId,
+				applicationId: ctx.applicationId,
+			});
+		}
+		return { success: true as const };
+	}),
 };

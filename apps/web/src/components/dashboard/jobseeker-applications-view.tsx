@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarIcon, UserIcon } from "@/components/landing/icons";
+import { Modal } from "@/components/landing/modal";
 import { INTERVIEW_RESPONSE_STATUS_COLOR, STATUS_ICON, STATUS_ORDER, STATUS_TILE_GRADIENT } from "@/lib/applicants/status";
 import { APPLICATION_STATUS_COLOR, relativeTimeAgo, statusLabel } from "@/lib/dashboard/pipeline";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
@@ -18,6 +19,8 @@ type InterviewReply = "accepted" | "declined" | "reschedule_requested";
 
 // The steps where the interview card shows (the redesign's list).
 const INTERVIEW_CARD_STATUSES = ["interview", "interviewed", "evaluation", "evaluated"];
+// Once decided, there's nothing left to withdraw (the API refuses it too).
+const CLOSED_STATUSES = ["hired", "rejected", "withdrawn"];
 
 /**
  * The redesign's JobseekerApplicationsView (/jobseeker/applications): every
@@ -50,6 +53,23 @@ export function JobseekerApplicationsView() {
   const [now] = useState(() => Date.now());
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [responseError, setResponseError] = useState<string | null>(null);
+  // v1's Withdraw: the application being confirmed.
+  const [withdrawing, setWithdrawing] = useState<MyApplication | null>(null);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
+  const withdrawMutation = useMutation({
+    ...orpc.application.withdraw.mutationOptions(),
+    meta: { suppressErrorToast: true },
+    onSuccess: async () => {
+      setWithdrawing(null);
+      // Also the job list's "Applied" buttons and Saved Jobs: it can be applied to again.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: orpc.application.key() }),
+        queryClient.invalidateQueries({ queryKey: orpc.job.key() }),
+        queryClient.invalidateQueries({ queryKey: orpc.aiInterview.key() }),
+      ]);
+    },
+    onError: (err) => setWithdrawError(err.message || t("myApplications.withdraw.error")),
+  });
   // v1's Job Application Form, open for this application.
   const [formFor, setFormFor] = useState<string | null>(null);
 
@@ -165,7 +185,8 @@ export function JobseekerApplicationsView() {
                 </p>
               ) : (
                 <div className="mt-[10px] flex flex-col gap-[10px]">
-                  {rows.map(({ application, posting, companyName, events, responsiveness }) => {
+                  {rows.map((row) => {
+                    const { application, posting, companyName, events, responsiveness } = row;
                     const color = APPLICATION_STATUS_COLOR[application.status] ?? APPLICATION_STATUS_COLOR.applied!;
                     const details = application.interviewDetails;
                     const responseStatus = application.interviewResponseStatus;
@@ -335,6 +356,20 @@ export function JobseekerApplicationsView() {
                             </button>
                           </div>
                         )}
+
+                        {!CLOSED_STATUSES.includes(application.status) && (
+                          <button
+                            type="button"
+                            data-db="application.withdraw"
+                            onClick={() => {
+                              setWithdrawError(null);
+                              setWithdrawing(row);
+                            }}
+                            className="self-end text-xs text-[#9AA3B2] hover:text-red-500 hover:underline"
+                          >
+                            {t("myApplications.withdraw.button")}
+                          </button>
+                        )}
                       </div>
                     );
                   })}
@@ -343,6 +378,33 @@ export function JobseekerApplicationsView() {
             </div>
           </div>
         </div>
+      )}
+      {withdrawing && (
+        <Modal onClose={withdrawMutation.isPending ? undefined : () => setWithdrawing(null)} ariaLabel={t("myApplications.withdraw.title")}>
+          <p className="text-sm font-semibold text-[#141B2E]">{t("myApplications.withdraw.title")}</p>
+          <p className="mt-[4px] text-xs leading-[17px] text-[#4B5468]">
+            {t("myApplications.withdraw.body", { job: withdrawing.posting.title, company: withdrawing.companyName })}
+          </p>
+          {withdrawError && <p className="mt-[8px] text-xs text-red-500">{withdrawError}</p>}
+          <div className="mt-[14px] flex gap-[8px]">
+            <button
+              type="button"
+              disabled={withdrawMutation.isPending}
+              onClick={() => withdrawMutation.mutate({ id: withdrawing.application.id })}
+              className="flex h-[40px] flex-1 items-center justify-center rounded-full bg-[#E5484D] text-sm text-white hover:opacity-90 disabled:opacity-60"
+            >
+              {withdrawMutation.isPending ? t("myApplications.withdraw.pending") : t("myApplications.withdraw.confirm")}
+            </button>
+            <button
+              type="button"
+              disabled={withdrawMutation.isPending}
+              onClick={() => setWithdrawing(null)}
+              className="flex h-[40px] flex-1 items-center justify-center rounded-full border border-black/[0.1] text-sm text-[#141B2E] hover:bg-black/[0.03]"
+            >
+              {t("myApplications.withdraw.keep")}
+            </button>
+          </div>
+        </Modal>
       )}
       {formFor && <ApplicationFormFill applicationId={formFor} onClose={() => setFormFor(null)} />}
     </JobseekerDashboardShell>

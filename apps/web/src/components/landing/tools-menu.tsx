@@ -41,12 +41,11 @@ export function ToolsMenu() {
           role="menu"
           className="absolute top-[calc(100%+8px)] right-0 z-30 flex max-h-[calc(100vh-100px)] w-[460px] max-w-[calc(100vw-32px)] flex-col gap-[10px] overflow-y-auto rounded-[14px] border border-black/[0.06] bg-[#F8FAFB] p-[10px] shadow-[0_8px_24px_rgba(0,0,0,0.1)]"
         >
-          {/* Navigates away, so the menu closes on click. */}
-          <div onClick={() => setOpen(false)}>
+          {/* Both navigate away, so the menu closes on click. */}
+          <div className="flex flex-col gap-[10px]" onClick={() => setOpen(false)}>
             <PosterGeneratorTeaser layout="landscape" />
+            <ReferralTeaser layout="landscape" />
           </div>
-          {/* Shows its "coming soon" note in place — stays open so it's visible. */}
-          <ReferralTeaser layout="landscape" />
         </div>
       )}
     </div>

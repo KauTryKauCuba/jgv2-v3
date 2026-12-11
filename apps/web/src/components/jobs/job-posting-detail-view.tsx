@@ -12,6 +12,7 @@ import { formatSalary, officeDaysLabel, startAvailabilityLabel } from "@/lib/job
 import { fullPostingAddress } from "@/lib/jobs/posting-location";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { orpc } from "@/utils/orpc";
+import { BonanzaBadge } from "./bonanza-badge";
 import {
   CompanyLogo,
   drivingLicenseLabel,
@@ -134,6 +135,7 @@ export function JobPostingDetailView({ slug }: { slug: string }) {
                 <div>
                   <p data-db="job.title" className="text-lg text-[#141B2E]">{posting.title}</p>
                   <p data-db="organization.legalName" className="mt-[4px] text-sm text-[#4B5468]">{data.companyName}</p>
+                  {posting.isBonanza && <BonanzaBadge className="mr-[6px] mt-[8px]" />}
                   <ResponsivenessBadge responsiveness={data.responsiveness} showRate className="mt-[8px]" />
                 </div>
                 <div className="flex shrink-0 items-center gap-[10px]">

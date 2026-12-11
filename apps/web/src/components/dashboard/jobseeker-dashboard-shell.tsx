@@ -13,12 +13,15 @@ import {
   GiftIcon,
   HeartIcon,
   HomeIcon,
+  StarIcon,
   UserIcon,
+  UsersIcon,
 } from "@/components/landing/icons";
 import { Navbar } from "@/components/landing/navbar";
 import { useCenterActiveTab } from "@/hooks/use-center-active-tab";
 import { PhoneVerifyBanner } from "@/components/rewards/phone-verify-banner";
 import { RewardPopup } from "@/components/rewards/reward-popup";
+import { ReferralWelcomePopup } from "@/components/referrals/referral-welcome-popup";
 import { showComingSoon } from "@/lib/coming-soon";
 import { orpc } from "@/utils/orpc";
 import { ChatUnreadBadge } from "@/components/chat/unread-badge";
@@ -35,6 +38,8 @@ export type JobseekerNavKey =
   | "resumeReview"
   | "profile"
   | "rewards"
+  | "gigalearn"
+  | "referrals"
   // Pages without a sidebar item of their own (reached from the bell).
   | "notifications";
 
@@ -52,6 +57,9 @@ const NAV_ITEMS = [
   { key: "coverLetters", href: "/jobseeker/cover-letters", icon: FileIcon, ready: true },
   { key: "resumeDesigner", href: "/jobseeker/resume-designer", icon: DraftIcon, ready: true },
   { key: "resumeReview", href: "/jobseeker/resume-review", icon: CheckCircleIcon, ready: true },
+  // v1's GigaLearn and My Referrals.
+  { key: "gigalearn", href: "/jobseeker/gigalearn", icon: StarIcon, ready: true },
+  { key: "referrals", href: "/jobseeker/referrals", icon: UsersIcon, ready: true },
   { key: "profile", href: "/jobseeker/profile", icon: UserIcon, ready: true },
 ] as const;
 // Only once someone has a campaign reward.
@@ -163,6 +171,7 @@ export function JobseekerDashboardShell({
         </div>
         <PhoneVerifyBanner role="jobseeker" show={!!hints?.showVerifyBar} offer={hints?.verifyOffer ?? null} />
         <RewardPopup reward={hints?.popup} />
+        {active === "overview" && <ReferralWelcomePopup />}
 
         <div className="app-shell pt-[20px]">
           <div className="flex flex-col gap-[24px] xl:flex-row xl:items-start">

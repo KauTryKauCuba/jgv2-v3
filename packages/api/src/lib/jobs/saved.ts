@@ -1,10 +1,10 @@
 import { isPastExpiry } from "./expiry-dates";
 import { organization } from "@jobgiga-app/db/schema/auth";
 import { cities } from "@jobgiga-app/db/schema/cities";
-import { application, job, JOB_STATUS, savedJob } from "@jobgiga-app/db/schema/jobs";
+import { APPLICATION_STATUS, application, job, JOB_STATUS, savedJob } from "@jobgiga-app/db/schema/jobs";
 import { salaryTypes } from "@jobgiga-app/db/schema/salaryTypes";
 import { states } from "@jobgiga-app/db/schema/states";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { toIso, toPostingStatus, toSalaryPeriod, toWorkArrangement } from "../../shared/application-status";
 import { jobLocation } from "./queries";
 
@@ -51,7 +51,11 @@ export async function loadSavedJobs(db: AnyDb, userId: string) {
 			.leftJoin(salaryTypes, eq(salaryTypes.id, job.salaryTypeId))
 			.where(eq(savedJob.userId, userId))
 			.orderBy(desc(savedJob.savedAt)) as Promise<AnyDb[]>,
-		db.select({ jobId: application.jobId }).from(application).where(eq(application.userId, userId)) as Promise<
+		db
+			.select({ jobId: application.jobId })
+			.from(application)
+			// Withdrawn ones can be applied to again.
+			.where(and(eq(application.userId, userId), ne(application.status, APPLICATION_STATUS.WITHDRAWN))) as Promise<
 			{ jobId: string }[]
 		>,
 	]);

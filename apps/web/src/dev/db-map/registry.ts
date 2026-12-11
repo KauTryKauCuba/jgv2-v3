@@ -3,6 +3,7 @@ import { DASHBOARDS } from "./dashboards";
 import { LISTINGS } from "./listings";
 import { PUBLIC_PAGES } from "./public-pages";
 import { ONBOARDING } from "./onboarding";
+import { V1_FEATURES } from "./v1-features";
 
 // Development-only: what each `data-db="…"` element on the pages maps to.
 // Most keys are database fields; "about.page" compares v3's About pages with
@@ -151,7 +152,7 @@ const ACTIONS: Record<string, DbMapEntry> = {
     v1: "job (new row), with job_skills, job_benefits, job_language_requirements and job_prescreening",
     v2: "job_postings (new row)",
     api: "job.create, job.publish",
-    note: "In v3 this link goes to the employer page for now; posting a job needs sign-in.",
+    note: "Opens the employer page. Posting a job needs a company account.",
   },
   "action.findJobs": {
     kind: "both",
@@ -165,7 +166,7 @@ const ACTIONS: Record<string, DbMapEntry> = {
     v1: "organization",
     v2: "employer_profiles",
     api: "company.get",
-    note: "Opens /companies. It shows sample companies until the database exists.",
+    note: "Opens /companies: real companies first, with sample ones filling the page while there are few.",
   },
   "search.companies": {
     kind: "both",
@@ -206,7 +207,7 @@ const ACTIONS: Record<string, DbMapEntry> = {
 /** What a `data-db` key maps to, or undefined when the key is unknown. */
 export function lookupDbKey(key: string): DbMapEntry | undefined {
   // Newest first: the shared and public-page entries describe v3 as it is now.
-  const action = LISTINGS[key] ?? PUBLIC_PAGES[key] ?? ACTIONS[key] ?? PAGE_SECTIONS[key] ?? ONBOARDING[key] ?? DASHBOARDS[key];
+  const action = V1_FEATURES[key] ?? LISTINGS[key] ?? PUBLIC_PAGES[key] ?? ACTIONS[key] ?? PAGE_SECTIONS[key] ?? ONBOARDING[key] ?? DASHBOARDS[key];
   if (action) return action;
   const dot = key.indexOf(".");
   const table = key.slice(0, dot);

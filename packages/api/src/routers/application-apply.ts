@@ -1,7 +1,7 @@
 import { jobseekerProfile } from "@jobgiga-app/db/schema/auth";
 import { APPLICATION_STATUS, application, applicationStages, job } from "@jobgiga-app/db/schema/jobs";
 import { ORPCError } from "@orpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { protectedProcedure } from "../index";
 import { liveJobWhere, screeningRequirementsOf } from "../lib/jobs/public-postings";
@@ -90,30 +90,31 @@ export const applicationApplyProcedures = {
 			}
 
 			const [existing] = (await db
-				.select({ id: application.id })
+				.select({ id: application.id, status: application.status })
 				.from(application)
 				.where(and(eq(application.jobId, input.jobId), eq(application.userId, userId)))
 				.limit(1)) as AnyDb[];
-			if (existing) return { ok: true as const, alreadyApplied: true };
+			// One they withdrew is reopened by applying again (v1 lets them reapply).
+			const reopening = existing?.status === APPLICATION_STATUS.WITHDRAWN;
+			if (existing && !reopening) return { ok: true as const, alreadyApplied: true };
 
-			const id = crypto.randomUUID();
+			const id = reopening ? (existing.id as string) : crypto.randomUUID();
 			const now = sqliteNow();
+			const values = {
+				status: APPLICATION_STATUS.RECEIVED,
+				resumeFileUrl: profile.resumeUrl ?? null,
+				resumeFileName: profile.resumeFileName ?? null,
+				screeningAnswers,
+				screeningEligible,
+				screeningPreferredMet,
+				screeningPreferredTotal,
+				dateApplied: now,
+				updatedAt: now,
+			};
 			await db.batch([
-				db.insert(application).values({
-					id,
-					jobId: input.jobId,
-					userId,
-					status: APPLICATION_STATUS.RECEIVED,
-					resumeFileUrl: profile.resumeUrl ?? null,
-					resumeFileName: profile.resumeFileName ?? null,
-					screeningAnswers,
-					screeningEligible,
-					screeningPreferredMet,
-					screeningPreferredTotal,
-					dateApplied: now,
-					createdAt: now,
-					updatedAt: now,
-				}),
+				reopening
+					? db.update(application).set(values).where(eq(application.id, id))
+					: db.insert(application).values({ id, jobId: input.jobId, userId, createdAt: now, ...values }),
 				db.insert(applicationStages).values({
 					id: crypto.randomUUID(),
 					applicationId: id,
@@ -144,7 +145,10 @@ export const applicationApplyProcedures = {
 		const rows = (await db
 			.select({ jobId: application.jobId })
 			.from(application)
-			.where(eq(application.userId, context.session.user.id))) as { jobId: string }[];
+			// Not the ones they withdrew: those can be applied to again.
+			.where(and(eq(application.userId, context.session.user.id), ne(application.status, APPLICATION_STATUS.WITHDRAWN)))) as {
+			jobId: string;
+		}[];
 		return [...new Set(rows.map((r) => r.jobId))];
 	}),
 };

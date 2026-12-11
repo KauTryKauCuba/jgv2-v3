@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useBonanzaOn } from "@/components/jobs/bonanza-badge";
 
 // The Company column: each page has one version per side, and the footer links
 // to the page's own side. `db` is what the link maps to in the dev DB map
@@ -15,6 +16,7 @@ const COMPANY_LINKS = [
 /** Landing page footer. No background of its own — it sits on the page colour. */
 export function Footer({ accent = "teal" }: { accent?: "teal" | "gold" }) {
   const { t } = useTranslation("common");
+  const bonanzaOn = useBonanzaOn();
   const linkClass = `text-sm ${accent === "gold" ? "text-brand-gold-dark" : "text-brand-teal-dark"} transition-opacity hover:opacity-70`;
 
   return (
@@ -35,6 +37,11 @@ export function Footer({ accent = "teal" }: { accent?: "teal" | "gold" }) {
                     {t("landing.footer.postJob")}
                   </Link>
                 </li>
+                <li>
+                  <Link to="/hrgiga" data-db="leads.page" className={linkClass}>
+                    {t("landing.footer.hrgiga")}
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -45,6 +52,18 @@ export function Footer({ accent = "teal" }: { accent?: "teal" | "gold" }) {
                     {t("landing.footer.findJob")}
                   </Link>
                 </li>
+                <li>
+                  <Link to="/gigalearn" data-db="learn.explore" className={linkClass}>
+                    {t("landing.footer.gigalearn")}
+                  </Link>
+                </li>
+                {bonanzaOn && (
+                  <li>
+                    <Link to="/job-bonanza" data-db="bonanza.jobs" className={linkClass}>
+                      {t("landing.footer.bonanza")}
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
             <div>

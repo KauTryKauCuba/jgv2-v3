@@ -1,17 +1,15 @@
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { BuildingIcon } from "./icons";
 
 /**
  * The redesign's ReferralTeaser: refer another company to JobGiga and earn a
- * share of what they spend. The referral program isn't built (in the
- * redesign either) — the button just says so. The looping story is pure
- * CSS (.referral-* in index.css).
+ * share of what they spend. Leads to Refer a company (v1's referral
+ * program). The looping story is pure CSS (.referral-* in index.css).
  */
 export function ReferralTeaser({ layout = "portrait" }: { layout?: "portrait" | "landscape" }) {
   const { t } = useTranslation("common");
-  const [showSoon, setShowSoon] = useState(false);
   const landscape = layout === "landscape";
 
   return (
@@ -40,16 +38,12 @@ export function ReferralTeaser({ layout = "portrait" }: { layout?: "portrait" | 
             <p className="text-sm text-[#141B2E]">{t("tools.referral.title")}</p>
             <p className="mt-[2px] text-xs text-[#9AA3B2]">{t("tools.referral.hint")}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowSoon(true)}
+          <Link
+            to="/employer/refer"
             className="flex h-[38px] items-center justify-center rounded-full border border-brand-teal-dark text-sm text-brand-teal-dark transition-colors hover:bg-brand-teal-soft"
           >
             {t("tools.referral.cta")}
-          </button>
-          {showSoon && (
-            <p className={landscape ? "-mt-[4px] text-xs text-[#9AA3B2]" : "-mt-[4px] text-center text-xs text-[#9AA3B2]"}>{t("tools.referral.soon")}</p>
-          )}
+          </Link>
         </div>
       </div>
     </div>

@@ -20,6 +20,7 @@ import { fileUrl } from "../uploads";
 import { notPastExpirySql } from "./expiry-dates";
 import { namesByJob, postingFromRow } from "./posting";
 import { inChunks } from "./queries";
+import { hasCompanyAccess } from "../employer/has-access";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -69,7 +70,7 @@ export async function loadPostingRows(db: AnyDb, origin: string, where: SQL, opt
 				avatarKey: member.avatarKey,
 			})
 			.from(member)
-			.where(and(inArray(member.userId, chunk), eq(member.status, "active"))),
+			.where(and(inArray(member.userId, chunk), eq(member.status, "active"), hasCompanyAccess())),
 	)) as AnyDb[];
 	return rows.map((r) => {
 		const c = contacts.find((m) => m.userId === r.job.contactUserId && m.organizationId === r.job.organizationId);

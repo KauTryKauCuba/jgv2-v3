@@ -25,7 +25,11 @@ export type UploadCategory =
 	// The landing pages' welcome popup images (public, like logos).
 	| "welcome"
 	// A site theme's banner picture (public, like logos).
-	| "themes";
+	| "themes"
+	// The mobile app's popup and banner pictures (public).
+	| "mobile"
+	// GigaLearn class pictures, provider logos and speaker photos (public).
+	| "learn";
 
 const EXTENSION_BY_MIME: Record<string, string> = {
 	"image/png": "png",

@@ -17,6 +17,7 @@ import { addDays, formatAdDate } from "./ad-slots";
 export const NOTIFICATION_TEXT_EN = {
 	// Employer: applications and interviews
 	new_application: { title: "New applicant for {{job}}", body: "{{applicant}} just applied." },
+	application_withdrawn: { title: "{{applicant}} withdrew their application", body: "{{job}}" },
 	added_to_panel: { title: "You're interviewing {{applicant}}", body: "{{job}} · Round {{round}} · {{interviewAt}}" },
 	evaluation_due: { title: "Your evaluation is needed: {{applicant}}", body: "Submit your scorecard for {{job}}." },
 	interview_accepted: { title: "{{applicant}} accepted the interview", body: "{{job}}" },

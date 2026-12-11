@@ -5,6 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { type NotificationParams, type NotificationType, renderNotificationEn } from "../../shared/notifications";
 import { DELAYED_BELL_MINUTES, EMAILED_BELLS } from "../email/kinds";
 import { queueEmails } from "../email/outbox";
+import { hasCompanyAccess } from "../employer/has-access";
 
 // The redesign's lib/notifications.ts on v1's notifications table. v3 also
 // emails the bells in lib/email/kinds.ts EMAILED_BELLS (v1 emailed these
@@ -137,7 +138,7 @@ export async function accountAudiences(db: AnyDb, userId: string): Promise<Notif
 		db
 			.select({ id: member.id })
 			.from(member)
-			.where(and(eq(member.userId, userId), inArray(member.status, ["active"])))
+			.where(and(eq(member.userId, userId), inArray(member.status, ["active"]), hasCompanyAccess()))
 			.limit(1) as Promise<unknown[]>,
 		db.select({ id: jobseekerProfile.id }).from(jobseekerProfile).where(eq(jobseekerProfile.userId, userId)).limit(1) as Promise<
 			unknown[]

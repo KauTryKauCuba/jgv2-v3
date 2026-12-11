@@ -153,6 +153,17 @@ const DIRECT: Record<string, Direct> = {
 			},
 		],
 	},
+	// GigaLearn: a jobseeker's request to join was approved.
+	learn_entry_pass: {
+		subject: { en: "You're in: {{classTitle}}", ms: "Anda diterima: {{classTitle}}" },
+		lines: [
+			{ en: "Your request to join **{{classTitle}}** was approved.", ms: "Permintaan anda untuk menyertai **{{classTitle}}** telah diluluskan." },
+			{ en: "Your entry pass is **{{ticket}}**. Show it at the door.", ms: "Pas masuk anda ialah **{{ticket}}**. Tunjukkannya di pintu masuk." },
+			{ en: "When: {{when}} (Malaysia time)", ms: "Bila: {{when}} (waktu Malaysia)" },
+			{ en: "Where: {{where}}", ms: "Di mana: {{where}}" },
+		],
+		button: { en: "View your pass", ms: "Lihat pas anda" },
+	},
 	// v1's admin-notification.ts: alerts for the platform admins.
 	admin_ssm_submitted: {
 		subject: { en: "[JobGiga Admin] Business certificate to verify: {{company}}", ms: "[JobGiga Admin] Sijil perniagaan untuk disahkan: {{company}}" },

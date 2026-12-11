@@ -11,6 +11,7 @@ declare module "cloudflare:workers" {
 			TWILIO_API_KEY_SID?: string;
 			TWILIO_API_KEY_SECRET?: string;
 			TWILIO_VERIFY_SERVICE_SID?: string;
+			FIREBASE_SERVICE_ACCOUNT_JSON?: string;
 			STORAGE: R2Bucket;
 		}
 	}

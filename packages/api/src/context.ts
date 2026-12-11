@@ -41,12 +41,14 @@ export type CreateContextOptions = {
 	icSecrets?: string[];
 	// Resend settings and the web app's address (lib/email/config.ts).
 	email?: EmailConfig;
+	// Firebase's service account (JSON), for push notifications to the mobile app.
+	firebaseServiceAccount?: string | null;
 };
 
 // Built once per request and passed to every procedure. Reads the signed-in
 // session (if any) via Better-Auth, as v1 does — protectedProcedure (see
 // ../index.ts) rejects when this is null.
-export async function createContext({ context, db, ai, auth, storage, phone, superadminOwnerEmails, icSecrets, email }: CreateContextOptions) {
+export async function createContext({ context, db, ai, auth, storage, phone, superadminOwnerEmails, icSecrets, email, firebaseServiceAccount }: CreateContextOptions) {
 	const session = auth ? await auth.api.getSession({ headers: context.req.raw.headers }) : null;
 	// v1's session.active_organization_id: the company this session has picked
 	// in the company switcher (null = the person's first company). Read
@@ -100,7 +102,8 @@ export async function createContext({ context, db, ai, auth, storage, phone, sup
 		phone: phone ?? null,
 		superadminOwnerEmails: superadminOwnerEmails ?? [],
 		language,
-		email: email ?? { apiKey: null, from: null, webOrigin: "http://localhost:4400" },
+		firebaseServiceAccount: firebaseServiceAccount ?? null,
+		email: email ?? { apiKey: null, from: null, blastFrom: null, webOrigin: "http://localhost:4400", apiOrigin: null },
 	};
 }
 

@@ -1175,7 +1175,9 @@ export function ApplicantDetailModal({
                         // scorecards (or an Owner's "Mark evaluation complete").
                         const needsEvaluationFirst = stage === "evaluated" && !isCurrent && !isPast;
                         const disabledReason =
-                          needsAttendanceFirst || needsAttendanceBeforeEvaluation
+                          status === "withdrawn"
+                            ? t("applicants.stage.withdrawnByCandidate")
+                            : needsAttendanceFirst || needsAttendanceBeforeEvaluation
                             ? t("applicants.stage.markAttendanceFirst")
                             : needsEvaluationFirst
                               ? t("applicants.stage.evaluatedHint")
@@ -1184,7 +1186,13 @@ export function ApplicantDetailModal({
                           <button
                             key={stage}
                             type="button"
-                            disabled={updating || needsAttendanceFirst || needsAttendanceBeforeEvaluation || needsEvaluationFirst}
+                            disabled={
+                              updating ||
+                              status === "withdrawn" ||
+                              needsAttendanceFirst ||
+                              needsAttendanceBeforeEvaluation ||
+                              needsEvaluationFirst
+                            }
                             title={disabledReason}
                             onClick={() => handleStageClick(stage)}
                             className={`flex items-center gap-[6px] rounded-[10px] px-[12px] py-[8px] text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
@@ -1285,7 +1293,7 @@ export function ApplicantDetailModal({
                       <p data-db="employer.applicants.reject" className="text-xs text-[#9AA3B2]">{t("applicants.stage.notMovingForward")}</p>
                       <button
                         type="button"
-                        disabled={updating}
+                        disabled={updating || status === "withdrawn"}
                         onClick={() => onUpdateStatus("rejected")}
                         className={`mt-[6px] flex w-full items-center justify-center rounded-[10px] px-[12px] py-[8px] text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                           status === "rejected" ? "bg-red-500 text-white" : "bg-red-50 text-red-500 hover:bg-red-100"

@@ -37,7 +37,8 @@ import { PENDING_RESUME_KEY } from "@/components/landing/jobseeker/resume-upload
 import { Modal } from "@/components/landing/modal";
 import { SiriOrb } from "@/components/landing/siri-orb";
 import { gradientFrameClass, inputClass as formInputClass } from "@/lib/landing/form-styles";
-import { orpc } from "@/utils/orpc";
+import { forgetReferralCode, readReferralCode } from "@/lib/referral-code";
+import { client, orpc } from "@/utils/orpc";
 import { useDraftName } from "./draft-name-context";
 
 // The language picker's "Other (type it)" choice.
@@ -2264,6 +2265,13 @@ export function JobseekerOnboardingForm({
         initialProfileSnapshot.current = profileSnapshotValue;
         void queryClient.invalidateQueries({ queryKey: orpc.jobseeker.key() });
       } else {
+        // From a /ref/<code> link: the friend who referred them. If it can't
+        // be used, My Referrals still lets them type one in.
+        const referralCode = readReferralCode("jobseeker");
+        if (referralCode) {
+          const applied = await client.jobseeker.applyReferralCode({ code: referralCode }).catch(() => null);
+          if (applied?.applied) forgetReferralCode();
+        }
         // No router.refresh() here: re-running the onboarding page now that
         // a profile exists redirects it to /jobseeker, bouncing the user to
         // the landing page before they ever see this success modal. The

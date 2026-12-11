@@ -32,6 +32,7 @@ import { canonicalizeSkill } from "../matching/skills-taxonomy";
 import { fileUrl } from "../uploads";
 import { hasFullAccess, toTeamRole } from "../../shared/team-roles";
 import { canViewJob, type HiringScope, loadHiringScope } from "./scope";
+import { hasCompanyAccess } from "./has-access";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the routers.
@@ -62,7 +63,7 @@ export async function loadEmployerAccess(db: AnyDb, userId: string, activeOrgani
 		})
 		.from(member)
 		.innerJoin(organization, eq(organization.id, member.organizationId))
-		.where(and(eq(member.userId, userId), eq(member.status, "active"), eq(member.organizationId, organizationId)))
+		.where(and(eq(member.userId, userId), eq(member.status, "active"), hasCompanyAccess(), eq(member.organizationId, organizationId)))
 		.limit(1);
 	if (!row) return null;
 	// The redesign's roles (see shared/team-roles.ts). A Panel member only

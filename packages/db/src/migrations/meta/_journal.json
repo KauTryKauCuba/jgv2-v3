@@ -232,6 +232,13 @@
       "when": 1796486550253,
       "tag": "0032_email_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797000030958,
+      "tag": "0033_new_features",
+      "breakpoints": true
     }
   ]
 }

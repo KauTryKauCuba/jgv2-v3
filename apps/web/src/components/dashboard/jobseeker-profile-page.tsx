@@ -8,6 +8,7 @@ import { VideoPitchCard } from "@/components/video-interviews/video-pitch-card";
 import { DeleteAccountCard } from "./delete-account-card";
 import { DiscoverableCard } from "./discoverable-card";
 import { IcVerificationCard } from "./ic-verification-card";
+import { LearnProfileBanner } from "@/components/learn/profile-banner";
 import { JobseekerDashboardShell } from "./jobseeker-dashboard-shell";
 
 /**
@@ -53,6 +54,7 @@ export function JobseekerProfilePage() {
         <p className="rounded-[14px] bg-white/70 p-[16px] text-center text-xs text-[#9AA3B2]">{t("nav.loading")}</p>
       ) : (
         <div className="flex flex-col gap-[20px]">
+          <LearnProfileBanner />
           {profile && (
             <JobseekerOnboardingForm
               // A fresh form whenever a different profile arrives.

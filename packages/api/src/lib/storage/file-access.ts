@@ -7,6 +7,8 @@ import { aiInterviewQuestions, aiInterviews } from "@jobgiga-app/db/schema/video
 import { and, eq, or } from "drizzle-orm";
 import { activeOrganizationOf, loadEmployerApplication } from "../video-interviews/access";
 import { resolvePitchAccess } from "../video-interviews/video-pitch";
+import { hasCompanyAccess } from "../employer/has-access";
+import { hasFullAccess, toTeamRole } from "../../shared/team-roles";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed like the other lib helpers.
 type AnyDb = any;
@@ -36,7 +38,7 @@ export async function canReadPrivateFile(
 		.select({ id: member.id })
 		.from(member)
 		.innerJoin(organization, eq(organization.id, member.organizationId))
-		.where(and(eq(member.userId, user.id), eq(organization.ssmDocumentKey, key)))
+		.where(and(eq(member.userId, user.id), eq(member.status, "active"), hasCompanyAccess(), eq(organization.ssmDocumentKey, key)))
 		.limit(1);
 	if (companyMember) return true;
 
@@ -65,8 +67,9 @@ export function isAdMediaKey(key: string) {
 // Shown to signed-out visitors: company logos, and a company page's banner,
 // office photo, gallery and leadership photos (the public /companies pages,
 // as the redesign keeps them under public/uploads); the landing pages'
-// welcome popup images and site themes' banner pictures.
-const PUBLIC_PREFIXES = ["logos/", "banners/", "office-photos/", "gallery/", "leaders/", "welcome/", "themes/"];
+// welcome popup images and site themes' banner pictures; GigaLearn's class
+// pictures; the mobile app's popups and banners.
+const PUBLIC_PREFIXES = ["logos/", "banners/", "office-photos/", "gallery/", "leaders/", "welcome/", "themes/", "learn/", "mobile/"];
 
 export function isPublicFileKey(key: string) {
 	return PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix));
@@ -88,7 +91,7 @@ export async function canSeeUnreviewedAd(db: AnyDb, user: { id: string; role?: s
 	const [row] = await db
 		.select({ id: member.id })
 		.from(member)
-		.where(and(eq(member.userId, user.id), eq(member.organizationId, companyId), eq(member.status, "active")))
+		.where(and(eq(member.userId, user.id), eq(member.organizationId, companyId), eq(member.status, "active"), hasCompanyAccess()))
 		.limit(1);
 	return !!row;
 }
@@ -189,4 +192,26 @@ export function isIcDocumentKey(key: string) {
 export function canReadIcDocument(user: { id: string; role?: string | null }, key: string): boolean {
 	if (user.role === "admin") return true;
 	return key.slice(IC_PREFIX.length).split("/")[0] === user.id;
+}
+
+// ── Referral invoices and payment receipts ────────────────────────────────
+// referral-invoices/<company id>/<file> and referral-receipts/<company id>/<file>:
+// that company's Owners and Admins, and platform admins.
+
+const REFERRAL_FILE_KEY = /^referral-(?:invoices|receipts)\/([^/]+)\//;
+
+export function isReferralFileKey(key: string) {
+	return REFERRAL_FILE_KEY.test(key);
+}
+
+export async function canReadReferralFile(db: AnyDb, user: { id: string; role?: string | null }, key: string): Promise<boolean> {
+	if (user.role === "admin") return true;
+	const organizationId = REFERRAL_FILE_KEY.exec(key)?.[1];
+	if (!organizationId) return false;
+	const [row] = (await db
+		.select({ role: member.role, accessLevel: member.accessLevel })
+		.from(member)
+		.where(and(eq(member.userId, user.id), eq(member.organizationId, organizationId), eq(member.status, "active"), hasCompanyAccess()))
+		.limit(1)) as { role: string | null; accessLevel: string | null }[];
+	return !!row && hasFullAccess(toTeamRole(row.role, row.accessLevel));
 }

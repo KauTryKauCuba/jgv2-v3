@@ -1,6 +1,7 @@
 import { member, organization } from "@jobgiga-app/db/schema/auth";
 import { and, eq } from "drizzle-orm";
 import { currentOrganizationId } from "./memberships";
+import { hasCompanyAccess } from "./has-access";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -26,7 +27,7 @@ export async function loadCurrentCompany(db: AnyDb, userId: string, activeOrgani
 		})
 		.from(member)
 		.innerJoin(organization, eq(organization.id, member.organizationId))
-		.where(and(eq(member.userId, userId), eq(member.status, "active"), eq(member.organizationId, organizationId)))
+		.where(and(eq(member.userId, userId), eq(member.status, "active"), hasCompanyAccess(), eq(member.organizationId, organizationId)))
 		.limit(1);
 	return (row ?? null) as {
 		memberId: string;

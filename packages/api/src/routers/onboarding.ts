@@ -1,6 +1,7 @@
 import { jobseekerProfile, member } from "@jobgiga-app/db/schema/auth";
 import { and, eq } from "drizzle-orm";
 import { protectedProcedure } from "../index";
+import { hasCompanyAccess } from "../lib/employer/has-access";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers/lib helpers that touch it.
@@ -19,7 +20,7 @@ export const onboardingRouter = {
 		const [memberRow] = await db
 			.select({ id: member.id, invitationId: member.invitationId, profileCompletedAt: member.profileCompletedAt })
 			.from(member)
-			.where(and(eq(member.userId, userId), eq(member.status, "active")))
+			.where(and(eq(member.userId, userId), eq(member.status, "active"), hasCompanyAccess()))
 			.limit(1);
 		const [profileRow] = await db
 			.select({ id: jobseekerProfile.id })

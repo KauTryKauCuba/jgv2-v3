@@ -1,10 +1,12 @@
 import { jobseekerProfile, member, user } from "@jobgiga-app/db/schema/auth";
 import { conversation, conversationParticipant } from "@jobgiga-app/db/schema/chat";
 import { EMAIL_STATUS, emailOutbox } from "@jobgiga-app/db/schema/email";
+import { emailBlast, emailBlastRecipient, preRegister } from "@jobgiga-app/db/schema/pre-register";
 import { and, asc, eq, inArray, lt, lte, sql } from "drizzle-orm";
 import type { NotificationParams } from "../../shared/notifications";
 import { type EmailConfig, type EmailLanguage, toEmailLanguage } from "./config";
 import { renderOutboxEmail } from "./kinds";
+import { renderBlastEmail } from "./layout";
 import { sendEmail } from "./send";
 
 // The email outbox (schema/email.ts). Anything that has the database can
@@ -84,6 +86,32 @@ export async function queueAdminEmail(db: AnyDb, kind: string, params: Notificat
 
 type Row = typeof emailOutbox.$inferSelect;
 
+/** An email blast to the pre-registration list (params: blastId, recipientId). */
+export const BLAST_KIND = "blast";
+
+/** One person's copy of a blast; null once they've unsubscribed (or it's gone). */
+async function renderBlast(db: AnyDb, config: EmailConfig, row: Row) {
+	const [found] = (await db
+		.select({ subject: emailBlast.subject, content: emailBlast.content, unsubscribed: preRegister.unsubscribed })
+		.from(emailBlast)
+		.innerJoin(preRegister, eq(preRegister.id, String(row.params?.recipientId ?? "")))
+		.where(eq(emailBlast.id, String(row.params?.blastId ?? "")))
+		.limit(1)) as { subject: string; content: string; unsubscribed: boolean }[];
+	if (!found || found.unsubscribed) return null;
+	const unsubscribeUrl = `${config.webOrigin}${row.link ?? "/unsubscribe"}`;
+	return {
+		...renderBlastEmail({ subject: found.subject, contentHtml: found.content, unsubscribeUrl }),
+		from: config.blastFrom,
+		// Gmail and Yahoo's own "Unsubscribe" button posts to the API (RFC 8058).
+		headers: (config.apiOrigin
+			? {
+					"List-Unsubscribe": `<${config.apiOrigin}${row.link ?? "/unsubscribe"}>`,
+					"List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+				}
+			: { "List-Unsubscribe": `<${unsubscribeUrl}>` }) as Record<string, string>,
+	};
+}
+
 /** Still worth sending? A chat reminder isn't once its message has been read. */
 async function stillRelevant(db: AnyDb, row: Row): Promise<boolean> {
 	const conversationId = Number(row.params?.conversationId);
@@ -162,8 +190,24 @@ export async function flushOutbox(db: AnyDb, config: EmailConfig, opts: { limit?
 
 			const person = row.userId ? people.get(row.userId) : undefined;
 			const to = person?.email ?? row.toEmail;
-			const finish = (status: string, extra: Record<string, unknown> = {}) =>
-				db.update(emailOutbox).set({ status, ...extra }).where(eq(emailOutbox.id, row.id));
+			const finish = async (status: string, extra: Record<string, unknown> = {}) => {
+				await db.update(emailOutbox).set({ status, ...extra }).where(eq(emailOutbox.id, row.id));
+				// A blast keeps v1's own record of who got it.
+				if (row.kind !== BLAST_KIND || status === EMAIL_STATUS.PENDING) return;
+				await db
+					.update(emailBlastRecipient)
+					.set({
+						status: status === EMAIL_STATUS.SENT ? "sent" : "failed",
+						sentAt: (extra.sentAt as string | undefined) ?? null,
+						errorMessage: (extra.error as string | undefined) ?? (status === EMAIL_STATUS.SKIPPED ? "Not sent (unsubscribed)" : null),
+					})
+					.where(
+						and(
+							eq(emailBlastRecipient.blastId, String(row.params?.blastId ?? "")),
+							eq(emailBlastRecipient.recipientId, String(row.params?.recipientId ?? "")),
+						),
+					);
+			};
 
 			// Reserved test domains (sample/dummy accounts) never get real mail —
 			// in dev mode (nothing really sent) they're still printed.
@@ -173,7 +217,13 @@ export async function flushOutbox(db: AnyDb, config: EmailConfig, opts: { limit?
 				result.skipped++;
 				continue;
 			}
-			const email = renderOutboxEmail({
+			const blast = row.kind === BLAST_KIND ? await renderBlast(db, config, row) : null;
+			if (row.kind === BLAST_KIND && !blast) {
+				await finish(EMAIL_STATUS.SKIPPED);
+				result.skipped++;
+				continue;
+			}
+			const email = blast ?? renderOutboxEmail({
 				kind: row.kind,
 				params: row.params ?? {},
 				link: row.link,

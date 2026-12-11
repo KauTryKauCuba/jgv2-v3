@@ -2,12 +2,15 @@ import { createContext } from "@jobgiga-app/api/context";
 import { emailConfig, toEmailLanguage } from "@jobgiga-app/api/lib/email/config";
 import { renderOtpEmail } from "@jobgiga-app/api/lib/email/kinds";
 import { flushOutbox, outboxHasNew, storedLanguageForEmail } from "@jobgiga-app/api/lib/email/outbox";
+import { unsubscribeFromBlasts } from "@jobgiga-app/api/routers/pre-register";
 import { sendEmail } from "@jobgiga-app/api/lib/email/send";
 import {
 	adForMediaKey,
 	canPlayAiInterviewAnswer,
 	canReadChatFile,
 	canReadIcDocument,
+	canReadReferralFile,
+	isReferralFileKey,
 	canReadPrivateFile,
 	canSeeUnreviewedAd,
 	canWatchVideoPitch,
@@ -59,6 +62,11 @@ export type AppEnv = {
 	// address. Missing → emails are printed in the API terminal instead.
 	RESEND_API_KEY?: string;
 	RESEND_FROM_EMAIL?: string;
+	// v1's separate sender for email blasts (default: RESEND_FROM_EMAIL).
+	RESEND_BLAST_FROM_EMAIL?: string;
+	// Firebase's service account (JSON), for push notifications to the mobile
+	// app. Missing → push notifications can't be sent.
+	FIREBASE_SERVICE_ACCOUNT_JSON?: string;
 	// The web app's public address for links in emails (default: the first CORS_ORIGIN).
 	WEB_URL?: string;
 	// The drizzle instance the entrypoint built (D1 on Cloudflare, SQLite
@@ -144,6 +152,7 @@ export function createApp(env: AppEnv) {
 				storage: env.storage,
 				icSecrets: icSecrets(env.IC_ENCRYPTION_KEY, env.BETTER_AUTH_SECRET ?? "dev-only-insecure-secret"),
 				email,
+				firebaseServiceAccount: env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim() || null,
 				superadminOwnerEmails: (env.SUPERADMIN_EMAILS ?? "")
 					.split(",")
 					.map((email) => email.trim().toLowerCase())
@@ -211,13 +220,17 @@ export function createApp(env: AppEnv) {
 			if (isChatFileKey(key) && !(await canReadChatFile(env.db, session.user, key))) {
 				return c.text("Not found.", 404);
 			}
+			// A referral invoice or receipt: that company's Owners/Admins and platform admins.
+			if (isReferralFileKey(key) && !(await canReadReferralFile(env.db, session.user, key))) {
+				return c.text("Not found.", 404);
+			}
 			// An AI interview answer: the jobseeker and that application's hiring team.
 			if (isAiInterviewKey(key) && !(await canPlayAiInterviewAnswer(env.db, session.user, session.session.id, key))) {
 				return c.text("Not found.", 404);
 			}
 		}
 		// Candidate recordings: never kept by any cache.
-		const noStore = isAiInterviewKey(key) || isIcDocumentKey(key);
+		const noStore = isAiInterviewKey(key) || isIcDocumentKey(key) || isReferralFileKey(key);
 
 		const bytes = await env.storage.read(key);
 		if (!bytes) return c.text("Not found.", 404);
@@ -245,6 +258,17 @@ export function createApp(env: AppEnv) {
 		}
 		return new Response(bytes, { headers });
 	});
+
+	// v1's /unsubscribe: the bottom link of an email blast, and the mail
+	// app's own one-click "Unsubscribe" button (RFC 8058), which posts here.
+	// Opening it (GET) only goes to the page that asks: link scanners open
+	// every link in an email.
+	app.post("/unsubscribe", async (c) => {
+		const id = c.req.query("id");
+		if (id && env.db) await unsubscribeFromBlasts(env.db, id);
+		return c.text("You have been unsubscribed.");
+	});
+	app.get("/unsubscribe", (c) => c.redirect(`${email.webOrigin}/unsubscribe?id=${encodeURIComponent(c.req.query("id") ?? "")}`));
 
 	app.get("/", (c) => c.text("OK"));
 

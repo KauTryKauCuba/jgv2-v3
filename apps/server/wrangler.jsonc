@@ -26,6 +26,10 @@
 		"SUPERADMIN_EMAILS": "",
 		"RESEND_API_KEY": "",
 		"RESEND_FROM_EMAIL": "",
+		// Optional: a separate sender for email blasts.
+		"RESEND_BLAST_FROM_EMAIL": "",
+		// Push notifications to the mobile app (the Firebase service account's JSON).
+		"FIREBASE_SERVICE_ACCOUNT_JSON": "",
 		"WEB_URL": ""
 	},
 	// Every 5 minutes: due emails; once a day (from 8am Malaysia time) the

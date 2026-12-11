@@ -20,7 +20,7 @@ export default {
 	// once a day the reminders and auto-reject (packages/api lib/scheduler).
 	scheduled(_controller: ScheduledController, _env: unknown, ctx: ExecutionContext) {
 		ctx.waitUntil(
-			runScheduledTasks(db, emailConfig(env)).then(
+			runScheduledTasks(db, emailConfig(env), { firebaseServiceAccount: env.FIREBASE_SERVICE_ACCOUNT_JSON }).then(
 				(r: unknown) => console.log("[scheduler]", JSON.stringify(r)),
 				(err: unknown) => console.error("[scheduler] failed", err),
 			),

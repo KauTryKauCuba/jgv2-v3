@@ -58,6 +58,10 @@ import {
 import { toIso, toPipelineStatus, toPostingStatus, v1StatusesFor } from "../shared/application-status";
 import { accountAudiences, companyOwnerUserIds, jobNotificationRecipients, notify } from "../lib/notifications/notify";
 import { sendJobAlertsForPosting } from "../lib/notifications/job-alerts";
+import { hasCompanyAccess } from "../lib/employer/has-access";
+import { adminReferralProcedures } from "./referrals-admin";
+import { adminPromoProcedures } from "./promo-grants";
+import { adminPushProcedures } from "./push-notification";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -166,6 +170,10 @@ async function loadAdmins(db: AnyDb, origin: string, ownerEmails: string[]): Pro
 }
 
 export const adminRouter = {
+	// v1's referral calls (referrals-admin.ts).
+	...adminReferralProcedures,
+	...adminPromoProcedures,
+	...adminPushProcedures,
 	// The redesign's /superadmin/dashboard: the review queue and how the
 	// platform is being used. (Notifications aren't in v3 yet, so their
 	// tile isn't either.)
@@ -836,7 +844,7 @@ export const adminRouter = {
 				.select({ userId: member.userId, name: member.name, company: organization.displayName })
 				.from(member)
 				.innerJoin(organization, eq(organization.id, member.organizationId))
-				.where(eq(member.status, "active")) as Promise<AnyDb[]>,
+				.where(and(eq(member.status, "active"), hasCompanyAccess())) as Promise<AnyDb[]>,
 			db.select({ userId: jobseekerProfile.userId, fullName: jobseekerProfile.fullName }).from(jobseekerProfile) as Promise<AnyDb[]>,
 			db
 				.select({ userId: session.userId, last: sql<string>`max(${session.updatedAt})` })

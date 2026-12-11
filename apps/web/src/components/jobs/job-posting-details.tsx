@@ -17,6 +17,7 @@ import { formatSalary, officeDaysLabel, startAvailabilityLabel } from "@/lib/job
 import { fullPostingAddress } from "@/lib/jobs/posting-location";
 import { gradientFrameClass } from "@/lib/landing/form-styles";
 import { PostingConditions, type PostingContact } from "./posting-conditions";
+import { BonanzaBadge } from "./bonanza-badge";
 import { RichTextContent } from "./rich-text-content";
 
 // A language, ONE dialect or none ("any dialect"), and the minimum level.
@@ -68,6 +69,8 @@ export type JobPosting = {
   // requiredAnswer stays server-side — a jobseeker shouldn't be able to read
   // the "correct" answer off the page.
   customQuestions: PublicCustomQuestion[];
+  // In the Job Bonanza campaign (v1's job.is_bonanza).
+  isBonanza?: boolean;
 };
 
 /** "Malay (Kelantanese)", "Chinese (any dialect)", "English" — the redesign's formatLanguageRequirement, translated. */
@@ -151,6 +154,7 @@ export function PostingCard({
             <span className="mt-[8px] inline-flex items-center rounded-full bg-[#E3F9E5] px-[10px] py-[3px] text-xs text-[#1F7A3F]">
               {t("landing.jobs.newToYou")}
             </span>
+            {posting.isBonanza && <BonanzaBadge className="ml-[6px] mt-[8px]" />}
           </div>
           <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center">
             <CompanyLogo url={posting.logoUrl} className="h-[54px] w-[68px]" />
@@ -195,6 +199,7 @@ export function JobPostingDetails({ posting }: { posting: JobPosting }) {
         <div>
           <p data-db="job.title" className="text-lg text-[#141B2E]">{posting.title}</p>
           <p data-db="organization.legalName" className="mt-[4px] text-sm text-[#4B5468]">{posting.company}</p>
+          {posting.isBonanza && <BonanzaBadge className="mt-[8px]" />}
         </div>
         <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center">
           <CompanyLogo url={posting.logoUrl} className="h-[44px] w-[56px]" />
@@ -377,6 +382,7 @@ export type ActivePostingRow = {
     screeningEnabled: boolean;
     // Stripped of requiredAnswer before it ever reaches the client.
     customScreeningQuestions: PublicCustomQuestion[];
+    isBonanza?: boolean;
     createdAt: string;
   };
   companyName: string;
@@ -424,5 +430,6 @@ export function toJobPosting(t: TFunction, row: ActivePostingRow): JobPosting {
     workAuthorizations: posting.workAuthorizations,
     screeningEnabled: posting.screeningEnabled,
     customQuestions: posting.customScreeningQuestions,
+    isBonanza: posting.isBonanza,
   };
 }

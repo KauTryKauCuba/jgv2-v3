@@ -6,7 +6,9 @@
       "search": "Search...",
       "searchLabel": "Search {{label}}",
       "noMatches": "No matches found"
-    }
+    },
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy it. Please copy it by hand."
   },
   "landing": {
     "roles": {
@@ -55,7 +57,10 @@
       "privacy": "Privacy",
       "security": "Security",
       "terms": "Terms & Conditions",
-      "copyright": "© {{year}} JobGiga. Made for Malaysia."
+      "copyright": "© {{year}} JobGiga. Made for Malaysia.",
+      "gigalearn": "GigaLearn",
+      "hrgiga": "HRGiga",
+      "bonanza": "Job Bonanza"
     },
     "employer": {
       "hero": {
@@ -1588,7 +1593,9 @@
       "resumeReview": "Resume Review",
       "profile": "My Profile",
       "rewards": "My Rewards",
-      "messages": "Messages"
+      "messages": "Messages",
+      "gigalearn": "GigaLearn",
+      "referrals": "My Referrals"
     },
     "employerNav": {
       "overview": "Dashboard",
@@ -1853,7 +1860,8 @@
         "employmentType": "Employment type",
         "workAuthorization": "Work authorization",
         "drivingLicense": "Driving license"
-      }
+      },
+      "showAll": "Show all ({{count}})"
     },
     "company": {
       "heading": "Company Profile",
@@ -2335,7 +2343,16 @@
       "admins": "Admins",
       "users": "Users",
       "applications": "Applications",
-      "audit-logs": "Audit log"
+      "audit-logs": "Audit log",
+      "referrals": "Referrals",
+      "leads": "Leads",
+      "pre-register": "Pre-registration",
+      "promos": "Promo grants",
+      "push": "Push notifications",
+      "mobile": "Mobile app",
+      "gigalearn": "GigaLearn",
+      "forum": "HRGiga Forum",
+      "bonanza": "Job Bonanza"
     },
     "loadError": "Couldn't load this page. Refresh to try again.",
     "cancel": "Cancel",
@@ -3228,8 +3245,475 @@
         "admin_addAdmin": "Admin added",
         "admin_removeAdmin": "Admin removed",
         "ads_review": "Advertisement reviewed",
-        "campaigns_review": "Reward claims reviewed"
+        "campaigns_review": "Reward claims reviewed",
+        "application_withdraw": "Application withdrawn",
+        "admin_setJobExpiry": "Job expiry date changed",
+        "admin_setJobDays": "Default job length changed",
+        "admin_toggleJobseekerReferralActivation": "Jobseeker's referral code switched on / off",
+        "admin_toggleReferralActivation": "Company's referral code switched on / off",
+        "admin_updateReferralTiers": "Commission rates changed",
+        "admin_reviewEmployerCommission": "Commission request reviewed",
+        "admin_markEmployerCommissionPaid": "Commission marked as paid",
+        "admin_grantPromos": "Promo granted",
+        "admin_revokePromoGrant": "Promo revoked",
+        "admin_sendBlastNotification": "Push notification sent",
+        "admin_scheduleBlastNotification": "Push notification scheduled",
+        "admin_cancelScheduledBlast": "Push notification cancelled",
+        "admin_deleteBlastNotification": "Push notification deleted",
+        "preRegister_blastEmail": "Email blast sent",
+        "forum_clear": "Forum check-ins cleared",
+        "bonanza_adminSetEnabled": "Job Bonanza switched on / off",
+        "bonanza_adminSetJob": "Job added to / removed from Job Bonanza"
       }
+    },
+    "edit": "Edit",
+    "delete": "Delete",
+    "imagePick": {
+      "remove": "Remove picture"
+    },
+    "referrals": {
+      "subheading": "Referral codes for jobseekers and companies, and the commission owed.",
+      "tabs": {
+        "jobseekers": "Jobseekers",
+        "leaderboard": "Leaderboard",
+        "companies": "Companies",
+        "commissions": "Payouts"
+      },
+      "codesOn": "Codes switched on",
+      "joinedTotal": "People joined",
+      "seekersTitle": "Jobseekers",
+      "seekersSearch": "Search by name, email or code",
+      "joined_one": "{{count}} joined",
+      "joined_other": "{{count}} joined",
+      "details": "Details",
+      "switchSeeker": "Referral code for {{name}}",
+      "milestones": "Milestones",
+      "milestonesHint": "How many friends to bring in. They see their progress on My Referrals.",
+      "milestone_one": "{{count}} person",
+      "milestone_other": "{{count}} people",
+      "removeMilestone_one": "Remove the milestone of {{count}} person",
+      "removeMilestone_other": "Remove the milestone of {{count}} people",
+      "newMilestone": "Number of people",
+      "addMilestone": "Add",
+      "whoJoined_one": "Who joined ({{count}})",
+      "whoJoined_other": "Who joined ({{count}})",
+      "nobodyYet": "Nobody yet.",
+      "leaderboardTitle": "Most people brought in",
+      "period": "Period",
+      "periods": {
+        "all": "All time",
+        "month": "This month",
+        "week": "This week",
+        "today": "Today"
+      },
+      "leaderboardSum": "{{people}} joined with {{codes}} codes",
+      "billingNote": "Commission is worked out from what referred companies pay. JobGiga doesn't take payments yet, so it stays at RM 0 until billing is added.",
+      "companiesTitle": "Companies",
+      "rates": "Rates: {{rates}}",
+      "companiesSearch": "Search by company, email or code",
+      "notOn": "Not switched on",
+      "owed": "{{amount}} unclaimed",
+      "referredCount_one": "{{count}} company",
+      "referredCount_other": "{{count}} companies",
+      "edit": "Edit",
+      "switchCompany": "Referral code for {{name}}",
+      "turnOffTitle": "Switch off {{name}}'s code?",
+      "turnOffBody": "New companies can't use it. Commission already earned stays.",
+      "turnOff": "Switch off",
+      "turnOn": "Switch on",
+      "setupTitle": "Referral code for {{name}}",
+      "setupBody": "Choose the commission they earn.",
+      "rate": "Commission",
+      "code": "Code",
+      "codeHint": "Leave empty to make one",
+      "ratesTitle": "Commission rates",
+      "ratesBody": "The percentages you can choose from, separated by commas.",
+      "ratesError": "Use whole numbers from 1 to 100, separated by commas.",
+      "referredBy": "Referred by {{name}}",
+      "spent": "Spent {{amount}}",
+      "commission": "Commission {{amount}}",
+      "claimsTitle": "Payout requests",
+      "claimsEmpty": "No requests yet.",
+      "line": "{{company}}: {{rate}}% of {{spent}}",
+      "actions": {
+        "approve": "Approve",
+        "revision": "Ask for a change",
+        "reject": "Reject",
+        "paid": "Mark as paid"
+      },
+      "actionTitle": {
+        "approve": "Approve {{number}} ({{amount}})?",
+        "revision": "Ask for a change to {{number}}?",
+        "reject": "Reject {{number}} ({{amount}})?",
+        "paid": "Mark {{number}} ({{amount}}) as paid?"
+      },
+      "actionBody": {
+        "approve": "It's ready for finance to pay.",
+        "revision": "Say what they need to change. They can upload a new invoice.",
+        "reject": "Say why. The commission goes back to them.",
+        "paid": "Record how it was paid."
+      },
+      "notesPlaceholder": "Write a note to the company",
+      "paidOn": "Paid on",
+      "paymentReference": "Payment reference",
+      "paymentProof": "Payment proof (optional)"
+    },
+    "leads": {
+      "subheading": "People who asked for an HRGiga demo or a partnership.",
+      "title": "Leads",
+      "add": "Add a lead",
+      "addHint": "From a call, an email or an event.",
+      "export": "Download CSV",
+      "search": "Search by name, email, company or phone",
+      "type": "Type",
+      "types": {
+        "demo_request": "Demo request",
+        "partnership": "Partnership"
+      },
+      "allTypes": "All types",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "statuses": {
+        "new": "New",
+        "contacted": "Contacted",
+        "qualified": "Qualified",
+        "closed": "Closed",
+        "spam": "Spam"
+      },
+      "empty": "No leads yet. They come from the HRGiga page.",
+      "notes": "Notes for the team",
+      "source": "From page",
+      "received": "Received",
+      "newBadge_one": "{{count}} new lead",
+      "newBadge_other": "{{count}} new leads"
+    },
+    "preRegister": {
+      "subheading": "People who left their email, and the emails sent to them.",
+      "title": "Sign-ups",
+      "total": "Signed up",
+      "tabs": {
+        "people": "People",
+        "blasts": "Emails sent"
+      },
+      "filters": {
+        "all": "Everyone",
+        "registered": "Has an account",
+        "notYet": "No account yet",
+        "internal": "Our own people",
+        "unsubscribed": "Unsubscribed"
+      },
+      "search": "Search by email",
+      "empty": "Nobody yet.",
+      "pickAll_one": "Choose this person ({{count}})",
+      "pickAll_other": "Choose all {{count}} here",
+      "emailAll": "Email everyone",
+      "emailPicked_one": "Email {{count}} person",
+      "emailPicked_other": "Email {{count}} people",
+      "blastsTitle": "Emails sent",
+      "blastsEmpty": "No emails sent yet.",
+      "sent": "{{count}} sent",
+      "waiting": "{{count}} waiting",
+      "failed": "{{count}} failed",
+      "sending_one": "Sending to {{count}} person",
+      "sending_other": "Sending to {{count}} people",
+      "writeTitle": "Write an email",
+      "writeHint_one": "Goes to {{count}} person. An unsubscribe link is added for you.",
+      "writeHint_other": "Goes to {{count}} people. An unsubscribe link is added for you.",
+      "subject": "Subject",
+      "message": "Message",
+      "messagePlaceholder": "Write your email…",
+      "send": "Send",
+      "confirm_one": "This emails {{count}} person right away and can't be undone.",
+      "confirm_other": "This emails {{count}} people right away and can't be undone.",
+      "sendNow_one": "Yes, email {{count}} person",
+      "sendNow_other": "Yes, email {{count}} people",
+      "back": "Back"
+    },
+    "promos": {
+      "subheading": "Free ads or job posts given to a company.",
+      "note": "JobGiga doesn't charge for ads or job posts yet, so a grant is only written down for now. It starts to matter once billing is added.",
+      "title": "Grants",
+      "grant": "Give a promo",
+      "search": "Search by company",
+      "empty": "No promos given yet.",
+      "statuses": {
+        "active": "Active",
+        "scheduled": "Not started",
+        "expired": "Ended",
+        "revoked": "Revoked"
+      },
+      "types": {
+        "company_ads_launch": "Company ad launch",
+        "job_ads_launch": "Job ad launch",
+        "job_posting_unlimited": "Unlimited job posts"
+      },
+      "typeHints": {
+        "company_ads_launch": "Free company ads for 14 days, then a discount. Once per company.",
+        "job_ads_launch": "Free job ads for 14 days, then a discount. Once per company.",
+        "job_posting_unlimited": "As many job posts as they like for 14 days. Giving it again starts it over."
+      },
+      "dates": "{{from}} to {{to}}",
+      "discount": "{{percent}}% off after",
+      "by": "by {{name}}",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {{name}}'s promo?",
+      "revokeBody": "It ends right away.",
+      "company": "Company",
+      "change": "Change",
+      "what": "What to give",
+      "granted_one": "{{count}} promo given",
+      "granted_other": "{{count}} promos given",
+      "skipped_one": "{{count}} skipped: they've had it before",
+      "skipped_other": "{{count}} skipped: they've had them before"
+    },
+    "push": {
+      "subheading": "Messages to phones with the JobGiga app.",
+      "new": "New notification",
+      "notReady": "Push notifications aren't set up on this server yet (it needs the Firebase key), so nothing can be sent.",
+      "reachable": "People we can reach",
+      "title": "Notifications",
+      "empty": "Nothing sent yet.",
+      "statuses": {
+        "pending": "Scheduled",
+        "sending": "Sending",
+        "sent": "Sent",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "audiences": {
+        "jobseekers": "All jobseekers",
+        "no_resume": "Jobseekers without a resume",
+        "incomplete_profile": "Jobseekers with an unfinished profile",
+        "specific_users": "Chosen people"
+      },
+      "types": {
+        "default": "Normal",
+        "announcement": "Announcement",
+        "promo": "Promo",
+        "reminder": "Reminder"
+      },
+      "goesOut": "Goes out {{when}}",
+      "delivered": "{{done}} of {{total}} phones",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel “{{title}}”?",
+      "cancelBody": "It won't be sent.",
+      "deleteTitle": "Delete “{{title}}”?",
+      "deleteBody": "Only this record goes. Phones that got it keep it.",
+      "fields": {
+        "title": "Title",
+        "body": "Message",
+        "audience": "Send to",
+        "type": "Type",
+        "people": "People",
+        "deepLink": "Screen to open in the app (optional)",
+        "when": "When"
+      },
+      "searchPeople": "Search by name or email",
+      "hasApp": "Has the app",
+      "noApp": "No app",
+      "removePerson": "Remove {{name}}",
+      "now": "Now",
+      "later": "Later",
+      "send": "Send",
+      "sendNow": "Yes, send now",
+      "schedule": "Schedule",
+      "scheduled": "Scheduled",
+      "sentTo": "Sent to {{done}} of {{total}} phones",
+      "confirm_one": "This goes out right away and can't be undone.",
+      "confirm_other": "This goes out right away and can't be undone."
+    },
+    "mobile": {
+      "subheading": "What the JobGiga phone app shows.",
+      "tabs": {
+        "flags": "Switches",
+        "popups": "Popups",
+        "banners": "Banners"
+      },
+      "addFlag": "Add a switch",
+      "editFlag": "Edit switch",
+      "flagsEmpty": "No switches yet.",
+      "deleteFlagBody": "The app stops getting this setting.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteContentBody": "It stops showing in the app.",
+      "valueTypes": {
+        "boolean": "On / off",
+        "string": "Text",
+        "number": "Number",
+        "json": "JSON"
+      },
+      "add": {
+        "popup": "Add a popup",
+        "banner": "Add a banner"
+      },
+      "editContent": {
+        "popup": "Edit popup",
+        "banner": "Edit banner"
+      },
+      "empty": {
+        "popup": "No popups yet.",
+        "banner": "No banners yet."
+      },
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled"
+      },
+      "frequencies": {
+        "once": "Once per person",
+        "session": "Every time the app opens",
+        "always": "Always"
+      },
+      "from": "from {{when}}",
+      "until": "until {{when}}",
+      "priority": "priority {{value}}",
+      "fields": {
+        "label": "Name",
+        "key": "Key used by the app",
+        "description": "Description (optional)",
+        "valueType": "Kind",
+        "value": "Value",
+        "title": "Title",
+        "text": "Text (optional)",
+        "image": "Picture (optional)",
+        "chooseImage": "Choose a picture",
+        "ctaLabel": "Button text (optional)",
+        "ctaUrl": "Button link (optional)",
+        "startsAt": "Starts (optional)",
+        "endsAt": "Ends (optional)",
+        "frequency": "Show",
+        "priority": "Priority (higher shows first)"
+      }
+    },
+    "scan": {
+      "off": "Start the camera to scan a QR code, or use a photo of one.",
+      "start": "Start camera",
+      "stop": "Stop camera",
+      "photo": "Use a photo",
+      "checkIn": "Check in",
+      "blocked": "The camera is blocked. Allow it for this site in your browser, then try again.",
+      "busy": "Another app is using the camera. Close it and try again.",
+      "noCamera": "Couldn't start a camera here. Use a photo, or type the code.",
+      "noCode": "No QR code found in that photo."
+    },
+    "forum": {
+      "subheading": "Check people in at the HRGiga Forum. GigaLearn entry passes work here too.",
+      "total": "Checked in",
+      "today": "Today",
+      "scanTitle": "Scan a pass",
+      "code": "Type the pass code",
+      "checkedIn": "Checked in",
+      "already": "Already checked in",
+      "invalid": "That isn't a forum pass",
+      "listTitle": "Checked in",
+      "search": "Search by code",
+      "empty": "Nobody has checked in yet.",
+      "undo": "Undo",
+      "clear": "Clear all",
+      "clearTitle": "Clear the whole list?",
+      "clearBody_one": "{{count}} check-in is deleted for everyone. Download the CSV first if you need it.",
+      "clearBody_other": "All {{count}} check-ins are deleted for everyone. Download the CSV first if you need them."
+    },
+    "bonanza": {
+      "subheading": "A campaign page for the jobs you choose.",
+      "switch": "Job Bonanza is on",
+      "on": "The page is live, and its jobs have a badge.",
+      "off": "The page and badges are hidden.",
+      "open": "Open the page",
+      "add": "Add a job",
+      "addJob": "Add",
+      "search": "Search live jobs by title or company",
+      "in": "In Bonanza",
+      "noLive": "No live job matches.",
+      "title": "Jobs in Bonanza",
+      "empty": "No jobs yet. Search above to add one.",
+      "applicants_one": "{{count}} applicant",
+      "applicants_other": "{{count}} applicants",
+      "notLive": "Not live",
+      "remove": "Remove"
+    },
+    "gigalearn": {
+      "subheading": "Classes for jobseekers, and who's coming.",
+      "addClass": "Add a class",
+      "editClass": "Edit class",
+      "checkIn": "Check people in",
+      "manageCategories": "Categories",
+      "stats": {
+        "classes": "Classes",
+        "published": "Published",
+        "waiting": "Requests waiting"
+      },
+      "banner": "Banner on jobseekers' profiles",
+      "bannerHint": "Shows the next classes at the top of My Profile.",
+      "allCategories": "All",
+      "classesTitle": "Classes",
+      "empty": "No classes yet.",
+      "waiting_one": "{{count}} waiting",
+      "waiting_other": "{{count}} waiting",
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "back": "All classes",
+      "done": "Done",
+      "categoriesHint": "The order here is the order people see. Switch one off to hide its classes.",
+      "categoryName": "Category name",
+      "shown": "Show {{name}} to everyone",
+      "newCategory": "New category",
+      "addCategory": "Add",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "fields": {
+        "title": "Title",
+        "category": "Category",
+        "level": "Level",
+        "description": "Description",
+        "startsAt": "Starts (Malaysia time)",
+        "endsAt": "Ends (Malaysia time)",
+        "location": "Where",
+        "duration": "Length, e.g. 2 hours",
+        "price": "Price in RM",
+        "badge": "Badge, e.g. New",
+        "provider": "Organised by",
+        "image": "Cover picture",
+        "providerLogo": "Organiser's logo",
+        "chooseImage": "Choose",
+        "photo": "Photo",
+        "speakerName": "Speaker's name",
+        "speakerTitle": "What they do"
+      },
+      "noLevel": "Any level",
+      "speakers": "Speakers",
+      "addSpeaker": "Add a speaker",
+      "removeSpeaker": "Remove",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "saveDraft": "Save as draft",
+      "requests": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "declined": "Declined"
+      },
+      "noRequests": "Nobody here.",
+      "asked": "asked {{when}}",
+      "arrived": "arrived {{when}}",
+      "checkedIn": "Checked in",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reset": "Back to waiting",
+      "resend": "Email the pass again",
+      "passEmailed": "Entry pass emailed",
+      "here": "{{here}} of {{total}} have arrived.",
+      "passId": "Type the pass number",
+      "scan": {
+        "checkedIn": "Checked in",
+        "already": "Already checked in",
+        "notFound": "No such pass",
+        "otherClass": "That pass is for another class",
+        "notApproved": "That request isn't approved"
+      },
+      "deleteTitle": "Delete “{{title}}”?",
+      "deleteBody_one": "Its {{count}} request goes too, with any entry pass. This can't be undone.",
+      "deleteBody_other": "Its {{count}} requests go too, with their entry passes. This can't be undone."
     }
   },
   "applicants": {
@@ -4105,6 +4589,15 @@
       "unlocksLater": "This unlocks once your interview time arrives — come back and confirm you made it so the employer knows you showed up.",
       "attended": "I attended this interview",
       "confirmed": "You confirmed attendance"
+    },
+    "withdraw": {
+      "button": "Withdraw application",
+      "title": "Withdraw this application?",
+      "body": "{{company}} will see that you withdrew your application for {{job}}. You can apply again while the job is open.",
+      "confirm": "Withdraw",
+      "pending": "Withdrawing…",
+      "keep": "Keep it",
+      "error": "Couldn't withdraw your application."
     }
   },
   "savedJobs": {
@@ -5460,6 +5953,10 @@
       "application_auto_rejected": {
         "title": "Update on {{job}}",
         "body": "{{company}} didn't review your application within {{limit}} business days, so it has been closed. You're welcome to apply again or try other jobs."
+      },
+      "application_withdrawn": {
+        "title": "{{applicant}} withdrew their application",
+        "body": "{{job}}"
       }
     },
     "page": {
@@ -5544,9 +6041,8 @@
     },
     "referral": {
       "title": "Refer a company",
-      "hint": "Enjoying JobGiga? Introduce another company that’s hiring, and earn 10% of what they spend with us.",
+      "hint": "Enjoying JobGiga? Introduce another company that’s hiring, and earn a share of what they spend with us.",
       "cta": "Get your referral code",
-      "soon": "Referral codes are coming soon — stay tuned.",
       "you": "You",
       "them": "Them"
     }
@@ -5980,5 +6476,295 @@
   },
   "companySuspended": {
     "banner": "Your company has been suspended by JobGiga. Its jobs and company page are hidden and it can't post new jobs. Contact JobGiga support."
+  },
+  "referrals": {
+    "linkSaved": "Referral code {{code}} saved. It's used when you finish signing up.",
+    "copyCode": "Copy code",
+    "copyLink": "Copy link",
+    "whatsapp": "Share on WhatsApp",
+    "yourCode": "Your referral code",
+    "newMember": "New member",
+    "joinedOn": "Joined {{date}}",
+    "invoice": "Invoice",
+    "receipt": "Payment proof",
+    "invoiceNumber": "Invoice number (optional)",
+    "chooseFile": "Choose a file",
+    "removeFile": "Remove file",
+    "fileType": "Upload a PDF, JPG or PNG file.",
+    "fileSize": "That file is too big.",
+    "save": "Save",
+    "reject": {
+      "invalid_code": "That code isn't right. Check it and try again.",
+      "inactive_code": "That code isn't active any more.",
+      "self_referral": "That's your own code.",
+      "too_late": "Codes can only be used in the first few days after joining.",
+      "already_referred": "You've already used a referral code.",
+      "error": "Something went wrong. Please try again."
+    },
+    "claimStatus": {
+      "awaiting_invoice": "Needs your invoice",
+      "pending_review": "Being reviewed",
+      "needs_revision": "Needs a change",
+      "sent_to_finance": "Approved",
+      "paid": "Paid",
+      "rejected": "Rejected"
+    },
+    "welcome": {
+      "title": "Welcome to JobGiga!",
+      "body": "Your friend's referral code has been added to your account.",
+      "button": "Let's go"
+    },
+    "jobseeker": {
+      "heading": "My Referrals",
+      "subheading": "Invite friends to JobGiga and see who has joined.",
+      "offTitle": "Referrals aren't on for your account yet",
+      "offBody": "JobGiga switches this on for you. Check back later.",
+      "codeHint": "Share it with friends who are looking for work.",
+      "shareText": "Join me on JobGiga! Use my code {{code}} when you sign up:",
+      "joinedTitle": "Who has joined",
+      "joinedEmpty": "Nobody yet. Share your code to get started.",
+      "milestonesTitle": "Milestones",
+      "milestonesHint": "JobGiga gets in touch when you reach one.",
+      "milestone_one": "{{count}} friend joined",
+      "milestone_other": "{{count}} friends joined",
+      "progress": "{{joined}} of {{target}}",
+      "usedCode": "You joined with the code {{code}}.",
+      "enterTitle": "Were you invited by a friend?",
+      "enterHint": "Enter their code within your first few days.",
+      "enterButton": "Use code"
+    },
+    "employer": {
+      "heading": "Refer a company",
+      "subheading": "Introduce other companies to JobGiga and earn a commission on what they spend.",
+      "offTitle": "Referrals aren't on for your company yet",
+      "offBody": "Ask JobGiga to switch it on and set your commission.",
+      "contact": "Contact support",
+      "codeHint": "You earn {{percent}}% of what each company you refer spends on JobGiga.",
+      "shareText": "We hire on JobGiga. Join with our code {{code}}:",
+      "changeCode": "Change code",
+      "changeCodeBody": "The old code stops working. Companies you've already referred still count.",
+      "commissionTitle": "Commission",
+      "commissionHint": "Request a payout once there's something to pay.",
+      "request": "Request payout",
+      "totals": {
+        "available": "Available",
+        "inReview": "In review",
+        "approved": "Approved",
+        "paid": "Paid"
+      },
+      "requestsTitle": "Payout requests",
+      "uploadInvoice": "Upload invoice",
+      "cancelRequest": "Cancel request",
+      "paidWith": "Paid {{date}} · Reference {{reference}}",
+      "requestTitle": "Request {{amount}}",
+      "requestBody": "Attach your company's invoice to JobGiga for this amount. You can also add it later.",
+      "requested": "Request sent",
+      "uploadInvoiceFor": "Invoice for {{number}}",
+      "cancelTitle": "Cancel {{number}}?",
+      "cancelBody": "The amount goes back to your available commission.",
+      "sendRequest": "Send request",
+      "referredTitle": "Companies you referred",
+      "referredEmpty": "None yet. Share your code to get started.",
+      "earned": "earned",
+      "assignedTitle": "Codes for your team",
+      "assignedHint": "Give someone their own code to see who brings in which company. The commission still goes to your company.",
+      "assignedEmpty": "No extra codes yet.",
+      "assignedJoined_one": "{{count}} company joined",
+      "assignedJoined_other": "{{count}} companies joined",
+      "addCode": "Add a code",
+      "addCodeBody": "Make a code for one person.",
+      "personName": "Name",
+      "personEmail": "Email (optional)",
+      "customCode": "Code (optional)",
+      "customCodeHint": "Leave empty to make one for you",
+      "removeCode": "Remove {{name}}'s code",
+      "removeTitle": "Remove {{code}}?",
+      "removeBody": "It stops working. Companies already referred with it still count.",
+      "remove": "Remove",
+      "onboardingLabel": "Referral code (optional)",
+      "onboardingPlaceholder": "From the company that told you about JobGiga",
+      "onboardingInvalid": "That code isn't right. You can still carry on without it."
+    }
+  },
+  "leads": {
+    "title": "HR made simple with HRGiga",
+    "subheading": "Attendance, leave, claims and payroll in one place. Tell us about your company and we'll get back to you in 1–2 working days.",
+    "tabs": {
+      "demo": "Request a demo",
+      "partnership": "Become a partner"
+    },
+    "submit": {
+      "demo": "Request a demo",
+      "partnership": "Send"
+    },
+    "sending": "Sending…",
+    "thanksTitle": "Thank you!",
+    "thanks": {
+      "demo": "We'll be in touch in 1–2 working days to set up your demo.",
+      "partnership": "We'll be in touch soon about working together."
+    },
+    "firstName": "First name",
+    "lastName": "Last name",
+    "fullName": "Full name",
+    "email": "Email",
+    "workEmail": "Work email",
+    "phone": "Phone number",
+    "countryCode": "Country code",
+    "company": "Company name",
+    "jobTitle": "Job title",
+    "website": "Company website",
+    "employees": "Number of employees",
+    "choose": "Choose one",
+    "hrToday": "How you manage HR today",
+    "hrOther": "Please tell us more",
+    "hrMethods": {
+      "Spreadsheets / manual": "Spreadsheets / manual",
+      "Another HR software": "Another HR software",
+      "Outsourced / external provider": "Outsourced / external provider",
+      "Internal HR built system": "Our own HR system",
+      "Other": "Other"
+    },
+    "modules": "What are you interested in?",
+    "hrModules": {
+      "Attendance": "Attendance",
+      "Leave": "Leave",
+      "Claims": "Claims",
+      "Payroll": "Payroll",
+      "Timesheet": "Timesheet",
+      "Document Library": "Document library",
+      "Travel Request": "Travel requests",
+      "Employee Assets": "Employee assets",
+      "HR Inventory": "HR inventory"
+    },
+    "partnership": "Kind of partnership",
+    "partnershipTypes": {
+      "channel": "Channel partner",
+      "government": "Government",
+      "others": "Others"
+    },
+    "partnershipOther": "What kind?",
+    "message": "Message (optional)",
+    "consentContact": "JobGiga may contact me about this.",
+    "consentPrivacy": "I agree to the",
+    "privacyPolicy": "Privacy Policy",
+    "demoConsent": "By sending this you agree that we may contact you."
+  },
+  "preRegister": {
+    "title": "Your career. Accelerated.",
+    "subheading": "Leave your email and be the first to hear what's new on JobGiga.",
+    "email": "Your email address",
+    "button": "Keep me posted",
+    "agree": "I agree to get emails from JobGiga, and to the",
+    "thanks": "Thank you! You're on the list."
+  },
+  "unsubscribe": {
+    "button": "Unsubscribe",
+    "ask": {
+      "title": "Stop these emails?",
+      "body": "You won't get JobGiga news emails any more."
+    },
+    "done": {
+      "title": "You're unsubscribed",
+      "body": "You won't get these emails any more."
+    },
+    "failed": {
+      "title": "That didn't work",
+      "body": "Please try again."
+    },
+    "invalid": {
+      "title": "This link isn't complete",
+      "body": "Open the whole link from the email."
+    }
+  },
+  "bonanza": {
+    "badge": "Job Bonanza",
+    "eyebrow": "Special campaign",
+    "title": "Job Bonanza",
+    "off": "Job Bonanza isn't on right now.",
+    "noJobs": "No Job Bonanza jobs are open right now. Check back soon.",
+    "allJobs": "See all jobs"
+  },
+  "gigalearn": {
+    "heading": "GigaLearn",
+    "subheading": "Workshops, forums and training to help you stand out.",
+    "explore": "Explore classes",
+    "allCategories": "All",
+    "noClasses": "No classes coming up. Check back soon.",
+    "dateTba": "Date to be announced",
+    "now": "Happening now",
+    "today": "Starts today",
+    "inDays_one": "Starts tomorrow",
+    "inDays_other": "Starts in {{count}} days",
+    "free": "Free",
+    "by": "By {{name}}",
+    "when": "When",
+    "where": "Where",
+    "duration": "Length",
+    "level": "Level",
+    "price": "Price",
+    "speakers": "Speakers",
+    "close": "Close",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "affiliations": {
+      "petronas": "PETRONAS",
+      "non-petronas": "Not PETRONAS"
+    },
+    "join": {
+      "button": "Request to join",
+      "title": "Request to join",
+      "affiliation": "Are you from PETRONAS?",
+      "hint": "The JobGiga team gets your name, email and profile, and emails you an entry pass once you're approved.",
+      "send": "Send request",
+      "sent": "Request sent. The JobGiga team will review it."
+    },
+    "status": {
+      "pending": "Waiting for approval",
+      "approved": "You're in!",
+      "declined": "Not approved"
+    },
+    "declinedHint": "Your request wasn't approved this time. Have a look at the other classes.",
+    "attended": "Attended",
+    "missed": "Not attended",
+    "over": "This class is over.",
+    "cancel": "Cancel request",
+    "cancelled": "Request cancelled",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "pending": "Waiting",
+      "declined": "Not approved",
+      "past": "Past"
+    },
+    "empty": {
+      "upcoming": "Nothing coming up yet. Your entry pass shows here once you're approved.",
+      "pending": "No requests waiting.",
+      "declined": "Nothing here.",
+      "past": "No past classes yet."
+    },
+    "pass": {
+      "title": "Entry pass",
+      "eyebrow": "GigaLearn · Entry pass",
+      "open": "Show entry pass",
+      "in": "You're in!",
+      "checkedIn": "Checked in",
+      "id": "Pass number",
+      "qr": "QR code for pass {{pass}}",
+      "hint": "Show this at the entrance, or tell the team your pass number.",
+      "done": "You've checked in."
+    },
+    "public": {
+      "title": "Learn something new with GigaLearn",
+      "subheading": "Friendly workshops, forums and training for jobseekers in Malaysia."
+    },
+    "banner": {
+      "eyebrow": "GigaLearn",
+      "title": "Keep growing, one session at a time",
+      "body": "Workshops and training to sharpen your skills and help you stand out.",
+      "button": "Go to GigaLearn",
+      "next": "Next one on {{date}}"
+    }
   }
 }

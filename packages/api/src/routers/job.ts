@@ -29,6 +29,7 @@ import { liveJobWhere, loadPostingRows, scoreJobseekerForPosting } from "../lib/
 import { inChunks, type JobCard, loadEmployerResponsiveness, loadJobCards } from "../lib/jobs/queries";
 import { loadSavedJobs } from "../lib/jobs/saved";
 import { queueAdminEmail } from "../lib/email/outbox";
+import { hasCompanyAccess } from "../lib/employer/has-access";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed
 // here, same as the other routers.
@@ -88,7 +89,7 @@ async function checkContact(db: AnyDb, organizationId: string, contactUserId: st
 	const [row] = await db
 		.select({ id: member.id })
 		.from(member)
-		.where(and(eq(member.organizationId, organizationId), eq(member.userId, contactUserId), eq(member.status, "active")))
+		.where(and(eq(member.organizationId, organizationId), eq(member.userId, contactUserId), eq(member.status, "active"), hasCompanyAccess()))
 		.limit(1);
 	return row ? contactUserId : null;
 }

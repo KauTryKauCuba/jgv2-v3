@@ -208,7 +208,10 @@ export async function loadEmployerResponsiveness(db: AnyDb, organizationIds: str
 	for (const a of recent) {
 		const stats = byOrg.get(a.organizationId) ?? { hours: [], measured: 0, responded: 0, waitingLong: 0 };
 		const appliedAt = new Date(toIso(a.dateApplied)).getTime();
-		const firstReply = events.get(a.id)?.find((e) => e.fromStatus === "applied");
+		const firstReply = events
+			.get(a.id)
+			// Not the jobseeker withdrawing, nor anything before they applied again.
+			?.find((e) => e.fromStatus === "applied" && e.toStatus !== "withdrawn" && new Date(e.createdAt).getTime() >= appliedAt);
 		const waitedLong = now - appliedAt > UNANSWERED_AFTER_HOURS * HOUR;
 		if (firstReply) {
 			stats.measured++;

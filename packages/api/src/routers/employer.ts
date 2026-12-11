@@ -39,6 +39,9 @@ import { isValidMalaysianPhone, toMalaysianMobileE164 } from "../shared/phone";
 import { toIso } from "../shared/application-status";
 import type { EmployerAddress, EmployerProfile } from "../shared/employer-profile";
 import { queueAdminEmail } from "../lib/email/outbox";
+import { recordReferralRedemption } from "../lib/referrals/company";
+import { employerReferralProcedures } from "./referrals-employer";
+import { hasCompanyAccess } from "../lib/employer/has-access";
 
 // The redesign's /api/employer/{onboarding-draft,lookup-company,uploads,
 // profile} routes as oRPC procedures. Validation rules and error messages are
@@ -281,6 +284,8 @@ async function saveDataUrl(storage: Storage | undefined, dataUrl: string, catego
 }
 
 export const employerRouter = {
+	// v1's company referral calls (referrals-employer.ts).
+	...employerReferralProcedures,
 	getDraft: protectedProcedure.handler(async ({ context }) => {
 		const draft = await readDraft(context.db, context.session.user.id);
 		return { draft: draft ? draftForBrowser(context.origin, draft) : null };
@@ -683,6 +688,8 @@ export const employerRouter = {
 			// A brand-new company becomes the one the dashboard shows from now on.
 			...(current ? [] : [setActiveCompanyQuery(db, context.session.session.id, organizationId)]),
 		]);
+		// Signed up from a /ref/<code> link: remember which company referred it.
+		if (!current) await recordReferralRedemption(db, organizationId, input.referralCode, userId);
 		// v1's admin alert: a new or changed business certificate to verify.
 		if (ssmNeedsReview && ssmVerificationStatus === "pending") {
 			await queueAdminEmail(db, "admin_ssm_submitted", { company: cleanName }, "/superadmin/employers");
@@ -1001,7 +1008,7 @@ export const employerRouter = {
 			db
 				.select({ userId: member.userId, name: member.name, email: member.email, positionTitle: member.positionTitle, avatarKey: member.avatarKey })
 				.from(member)
-				.where(and(eq(member.organizationId, current.organizationId), eq(member.status, "active"))),
+				.where(and(eq(member.organizationId, current.organizationId), eq(member.status, "active"), hasCompanyAccess())),
 		]);
 		return {
 			canManage: hasFullAccess(current.accessLevel),

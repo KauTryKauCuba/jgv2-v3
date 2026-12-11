@@ -6,7 +6,9 @@
       "search": "Cari...",
       "searchLabel": "Cari {{label}}",
       "noMatches": "Tiada padanan ditemui"
-    }
+    },
+    "copied": "Disalin",
+    "copyFailed": "Tidak dapat disalin. Sila salin sendiri."
   },
   "landing": {
     "roles": {
@@ -55,7 +57,10 @@
       "privacy": "Privasi",
       "security": "Keselamatan",
       "terms": "Terma & Syarat",
-      "copyright": "© {{year}} JobGiga. Dibina untuk Malaysia."
+      "copyright": "© {{year}} JobGiga. Dibina untuk Malaysia.",
+      "gigalearn": "GigaLearn",
+      "hrgiga": "HRGiga",
+      "bonanza": "Job Bonanza"
     },
     "employer": {
       "hero": {
@@ -1576,7 +1581,9 @@
       "resumeReview": "Semakan Resume",
       "profile": "Profil Saya",
       "rewards": "Ganjaran Saya",
-      "messages": "Mesej"
+      "messages": "Mesej",
+      "gigalearn": "GigaLearn",
+      "referrals": "Rujukan Saya"
     },
     "employerNav": {
       "overview": "Papan pemuka",
@@ -1835,7 +1842,8 @@
         "employmentType": "Jenis pekerjaan",
         "workAuthorization": "Kebenaran bekerja",
         "drivingLicense": "Lesen memandu"
-      }
+      },
+      "showAll": "Tunjukkan semua ({{count}})"
     },
     "company": {
       "heading": "Profil Syarikat",
@@ -2308,7 +2316,16 @@
       "admins": "Pentadbir",
       "users": "Pengguna",
       "applications": "Permohonan",
-      "audit-logs": "Log audit"
+      "audit-logs": "Log audit",
+      "referrals": "Rujukan",
+      "leads": "Bakal Pelanggan",
+      "pre-register": "Prapendaftaran",
+      "promos": "Geran Promosi",
+      "push": "Notifikasi Tolak",
+      "mobile": "Aplikasi Mudah Alih",
+      "gigalearn": "GigaLearn",
+      "forum": "Forum HRGiga",
+      "bonanza": "Job Bonanza"
     },
     "loadError": "Tidak dapat memuatkan halaman ini. Muat semula untuk mencuba lagi.",
     "cancel": "Batal",
@@ -3171,8 +3188,456 @@
         "admin_addAdmin": "Pentadbir ditambah",
         "admin_removeAdmin": "Pentadbir dibuang",
         "ads_review": "Iklan disemak",
-        "campaigns_review": "Tuntutan ganjaran disemak"
+        "campaigns_review": "Tuntutan ganjaran disemak",
+        "application_withdraw": "Permohonan ditarik balik",
+        "admin_setJobExpiry": "Tarikh luput kerja ditukar",
+        "admin_setJobDays": "Tempoh lalai kerja ditukar",
+        "admin_toggleJobseekerReferralActivation": "Kod rujukan pencari kerja dihidupkan / dimatikan",
+        "admin_toggleReferralActivation": "Kod rujukan syarikat dihidupkan / dimatikan",
+        "admin_updateReferralTiers": "Kadar komisen ditukar",
+        "admin_reviewEmployerCommission": "Permohonan komisen disemak",
+        "admin_markEmployerCommissionPaid": "Komisen ditanda sebagai dibayar",
+        "admin_grantPromos": "Promosi diberikan",
+        "admin_revokePromoGrant": "Promosi dibatalkan",
+        "admin_sendBlastNotification": "Notifikasi tolak dihantar",
+        "admin_scheduleBlastNotification": "Notifikasi tolak dijadualkan",
+        "admin_cancelScheduledBlast": "Notifikasi tolak dibatalkan",
+        "admin_deleteBlastNotification": "Notifikasi tolak dipadam",
+        "preRegister_blastEmail": "E-mel pukal dihantar",
+        "forum_clear": "Daftar masuk forum dikosongkan",
+        "bonanza_adminSetEnabled": "Job Bonanza dihidupkan / dimatikan",
+        "bonanza_adminSetJob": "Kerja ditambah / dibuang daripada Job Bonanza"
       }
+    },
+    "edit": "Sunting",
+    "delete": "Padam",
+    "imagePick": {
+      "remove": "Buang gambar"
+    },
+    "referrals": {
+      "subheading": "Kod rujukan untuk pencari kerja dan syarikat, serta komisen yang perlu dibayar.",
+      "tabs": {
+        "jobseekers": "Pencari kerja",
+        "leaderboard": "Carta",
+        "companies": "Syarikat",
+        "commissions": "Bayaran"
+      },
+      "codesOn": "Kod dihidupkan",
+      "joinedTotal": "Orang menyertai",
+      "seekersTitle": "Pencari kerja",
+      "seekersSearch": "Cari ikut nama, e-mel atau kod",
+      "joined_other": "{{count}} menyertai",
+      "details": "Butiran",
+      "switchSeeker": "Kod rujukan untuk {{name}}",
+      "milestones": "Pencapaian",
+      "milestonesHint": "Berapa ramai rakan perlu dibawa. Mereka melihat kemajuan di Rujukan Saya.",
+      "milestone_other": "{{count}} orang",
+      "removeMilestone_other": "Buang pencapaian {{count}} orang",
+      "newMilestone": "Bilangan orang",
+      "addMilestone": "Tambah",
+      "whoJoined_other": "Siapa yang menyertai ({{count}})",
+      "nobodyYet": "Belum ada lagi.",
+      "leaderboardTitle": "Paling ramai dibawa masuk",
+      "period": "Tempoh",
+      "periods": {
+        "all": "Sepanjang masa",
+        "month": "Bulan ini",
+        "week": "Minggu ini",
+        "today": "Hari ini"
+      },
+      "leaderboardSum": "{{people}} menyertai dengan {{codes}} kod",
+      "billingNote": "Komisen dikira daripada bayaran syarikat yang dirujuk. JobGiga belum menerima bayaran, jadi ia kekal RM 0 sehingga pengebilan ditambah.",
+      "companiesTitle": "Syarikat",
+      "rates": "Kadar: {{rates}}",
+      "companiesSearch": "Cari ikut syarikat, e-mel atau kod",
+      "notOn": "Belum dihidupkan",
+      "owed": "{{amount}} belum dituntut",
+      "referredCount_other": "{{count}} syarikat",
+      "edit": "Sunting",
+      "switchCompany": "Kod rujukan untuk {{name}}",
+      "turnOffTitle": "Matikan kod {{name}}?",
+      "turnOffBody": "Syarikat baharu tidak boleh menggunakannya. Komisen yang sudah diperoleh kekal.",
+      "turnOff": "Matikan",
+      "turnOn": "Hidupkan",
+      "setupTitle": "Kod rujukan untuk {{name}}",
+      "setupBody": "Pilih komisen yang mereka perolehi.",
+      "rate": "Komisen",
+      "code": "Kod",
+      "codeHint": "Biarkan kosong untuk dijana",
+      "ratesTitle": "Kadar komisen",
+      "ratesBody": "Peratusan yang boleh dipilih, dipisahkan dengan koma.",
+      "ratesError": "Guna nombor bulat dari 1 hingga 100, dipisahkan dengan koma.",
+      "referredBy": "Dirujuk oleh {{name}}",
+      "spent": "Belanja {{amount}}",
+      "commission": "Komisen {{amount}}",
+      "claimsTitle": "Permohonan bayaran",
+      "claimsEmpty": "Belum ada permohonan.",
+      "line": "{{company}}: {{rate}}% daripada {{spent}}",
+      "actions": {
+        "approve": "Luluskan",
+        "revision": "Minta pembetulan",
+        "reject": "Tolak",
+        "paid": "Tanda dibayar"
+      },
+      "actionTitle": {
+        "approve": "Luluskan {{number}} ({{amount}})?",
+        "revision": "Minta pembetulan pada {{number}}?",
+        "reject": "Tolak {{number}} ({{amount}})?",
+        "paid": "Tanda {{number}} ({{amount}}) sebagai dibayar?"
+      },
+      "actionBody": {
+        "approve": "Ia sedia untuk dibayar oleh kewangan.",
+        "revision": "Nyatakan apa yang perlu dibetulkan. Mereka boleh memuat naik invois baharu.",
+        "reject": "Nyatakan sebabnya. Komisen dikembalikan kepada mereka.",
+        "paid": "Rekod cara ia dibayar."
+      },
+      "notesPlaceholder": "Tulis nota kepada syarikat",
+      "paidOn": "Dibayar pada",
+      "paymentReference": "Rujukan bayaran",
+      "paymentProof": "Bukti pembayaran (pilihan)"
+    },
+    "leads": {
+      "subheading": "Mereka yang meminta demo HRGiga atau perkongsian.",
+      "title": "Bakal pelanggan",
+      "add": "Tambah bakal pelanggan",
+      "addHint": "Daripada panggilan, e-mel atau acara.",
+      "export": "Muat turun CSV",
+      "search": "Cari ikut nama, e-mel, syarikat atau telefon",
+      "type": "Jenis",
+      "types": {
+        "demo_request": "Permintaan demo",
+        "partnership": "Perkongsian"
+      },
+      "allTypes": "Semua jenis",
+      "status": "Status",
+      "allStatuses": "Semua status",
+      "statuses": {
+        "new": "Baharu",
+        "contacted": "Dihubungi",
+        "qualified": "Layak",
+        "closed": "Ditutup",
+        "spam": "Spam"
+      },
+      "empty": "Belum ada lagi. Ia datang daripada halaman HRGiga.",
+      "notes": "Nota untuk pasukan",
+      "source": "Dari halaman",
+      "received": "Diterima",
+      "newBadge_other": "{{count}} baharu"
+    },
+    "preRegister": {
+      "subheading": "Mereka yang meninggalkan e-mel, dan e-mel yang dihantar kepada mereka.",
+      "title": "Pendaftaran",
+      "total": "Mendaftar",
+      "tabs": {
+        "people": "Orang",
+        "blasts": "E-mel dihantar"
+      },
+      "filters": {
+        "all": "Semua",
+        "registered": "Ada akaun",
+        "notYet": "Belum ada akaun",
+        "internal": "Orang kami",
+        "unsubscribed": "Berhenti melanggan"
+      },
+      "search": "Cari ikut e-mel",
+      "empty": "Belum ada lagi.",
+      "pickAll_other": "Pilih semua {{count}} di sini",
+      "emailAll": "E-mel semua",
+      "emailPicked_other": "E-mel {{count}} orang",
+      "blastsTitle": "E-mel dihantar",
+      "blastsEmpty": "Belum ada e-mel dihantar.",
+      "sent": "{{count}} dihantar",
+      "waiting": "{{count}} menunggu",
+      "failed": "{{count}} gagal",
+      "sending_other": "Menghantar kepada {{count}} orang",
+      "writeTitle": "Tulis e-mel",
+      "writeHint_other": "Dihantar kepada {{count}} orang. Pautan henti langgan ditambah secara automatik.",
+      "subject": "Tajuk",
+      "message": "Mesej",
+      "messagePlaceholder": "Tulis e-mel anda…",
+      "send": "Hantar",
+      "confirm_other": "Ini menghantar e-mel kepada {{count}} orang dengan segera dan tidak boleh dibatalkan.",
+      "sendNow_other": "Ya, e-mel {{count}} orang",
+      "back": "Kembali"
+    },
+    "promos": {
+      "subheading": "Iklan atau iklan kerja percuma yang diberi kepada syarikat.",
+      "note": "JobGiga belum mengenakan bayaran untuk iklan, jadi geran hanya direkodkan buat masa ini. Ia berkesan apabila pengebilan ditambah.",
+      "title": "Geran",
+      "grant": "Beri promosi",
+      "search": "Cari ikut syarikat",
+      "empty": "Belum ada promosi diberi.",
+      "statuses": {
+        "active": "Aktif",
+        "scheduled": "Belum bermula",
+        "expired": "Tamat",
+        "revoked": "Dibatalkan"
+      },
+      "types": {
+        "company_ads_launch": "Pelancaran iklan syarikat",
+        "job_ads_launch": "Pelancaran iklan kerja",
+        "job_posting_unlimited": "Iklan kerja tanpa had"
+      },
+      "typeHints": {
+        "company_ads_launch": "Iklan syarikat percuma selama 14 hari, kemudian diskaun. Sekali bagi setiap syarikat.",
+        "job_ads_launch": "Iklan kerja percuma selama 14 hari, kemudian diskaun. Sekali bagi setiap syarikat.",
+        "job_posting_unlimited": "Seberapa banyak iklan kerja selama 14 hari. Memberinya semula akan memulakannya semula."
+      },
+      "dates": "{{from}} hingga {{to}}",
+      "discount": "Diskaun {{percent}}% selepas itu",
+      "by": "oleh {{name}}",
+      "revoke": "Batalkan",
+      "revokeTitle": "Batalkan promosi {{name}}?",
+      "revokeBody": "Ia tamat dengan segera.",
+      "company": "Syarikat",
+      "change": "Tukar",
+      "what": "Apa yang diberi",
+      "granted_other": "{{count}} promosi diberi",
+      "skipped_other": "{{count}} dilangkau: mereka sudah pernah mendapatnya"
+    },
+    "push": {
+      "subheading": "Mesej ke telefon yang mempunyai aplikasi JobGiga.",
+      "new": "Notifikasi baharu",
+      "notReady": "Notifikasi tolak belum disediakan pada pelayan ini (kunci Firebase diperlukan), jadi tiada yang boleh dihantar.",
+      "reachable": "Orang yang boleh dihubungi",
+      "title": "Notifikasi",
+      "empty": "Belum ada dihantar.",
+      "statuses": {
+        "pending": "Dijadualkan",
+        "sending": "Menghantar",
+        "sent": "Dihantar",
+        "failed": "Gagal",
+        "cancelled": "Dibatalkan"
+      },
+      "audiences": {
+        "jobseekers": "Semua pencari kerja",
+        "no_resume": "Pencari kerja tanpa resume",
+        "incomplete_profile": "Pencari kerja dengan profil belum lengkap",
+        "specific_users": "Orang dipilih"
+      },
+      "types": {
+        "default": "Biasa",
+        "announcement": "Pengumuman",
+        "promo": "Promosi",
+        "reminder": "Peringatan"
+      },
+      "goesOut": "Dihantar {{when}}",
+      "delivered": "{{done}} daripada {{total}} telefon",
+      "cancel": "Batalkan",
+      "cancelTitle": "Batalkan “{{title}}”?",
+      "cancelBody": "Ia tidak akan dihantar.",
+      "deleteTitle": "Padam “{{title}}”?",
+      "deleteBody": "Hanya rekod ini dibuang. Telefon yang sudah menerimanya masih menyimpannya.",
+      "fields": {
+        "title": "Tajuk",
+        "body": "Mesej",
+        "audience": "Hantar kepada",
+        "type": "Jenis",
+        "people": "Orang",
+        "deepLink": "Skrin untuk dibuka dalam aplikasi (pilihan)",
+        "when": "Bila"
+      },
+      "searchPeople": "Cari ikut nama atau e-mel",
+      "hasApp": "Ada aplikasi",
+      "noApp": "Tiada aplikasi",
+      "removePerson": "Buang {{name}}",
+      "now": "Sekarang",
+      "later": "Kemudian",
+      "send": "Hantar",
+      "sendNow": "Ya, hantar sekarang",
+      "schedule": "Jadualkan",
+      "scheduled": "Dijadualkan",
+      "sentTo": "Dihantar ke {{done}} daripada {{total}} telefon",
+      "confirm_other": "Ini dihantar dengan segera dan tidak boleh dibatalkan."
+    },
+    "mobile": {
+      "subheading": "Apa yang dipaparkan dalam aplikasi telefon JobGiga.",
+      "tabs": {
+        "flags": "Suis",
+        "popups": "Pop timbul",
+        "banners": "Sepanduk"
+      },
+      "addFlag": "Tambah suis",
+      "editFlag": "Sunting suis",
+      "flagsEmpty": "Belum ada suis.",
+      "deleteFlagBody": "Aplikasi tidak lagi menerima tetapan ini.",
+      "deleteTitle": "Padam {{name}}?",
+      "deleteContentBody": "Ia tidak lagi dipaparkan dalam aplikasi.",
+      "valueTypes": {
+        "boolean": "Hidup / mati",
+        "string": "Teks",
+        "number": "Nombor",
+        "json": "JSON"
+      },
+      "add": {
+        "popup": "Tambah pop timbul",
+        "banner": "Tambah sepanduk"
+      },
+      "editContent": {
+        "popup": "Sunting pop timbul",
+        "banner": "Sunting sepanduk"
+      },
+      "empty": {
+        "popup": "Belum ada pop timbul.",
+        "banner": "Belum ada sepanduk."
+      },
+      "statuses": {
+        "draft": "Draf",
+        "published": "Diterbitkan",
+        "cancelled": "Dibatalkan"
+      },
+      "frequencies": {
+        "once": "Sekali bagi setiap orang",
+        "session": "Setiap kali aplikasi dibuka",
+        "always": "Sentiasa"
+      },
+      "from": "dari {{when}}",
+      "until": "hingga {{when}}",
+      "priority": "keutamaan {{value}}",
+      "fields": {
+        "label": "Nama",
+        "key": "Kunci yang digunakan aplikasi",
+        "description": "Penerangan (pilihan)",
+        "valueType": "Jenis",
+        "value": "Nilai",
+        "title": "Tajuk",
+        "text": "Teks (pilihan)",
+        "image": "Gambar (pilihan)",
+        "chooseImage": "Pilih gambar",
+        "ctaLabel": "Teks butang (pilihan)",
+        "ctaUrl": "Pautan butang (pilihan)",
+        "startsAt": "Mula (pilihan)",
+        "endsAt": "Tamat (pilihan)",
+        "frequency": "Papar",
+        "priority": "Keutamaan (lebih tinggi didahulukan)"
+      }
+    },
+    "scan": {
+      "off": "Hidupkan kamera untuk mengimbas kod QR, atau guna gambarnya.",
+      "start": "Hidupkan kamera",
+      "stop": "Matikan kamera",
+      "photo": "Guna gambar",
+      "checkIn": "Daftar masuk",
+      "blocked": "Kamera disekat. Benarkan untuk laman ini dalam pelayar anda, kemudian cuba lagi.",
+      "busy": "Aplikasi lain sedang menggunakan kamera. Tutup dan cuba lagi.",
+      "noCamera": "Kamera tidak dapat dihidupkan. Guna gambar, atau taip kod.",
+      "noCode": "Tiada kod QR dijumpai dalam gambar itu."
+    },
+    "forum": {
+      "subheading": "Daftar masuk peserta di Forum HRGiga. Pas masuk GigaLearn juga boleh digunakan di sini.",
+      "total": "Sudah daftar masuk",
+      "today": "Hari ini",
+      "scanTitle": "Imbas pas",
+      "code": "Taip kod pas",
+      "checkedIn": "Berjaya daftar masuk",
+      "already": "Sudah daftar masuk",
+      "invalid": "Itu bukan pas forum",
+      "listTitle": "Sudah daftar masuk",
+      "search": "Cari ikut kod",
+      "empty": "Belum ada yang mendaftar masuk.",
+      "undo": "Buat asal",
+      "clear": "Kosongkan",
+      "clearTitle": "Kosongkan seluruh senarai?",
+      "clearBody_other": "Semua {{count}} daftar masuk dipadam. Muat turun CSV dahulu jika perlu."
+    },
+    "bonanza": {
+      "subheading": "Halaman kempen untuk kerja yang anda pilih.",
+      "switch": "Job Bonanza dihidupkan",
+      "on": "Halaman sudah disiarkan, dan kerjanya mempunyai lencana.",
+      "off": "Halaman dan lencana disembunyikan.",
+      "open": "Buka halaman",
+      "add": "Tambah kerja",
+      "addJob": "Tambah",
+      "search": "Cari kerja aktif ikut tajuk atau syarikat",
+      "in": "Dalam Bonanza",
+      "noLive": "Tiada kerja aktif yang sepadan.",
+      "title": "Kerja dalam Bonanza",
+      "empty": "Belum ada kerja. Cari di atas untuk menambah.",
+      "applicants_other": "{{count}} pemohon",
+      "notLive": "Tidak aktif",
+      "remove": "Buang"
+    },
+    "gigalearn": {
+      "subheading": "Kelas untuk pencari kerja, dan siapa yang hadir.",
+      "addClass": "Tambah kelas",
+      "editClass": "Sunting kelas",
+      "checkIn": "Daftar masuk",
+      "manageCategories": "Kategori",
+      "stats": {
+        "classes": "Kelas",
+        "published": "Diterbitkan",
+        "waiting": "Permohonan menunggu"
+      },
+      "banner": "Sepanduk pada profil pencari kerja",
+      "bannerHint": "Memaparkan kelas seterusnya di atas Profil Saya.",
+      "allCategories": "Semua",
+      "classesTitle": "Kelas",
+      "empty": "Belum ada kelas.",
+      "waiting_other": "{{count}} menunggu",
+      "statuses": {
+        "draft": "Draf",
+        "published": "Diterbitkan"
+      },
+      "back": "Semua kelas",
+      "done": "Selesai",
+      "categoriesHint": "Susunan di sini ialah susunan yang dilihat. Matikan untuk menyembunyikan kelasnya.",
+      "categoryName": "Nama kategori",
+      "shown": "Tunjuk {{name}} kepada semua",
+      "newCategory": "Kategori baharu",
+      "addCategory": "Tambah",
+      "moveUp": "Alih ke atas",
+      "moveDown": "Alih ke bawah",
+      "fields": {
+        "title": "Tajuk",
+        "category": "Kategori",
+        "level": "Tahap",
+        "description": "Penerangan",
+        "startsAt": "Mula (waktu Malaysia)",
+        "endsAt": "Tamat (waktu Malaysia)",
+        "location": "Di mana",
+        "duration": "Tempoh, cth. 2 jam",
+        "price": "Harga dalam RM",
+        "badge": "Lencana, cth. Baharu",
+        "provider": "Dianjurkan oleh",
+        "image": "Gambar muka",
+        "providerLogo": "Logo penganjur",
+        "chooseImage": "Pilih",
+        "photo": "Gambar",
+        "speakerName": "Nama penceramah",
+        "speakerTitle": "Jawatan"
+      },
+      "noLevel": "Semua tahap",
+      "speakers": "Penceramah",
+      "addSpeaker": "Tambah penceramah",
+      "removeSpeaker": "Buang",
+      "publish": "Terbitkan",
+      "unpublish": "Nyahterbit",
+      "saveDraft": "Simpan sebagai draf",
+      "requests": {
+        "pending": "Menunggu",
+        "approved": "Diluluskan",
+        "declined": "Ditolak"
+      },
+      "noRequests": "Tiada sesiapa di sini.",
+      "asked": "memohon {{when}}",
+      "arrived": "tiba {{when}}",
+      "checkedIn": "Daftar masuk",
+      "approve": "Luluskan",
+      "decline": "Tolak",
+      "reset": "Kembali menunggu",
+      "resend": "E-mel pas semula",
+      "passEmailed": "Pas masuk dihantar melalui e-mel",
+      "here": "{{here}} daripada {{total}} sudah tiba.",
+      "passId": "Taip nombor pas",
+      "scan": {
+        "checkedIn": "Berjaya daftar masuk",
+        "already": "Sudah daftar masuk",
+        "notFound": "Pas tidak wujud",
+        "otherClass": "Pas itu untuk kelas lain",
+        "notApproved": "Permohonan itu tidak diluluskan"
+      },
+      "deleteTitle": "Padam “{{title}}”?",
+      "deleteBody_other": "{{count}} permohonan turut dipadam, termasuk pas masuk. Ini tidak boleh dibatalkan."
     }
   },
   "applicants": {
@@ -4003,6 +4468,15 @@
       "unlocksLater": "Butang ini dibuka apabila tiba masa temu duga anda — kembali ke sini dan sahkan kehadiran anda supaya majikan tahu anda hadir.",
       "attended": "Saya telah menghadiri temu duga ini",
       "confirmed": "Anda telah mengesahkan kehadiran"
+    },
+    "withdraw": {
+      "button": "Tarik balik permohonan",
+      "title": "Tarik balik permohonan ini?",
+      "body": "{{company}} akan melihat bahawa anda menarik balik permohonan untuk {{job}}. Anda boleh memohon semula selagi kerja ini masih dibuka.",
+      "confirm": "Tarik balik",
+      "pending": "Sedang menarik balik…",
+      "keep": "Kekalkan",
+      "error": "Tidak dapat menarik balik permohonan anda."
     }
   },
   "savedJobs": {
@@ -5322,6 +5796,10 @@
       "application_auto_rejected": {
         "title": "Makluman tentang {{job}}",
         "body": "{{company}} tidak menyemak permohonan anda dalam tempoh {{limit}} hari bekerja, jadi ia telah ditutup. Anda dialu-alukan untuk memohon semula atau mencuba kerja lain."
+      },
+      "application_withdrawn": {
+        "title": "{{applicant}} menarik balik permohonan mereka",
+        "body": "{{job}}"
       }
     },
     "page": {
@@ -5405,9 +5883,8 @@
     },
     "referral": {
       "title": "Rujuk syarikat",
-      "hint": "Suka menggunakan JobGiga? Perkenalkan syarikat lain yang sedang mengambil pekerja, dan dapatkan 10% daripada perbelanjaan mereka dengan kami.",
+      "hint": "Suka menggunakan JobGiga? Perkenalkan syarikat lain yang sedang mengambil pekerja, dan dapatkan sebahagian daripada perbelanjaan mereka dengan kami.",
       "cta": "Dapatkan kod rujukan anda",
-      "soon": "Kod rujukan akan datang tidak lama lagi — nantikan.",
       "you": "Anda",
       "them": "Mereka"
     }
@@ -5838,5 +6315,292 @@
   },
   "companySuspended": {
     "banner": "Syarikat anda telah digantung oleh JobGiga. Kerja dan halaman syarikatnya disembunyikan dan ia tidak boleh menyiarkan kerja baharu. Hubungi sokongan JobGiga."
+  },
+  "referrals": {
+    "linkSaved": "Kod rujukan {{code}} disimpan. Ia digunakan apabila anda selesai mendaftar.",
+    "copyCode": "Salin kod",
+    "copyLink": "Salin pautan",
+    "whatsapp": "Kongsi di WhatsApp",
+    "yourCode": "Kod rujukan anda",
+    "newMember": "Ahli baharu",
+    "joinedOn": "Menyertai {{date}}",
+    "invoice": "Invois",
+    "receipt": "Bukti pembayaran",
+    "invoiceNumber": "Nombor invois (pilihan)",
+    "chooseFile": "Pilih fail",
+    "removeFile": "Buang fail",
+    "fileType": "Muat naik fail PDF, JPG atau PNG.",
+    "fileSize": "Fail itu terlalu besar.",
+    "save": "Simpan",
+    "reject": {
+      "invalid_code": "Kod itu tidak betul. Semak dan cuba lagi.",
+      "inactive_code": "Kod itu tidak lagi aktif.",
+      "self_referral": "Itu kod anda sendiri.",
+      "too_late": "Kod hanya boleh digunakan dalam beberapa hari pertama selepas menyertai.",
+      "already_referred": "Anda sudah menggunakan kod rujukan.",
+      "error": "Ada masalah. Sila cuba lagi."
+    },
+    "claimStatus": {
+      "awaiting_invoice": "Perlukan invois anda",
+      "pending_review": "Sedang disemak",
+      "needs_revision": "Perlu pembetulan",
+      "sent_to_finance": "Diluluskan",
+      "paid": "Dibayar",
+      "rejected": "Ditolak"
+    },
+    "welcome": {
+      "title": "Selamat datang ke JobGiga!",
+      "body": "Kod rujukan rakan anda telah ditambah ke akaun anda.",
+      "button": "Jom mula"
+    },
+    "jobseeker": {
+      "heading": "Rujukan Saya",
+      "subheading": "Jemput rakan ke JobGiga dan lihat siapa yang sudah menyertai.",
+      "offTitle": "Rujukan belum dihidupkan untuk akaun anda",
+      "offBody": "JobGiga akan menghidupkannya untuk anda. Semak semula nanti.",
+      "codeHint": "Kongsi dengan rakan yang sedang mencari kerja.",
+      "shareText": "Sertai saya di JobGiga! Guna kod saya {{code}} semasa mendaftar:",
+      "joinedTitle": "Siapa yang sudah menyertai",
+      "joinedEmpty": "Belum ada lagi. Kongsi kod anda untuk mula.",
+      "milestonesTitle": "Pencapaian",
+      "milestonesHint": "JobGiga akan menghubungi anda apabila anda mencapainya.",
+      "milestone_other": "{{count}} rakan menyertai",
+      "progress": "{{joined}} daripada {{target}}",
+      "usedCode": "Anda menyertai dengan kod {{code}}.",
+      "enterTitle": "Adakah anda dijemput rakan?",
+      "enterHint": "Masukkan kod mereka dalam beberapa hari pertama anda.",
+      "enterButton": "Guna kod"
+    },
+    "employer": {
+      "heading": "Rujuk syarikat",
+      "subheading": "Perkenalkan syarikat lain kepada JobGiga dan dapatkan komisen daripada perbelanjaan mereka.",
+      "offTitle": "Rujukan belum dihidupkan untuk syarikat anda",
+      "offBody": "Minta JobGiga menghidupkannya dan menetapkan komisen anda.",
+      "contact": "Hubungi sokongan",
+      "codeHint": "Anda mendapat {{percent}}% daripada perbelanjaan setiap syarikat yang anda rujuk di JobGiga.",
+      "shareText": "Kami mengambil pekerja di JobGiga. Sertai dengan kod kami {{code}}:",
+      "changeCode": "Tukar kod",
+      "changeCodeBody": "Kod lama tidak lagi berfungsi. Syarikat yang sudah anda rujuk masih dikira.",
+      "commissionTitle": "Komisen",
+      "commissionHint": "Mohon bayaran apabila ada jumlah yang boleh dibayar.",
+      "request": "Mohon bayaran",
+      "totals": {
+        "available": "Boleh dituntut",
+        "inReview": "Dalam semakan",
+        "approved": "Diluluskan",
+        "paid": "Dibayar"
+      },
+      "requestsTitle": "Permohonan bayaran",
+      "uploadInvoice": "Muat naik invois",
+      "cancelRequest": "Batalkan permohonan",
+      "paidWith": "Dibayar {{date}} · Rujukan {{reference}}",
+      "requestTitle": "Mohon {{amount}}",
+      "requestBody": "Lampirkan invois syarikat anda kepada JobGiga untuk jumlah ini. Anda juga boleh menambahnya kemudian.",
+      "requested": "Permohonan dihantar",
+      "uploadInvoiceFor": "Invois untuk {{number}}",
+      "cancelTitle": "Batalkan {{number}}?",
+      "cancelBody": "Jumlah itu kembali ke komisen yang boleh dituntut.",
+      "sendRequest": "Hantar permohonan",
+      "referredTitle": "Syarikat yang anda rujuk",
+      "referredEmpty": "Belum ada. Kongsi kod anda untuk mula.",
+      "earned": "diperoleh",
+      "assignedTitle": "Kod untuk pasukan anda",
+      "assignedHint": "Beri seseorang kod sendiri untuk melihat siapa membawa syarikat mana. Komisen masih dibayar kepada syarikat anda.",
+      "assignedEmpty": "Belum ada kod tambahan.",
+      "assignedJoined_other": "{{count}} syarikat menyertai",
+      "addCode": "Tambah kod",
+      "addCodeBody": "Buat kod untuk seorang.",
+      "personName": "Nama",
+      "personEmail": "E-mel (pilihan)",
+      "customCode": "Kod (pilihan)",
+      "customCodeHint": "Biarkan kosong untuk dijana",
+      "removeCode": "Buang kod {{name}}",
+      "removeTitle": "Buang {{code}}?",
+      "removeBody": "Ia tidak lagi berfungsi. Syarikat yang sudah dirujuk dengannya masih dikira.",
+      "remove": "Buang",
+      "onboardingLabel": "Kod rujukan (pilihan)",
+      "onboardingPlaceholder": "Daripada syarikat yang memperkenalkan JobGiga",
+      "onboardingInvalid": "Kod itu tidak betul. Anda masih boleh teruskan tanpanya."
+    }
+  },
+  "leads": {
+    "title": "HR jadi mudah dengan HRGiga",
+    "subheading": "Kehadiran, cuti, tuntutan dan gaji di satu tempat. Beritahu kami tentang syarikat anda dan kami akan menghubungi anda dalam 1–2 hari bekerja.",
+    "tabs": {
+      "demo": "Minta demo",
+      "partnership": "Jadi rakan kongsi"
+    },
+    "submit": {
+      "demo": "Minta demo",
+      "partnership": "Hantar"
+    },
+    "sending": "Menghantar…",
+    "thanksTitle": "Terima kasih!",
+    "thanks": {
+      "demo": "Kami akan menghubungi anda dalam 1–2 hari bekerja untuk menetapkan demo.",
+      "partnership": "Kami akan menghubungi anda tidak lama lagi tentang kerjasama."
+    },
+    "firstName": "Nama pertama",
+    "lastName": "Nama akhir",
+    "fullName": "Nama penuh",
+    "email": "E-mel",
+    "workEmail": "E-mel kerja",
+    "phone": "Nombor telefon",
+    "countryCode": "Kod negara",
+    "company": "Nama syarikat",
+    "jobTitle": "Jawatan",
+    "website": "Laman web syarikat",
+    "employees": "Bilangan pekerja",
+    "choose": "Pilih satu",
+    "hrToday": "Cara anda mengurus HR sekarang",
+    "hrOther": "Sila terangkan",
+    "hrMethods": {
+      "Spreadsheets / manual": "Hamparan / manual",
+      "Another HR software": "Perisian HR lain",
+      "Outsourced / external provider": "Penyedia luar",
+      "Internal HR built system": "Sistem HR sendiri",
+      "Other": "Lain-lain"
+    },
+    "modules": "Apa yang anda minati?",
+    "hrModules": {
+      "Attendance": "Kehadiran",
+      "Leave": "Cuti",
+      "Claims": "Tuntutan",
+      "Payroll": "Gaji",
+      "Timesheet": "Lembaran masa",
+      "Document Library": "Pustaka dokumen",
+      "Travel Request": "Permohonan perjalanan",
+      "Employee Assets": "Aset pekerja",
+      "HR Inventory": "Inventori HR"
+    },
+    "partnership": "Jenis perkongsian",
+    "partnershipTypes": {
+      "channel": "Rakan saluran",
+      "government": "Kerajaan",
+      "others": "Lain-lain"
+    },
+    "partnershipOther": "Jenis apa?",
+    "message": "Mesej (pilihan)",
+    "consentContact": "JobGiga boleh menghubungi saya tentang perkara ini.",
+    "consentPrivacy": "Saya bersetuju dengan",
+    "privacyPolicy": "Dasar Privasi",
+    "demoConsent": "Dengan menghantar, anda bersetuju kami boleh menghubungi anda."
+  },
+  "preRegister": {
+    "title": "Kerjaya anda. Lebih pantas.",
+    "subheading": "Tinggalkan e-mel anda dan jadi yang pertama tahu apa yang baharu di JobGiga.",
+    "email": "Alamat e-mel anda",
+    "button": "Beritahu saya",
+    "agree": "Saya bersetuju menerima e-mel daripada JobGiga, dan dengan",
+    "thanks": "Terima kasih! Anda sudah dalam senarai."
+  },
+  "unsubscribe": {
+    "button": "Henti langgan",
+    "ask": {
+      "title": "Hentikan e-mel ini?",
+      "body": "Anda tidak akan menerima e-mel berita JobGiga lagi."
+    },
+    "done": {
+      "title": "Anda telah berhenti melanggan",
+      "body": "Anda tidak akan menerima e-mel ini lagi."
+    },
+    "failed": {
+      "title": "Tidak berjaya",
+      "body": "Sila cuba lagi."
+    },
+    "invalid": {
+      "title": "Pautan ini tidak lengkap",
+      "body": "Buka pautan penuh daripada e-mel."
+    }
+  },
+  "bonanza": {
+    "badge": "Job Bonanza",
+    "eyebrow": "Kempen istimewa",
+    "title": "Job Bonanza",
+    "off": "Job Bonanza tidak berlangsung sekarang.",
+    "noJobs": "Tiada kerja Job Bonanza dibuka sekarang. Semak semula nanti.",
+    "allJobs": "Lihat semua kerja"
+  },
+  "gigalearn": {
+    "heading": "GigaLearn",
+    "subheading": "Bengkel, forum dan latihan untuk membantu anda menonjol.",
+    "explore": "Terokai kelas",
+    "allCategories": "Semua",
+    "noClasses": "Tiada kelas akan datang. Semak semula nanti.",
+    "dateTba": "Tarikh akan diumumkan",
+    "now": "Sedang berlangsung",
+    "today": "Bermula hari ini",
+    "inDays_other": "Bermula dalam {{count}} hari",
+    "free": "Percuma",
+    "by": "Oleh {{name}}",
+    "when": "Bila",
+    "where": "Di mana",
+    "duration": "Tempoh",
+    "level": "Tahap",
+    "price": "Harga",
+    "speakers": "Penceramah",
+    "close": "Tutup",
+    "levels": {
+      "beginner": "Permulaan",
+      "intermediate": "Pertengahan",
+      "advanced": "Lanjutan"
+    },
+    "affiliations": {
+      "petronas": "PETRONAS",
+      "non-petronas": "Bukan PETRONAS"
+    },
+    "join": {
+      "button": "Mohon sertai",
+      "title": "Mohon sertai",
+      "affiliation": "Adakah anda dari PETRONAS?",
+      "hint": "Pasukan JobGiga menerima nama, e-mel dan profil anda, dan menghantar pas masuk melalui e-mel apabila anda diluluskan.",
+      "send": "Hantar permohonan",
+      "sent": "Permohonan dihantar. Pasukan JobGiga akan menyemaknya."
+    },
+    "status": {
+      "pending": "Menunggu kelulusan",
+      "approved": "Anda diterima!",
+      "declined": "Tidak diluluskan"
+    },
+    "declinedHint": "Permohonan anda tidak diluluskan kali ini. Lihat kelas lain.",
+    "attended": "Hadir",
+    "missed": "Tidak hadir",
+    "over": "Kelas ini sudah tamat.",
+    "cancel": "Batalkan permohonan",
+    "cancelled": "Permohonan dibatalkan",
+    "tabs": {
+      "upcoming": "Akan datang",
+      "pending": "Menunggu",
+      "declined": "Tidak diluluskan",
+      "past": "Lepas"
+    },
+    "empty": {
+      "upcoming": "Belum ada lagi. Pas masuk anda dipaparkan di sini apabila diluluskan.",
+      "pending": "Tiada permohonan menunggu.",
+      "declined": "Tiada apa-apa di sini.",
+      "past": "Belum ada kelas lepas."
+    },
+    "pass": {
+      "title": "Pas masuk",
+      "eyebrow": "GigaLearn · Pas masuk",
+      "open": "Tunjuk pas masuk",
+      "in": "Anda diterima!",
+      "checkedIn": "Sudah daftar masuk",
+      "id": "Nombor pas",
+      "qr": "Kod QR untuk pas {{pass}}",
+      "hint": "Tunjukkan di pintu masuk, atau beritahu pasukan nombor pas anda.",
+      "done": "Anda sudah daftar masuk."
+    },
+    "public": {
+      "title": "Belajar sesuatu yang baharu dengan GigaLearn",
+      "subheading": "Bengkel, forum dan latihan mesra untuk pencari kerja di Malaysia."
+    },
+    "banner": {
+      "eyebrow": "GigaLearn",
+      "title": "Terus berkembang, satu sesi demi satu",
+      "body": "Bengkel dan latihan untuk mengasah kemahiran dan membantu anda menonjol.",
+      "button": "Pergi ke GigaLearn",
+      "next": "Seterusnya pada {{date}}"
+    }
   }
 }

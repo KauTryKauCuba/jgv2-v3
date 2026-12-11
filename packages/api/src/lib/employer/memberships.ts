@@ -1,6 +1,7 @@
 import { member, organization, session, user } from "@jobgiga-app/db/schema/auth";
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { inChunks } from "../jobs/queries";
+import { hasCompanyAccess } from "./has-access";
 
 // The redesign's getEmployerMemberships + getEmployerAccess on v1's tables.
 // A person can belong to several companies (their own, plus invites). The
@@ -40,7 +41,7 @@ export async function loadMemberships(db: AnyDb, userId: string): Promise<Member
 		})
 		.from(member)
 		.innerJoin(organization, eq(organization.id, member.organizationId))
-		.where(and(eq(member.userId, userId), eq(member.status, "active")))
+		.where(and(eq(member.userId, userId), eq(member.status, "active"), hasCompanyAccess()))
 		.orderBy(asc(member.createdAt), sql`"member".rowid`)) as MembershipRow[];
 	const owned = rows
 		.filter((r) => r.createdByUserId === userId)

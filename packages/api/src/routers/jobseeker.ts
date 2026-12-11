@@ -11,6 +11,7 @@ import { jobseekerOnboardingDraft } from "@jobgiga-app/db/schema/onboarding";
 import { ORPCError } from "@orpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { jobseekerReferralProcedures } from "./referrals-jobseeker";
 import { protectedProcedure } from "../index";
 import type { ProviderRaceAttempt } from "../lib/ai/provider-race";
 import { raceChatProviders } from "../lib/ai/provider-race";
@@ -324,6 +325,8 @@ const IC_DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application
 const IC_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
 export const jobseekerRouter = {
+	// v1's referral calls (referrals-jobseeker.ts).
+	...jobseekerReferralProcedures,
 	saveProfile: protectedProcedure.input(z.record(z.string(), z.unknown())).handler(async ({ input, context }) => {
 		const db = context.db as AnyDb;
 		const userId = context.session.user.id;

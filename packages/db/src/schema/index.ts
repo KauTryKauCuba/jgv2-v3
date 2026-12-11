@@ -44,3 +44,16 @@ export * from "./chat";
 export * from "./audit";
 // v3: emails waiting to go out through Resend, and what became of them (see email.ts).
 export * from "./email";
+// v1's referrals: employer codes, agents and commissions, and jobseeker codes (see referrals.ts).
+export * from "./referrals";
+// v1's promo grants, sales leads, and pre-registration + email blasts.
+export * from "./promo-grants";
+export * from "./sales-inquiry";
+export * from "./pre-register";
+// v1's mobile app tables: push devices, push blasts, flags/popups/banners.
+export * from "./user-push-tokens";
+export * from "./push-notification-blasts";
+export * from "./mobile-config";
+// GigaLearn and the HRGiga Forum door list (v1 keeps both in the browser — see learn.ts, forum.ts).
+export * from "./learn";
+export * from "./forum";

@@ -12,6 +12,7 @@ import { canManageApplication, canViewApplication } from "../lib/employer/scope"
 import { toIso, toPipelineStatus } from "../shared/application-status";
 import { queueEmails } from "../lib/email/outbox";
 import type { EmailLanguage } from "../lib/email/config";
+import { hasCompanyAccess } from "../lib/employer/has-access";
 
 // biome-ignore lint: db is driver-specific (D1 vs bun-sqlite), loosely typed here.
 type AnyDb = any;
@@ -171,7 +172,7 @@ export const outsideInterviewersRouter = {
 				.select({ id: member.id })
 				.from(member)
 				.leftJoin(user, eq(user.id, member.userId))
-				.where(and(eq(member.organizationId, access.organizationId), eq(member.status, "active"), eq(user.email, email)))
+				.where(and(eq(member.organizationId, access.organizationId), eq(member.status, "active"), hasCompanyAccess(), eq(user.email, email)))
 				.limit(1)) as AnyDb[];
 			if (teammate) bad("They're on your team — choose them as an interviewer when you schedule the interview.");
 			const [existing] = (await db

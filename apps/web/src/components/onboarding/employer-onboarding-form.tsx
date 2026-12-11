@@ -33,7 +33,7 @@ import { COMPANY_BENEFITS } from "@jobgiga-app/api/shared/job-posting-options";
 import { MALAYSIA_STATES } from "@jobgiga-app/api/shared/malaysia";
 import { isValidMalaysianPhone } from "@jobgiga-app/api/shared/phone";
 import { CONTACT_ROLES, POSITIONS } from "@jobgiga-app/api/shared/positions";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,10 +53,12 @@ import { Modal } from "@/components/landing/modal";
 import { SiriOrb } from "@/components/landing/siri-orb";
 import { VerifiedBadgeIcon } from "@/components/landing/verified-badge";
 import { useDraftName } from "@/components/onboarding/draft-name-context";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useEffectEvent } from "@/hooks/use-effect-event";
 import type { BadgeKey } from "@/lib/companies/badges";
 import { gradientFrameClass, inputClass as formInputClass } from "@/lib/landing/form-styles";
 import { resizeImageFile, resizeImageToDataUrl } from "@/lib/resize-image";
+import { forgetReferralCode, readReferralCode } from "@/lib/referral-code";
 import { client, orpc } from "@/utils/orpc";
 
 const OTHER_POSITION = "__other__" as const;
@@ -583,6 +585,13 @@ export function EmployerOnboardingForm({
   const [foundedYear, setFoundedYear] = useState(
     initialProfile?.foundedYear != null ? String(initialProfile.foundedYear) : (initialDraft?.foundedYear ?? ""),
   );
+  const [referralCode, setReferralCode] = useState(() => readReferralCode("employer") ?? "");
+  const debouncedReferralCode = useDebouncedValue(referralCode.trim(), 500);
+  const referralCheck = useQuery({
+    ...orpc.employer.validateReferralCode.queryOptions({ input: { code: debouncedReferralCode } }),
+    enabled: mode !== "edit" && debouncedReferralCode.length >= 3,
+    meta: { suppressErrorToast: true },
+  });
   const [companyType, setCompanyType] = useState<(typeof COMPANY_TYPES)[number] | "">(
     (initialProfile?.companyType as (typeof COMPANY_TYPES)[number] | null | undefined) ??
       initialDraft?.companyType ??
@@ -1679,7 +1688,10 @@ export function EmployerOnboardingForm({
             .filter((l) => l.name.trim() || l.title.trim() || l.photoUrl)
             .map((l) => ({ name: l.name.trim(), title: l.title.trim(), photoUrl: l.photoUrl })),
           createNew,
+          // The company that referred this one (a code that isn't right is ignored).
+          referralCode: mode === "edit" ? undefined : referralCode.trim() || undefined,
       });
+      if (mode !== "edit") forgetReferralCode();
       if (mode === "edit") {
         setSavedAt(Date.now());
         initialContactSnapshot.current = { avatarUrl, contactName, contactRole, contactPosition, contactPhone };
@@ -3231,6 +3243,23 @@ export function EmployerOnboardingForm({
           give no reason. */}
       <div className={`${mode === "edit" ? "animate-fade-in-up" : ""} ${cardClass}`}>
         <div className="rounded-[19px] bg-white p-[16px] sm:p-[22px] text-left">
+          {/* v1's sign-up referral code; filled in by a /ref/<code> link. */}
+          {mode !== "edit" && (
+            <Field db="onboarding.employer.referralCode" label={t("referrals.employer.onboardingLabel")} htmlFor="referralCode" className="mb-[16px]">
+              <input
+                id="referralCode"
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                maxLength={60}
+                autoComplete="off"
+                placeholder={t("referrals.employer.onboardingPlaceholder")}
+                className={inputClass}
+              />
+              {referralCode.trim().length >= 3 && referralCheck.data && !referralCheck.data.valid && (
+                <p className="mt-[4px] text-xs text-red-500">{t("referrals.employer.onboardingInvalid")}</p>
+              )}
+            </Field>
+          )}
           {!requiredChecklistComplete ? (
             <div className="mb-[12px]">
               <p className="text-sm text-[#141B2E]">{mode === "edit" ? t("employerOnboarding.stillNeededToSave") : t("employerOnboarding.stillNeededToFinish")}</p>

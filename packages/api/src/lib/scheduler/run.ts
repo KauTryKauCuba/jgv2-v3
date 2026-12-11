@@ -10,6 +10,7 @@ import type { EmailConfig } from "../email/config";
 import { flushOutbox, requeueStuckEmails } from "../email/outbox";
 import { backfillJobExpiry, expirePublishedJobs } from "../jobs/expiry";
 import { jobNotificationRecipients, notify } from "../notifications/notify";
+import { sendDueBlasts } from "../push/blasts";
 import { SAMPLE_ID_PREFIX } from "../sample-data";
 
 // v1's scheduled tasks (apps/server index.ts runHourly/runDailyScheduledTasks),
@@ -44,6 +45,8 @@ const malaysiaHour = (d: Date) =>
 export type ScheduledRunResult = {
 	jobs: { datesAdded: number; expired: number };
 	invitations: { outsideDeclined: number; candidateDeclined: number };
+	/** Scheduled push notifications sent. */
+	pushBlasts: number;
 	emails: { sent: number; failed: number; skipped: number };
 	daily: DailyResult | null;
 };
@@ -52,17 +55,21 @@ type DailyResult = { screeningReminders: number; autoRejected: number; certifica
 export async function runScheduledTasks(
 	db: AnyDb,
 	email: EmailConfig,
-	opts: { now?: Date; forceDaily?: boolean } = {},
+	opts: { now?: Date; forceDaily?: boolean; firebaseServiceAccount?: string | null } = {},
 ): Promise<ScheduledRunResult> {
 	const now = opts.now ?? new Date();
 	await requeueStuckEmails(db).catch((err: unknown) => console.error("[scheduler] requeue failed", err));
 	const jobs = { datesAdded: 0, expired: 0 };
 	const invitations = { outsideDeclined: 0, candidateDeclined: 0 };
+	let pushBlasts = 0;
 	const everyRun: [string, () => Promise<void>][] = [
 		["backfillJobExpiry", async () => void (jobs.datesAdded = await backfillJobExpiry(db, now))],
 		["expirePublishedJobs", async () => void (jobs.expired = await expirePublishedJobs(db, now))],
 		["declineOutsideInvitations", async () => void (invitations.outsideDeclined = await declineUnansweredOutsideInvitations(db, now))],
 		["declineCandidateInvitations", async () => void (invitations.candidateDeclined = await declineUnansweredCandidateInvitations(db, now))],
+		// Scheduled push notifications (v1's blast-scheduler). Without Firebase
+		// set up they fail at their time, rather than going out weeks late.
+		["sendDueBlasts", async () => void (pushBlasts = await sendDueBlasts(db, opts.firebaseServiceAccount, now))],
 	];
 	for (const [name, run] of everyRun) {
 		try {
@@ -96,7 +103,7 @@ export async function runScheduledTasks(
 		emails.skipped += r.skipped;
 		if (r.sent + r.failed + r.skipped < 50) break;
 	}
-	return { jobs, invitations, emails, daily };
+	return { jobs, invitations, pushBlasts, emails, daily };
 }
 
 /**

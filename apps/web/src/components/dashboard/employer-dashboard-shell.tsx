@@ -47,8 +47,9 @@ export type EmployerNavKey =
   | "forms"
   | "analytics"
   | "messages"
-  // Pages without a sidebar item of their own (reached from the bell).
-  | "notifications";
+  // Pages without a sidebar item of their own (reached from the bell / the Tools menu).
+  | "notifications"
+  | "refer";
 
 // Remembered per browser, like the redesign.
 const SIDEBAR_COLLAPSED_KEY = "jobgiga:employerSidebarCollapsed";

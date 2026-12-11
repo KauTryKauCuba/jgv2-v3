@@ -5,6 +5,7 @@ import type { NotificationType } from "./notifications";
 // Keep the two in step: same keys, same {{params}}.
 export const NOTIFICATION_TEXT_MS: Record<NotificationType, { title: string; body: string }> = {
 	new_application: { title: "Pemohon baharu untuk {{job}}", body: "{{applicant}} baru sahaja memohon." },
+	application_withdrawn: { title: "{{applicant}} menarik balik permohonan mereka", body: "{{job}}" },
 	added_to_panel: { title: "Anda menemu duga {{applicant}}", body: "{{job}} · Pusingan {{round}} · {{interviewAt}}" },
 	evaluation_due: { title: "Penilaian anda diperlukan: {{applicant}}", body: "Hantar kad skor anda untuk {{job}}." },
 	interview_accepted: { title: "{{applicant}} menerima temu duga", body: "{{job}}" },

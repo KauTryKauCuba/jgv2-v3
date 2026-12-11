@@ -27,6 +27,13 @@ import { applicationFormRouter } from "./application-form";
 import { outsideInterviewersRouter } from "./outside-interviewers";
 import { analyticsRouter } from "./analytics";
 import { chatRouter } from "./chat";
+import { salesInquiryRouter } from "./sales-inquiry";
+import { preRegisterRouter } from "./pre-register";
+import { pushNotificationRouter } from "./push-notification";
+import { mobileConfigRouter } from "./mobile-config";
+import { learnRouter } from "./learn";
+import { forumRouter } from "./forum";
+import { bonanzaRouter } from "./bonanza";
 
 // Every API procedure, grouped by area like v1 (job, application, company, …).
 // Add a file per area in this folder and register it here.
@@ -60,6 +67,13 @@ export const appRouter = {
 	outsideInterviewers: outsideInterviewersRouter,
 	analytics: analyticsRouter,
 	chat: chatRouter,
+	salesInquiry: salesInquiryRouter,
+	preRegister: preRegisterRouter,
+	pushNotification: pushNotificationRouter,
+	mobileConfig: mobileConfigRouter,
+	learn: learnRouter,
+	forum: forumRouter,
+	bonanza: bonanzaRouter,
 };
 
 export type AppRouter = typeof appRouter;

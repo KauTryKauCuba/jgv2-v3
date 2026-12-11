@@ -24,6 +24,7 @@ import { canManageApplication, canViewApplication, type HiringScope, loadJobHiri
 import { inChunks } from "../jobs/queries";
 import { fileUrl } from "../uploads";
 import { getPitchSummariesForEmployer } from "../video-interviews/video-pitch";
+import { hasCompanyAccess } from "../employer/has-access";
 
 // The redesign's applicant rows (lib/job-applications.ts
 // getApplicationsForEmployer / getApplicationsForJobPosting) built from v1's
@@ -406,7 +407,7 @@ export async function loadTeamMembers(db: AnyDb, origin: string, organizationId:
 		})
 		.from(member)
 		.leftJoin(user, eq(user.id, member.userId))
-		.where(and(eq(member.organizationId, organizationId), eq(member.status, "active")))
+		.where(and(eq(member.organizationId, organizationId), eq(member.status, "active"), hasCompanyAccess()))
 		.orderBy(asc(member.createdAt))) as AnyDb[];
 	return rows.map((r) => ({
 		id: r.id as string,

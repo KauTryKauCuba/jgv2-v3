@@ -164,6 +164,9 @@ export function JobPostingHighlights({
   appliedJobIds = [],
   savedJobIds = [],
   jobAds = [],
+  samples = true,
+  eyebrow,
+  title,
 }: {
   postings?: ActivePostingRow[];
   /** Signed in — v3 has no per-session role; the jobseeker page is the jobseeker side. */
@@ -171,6 +174,11 @@ export function JobPostingHighlights({
   appliedJobIds?: string[];
   savedJobIds?: string[];
   jobAds?: LiveJobAd[];
+  /** Fill a short list (and the featured row) with sample jobs. Off on Job Bonanza. */
+  samples?: boolean;
+  /** Other words above the list. */
+  eyebrow?: string;
+  title?: string;
 }) {
   const { t } = useTranslation("common");
   const { ref, progress } = useScrollReveal();
@@ -218,12 +226,12 @@ export function JobPostingHighlights({
       employmentType: row.posting.employmentType,
       locationKey: row.posting.location || "",
     }));
-    const curatedCount = Math.max(0, 6 - real.length);
+    const curatedCount = samples ? Math.max(0, 6 - real.length) : 0;
     const curated = buildDisplayPostings([])
       .slice(0, curatedCount)
       .map((s) => ({ posting: curatedToJobPosting(t, s), employmentType: s.employmentType, locationKey: s.location }));
     return real.length >= 6 ? real : [...real, ...curated];
-  }, [postings, t]);
+  }, [postings, samples, t]);
   const allPostings = useMemo(() => listings.map((l) => l.posting), [listings]);
   const listingById = useMemo(() => new Map(listings.map((l) => [l.posting.id, l])), [listings]);
 
@@ -286,7 +294,7 @@ export function JobPostingHighlights({
         },
       ];
     });
-    const samples = sampleJobAdFill(
+    const sampleAds = sampleJobAdFill(
       real.length,
       real.map((a) => a.companyName),
     ).map((sample) => {
@@ -307,9 +315,9 @@ export function JobPostingHighlights({
         selectable: !!listing,
       };
     });
-    return [...real, ...samples];
+    return samples ? [...real, ...sampleAds] : real;
     // biome-ignore lint/correctness/useExhaustiveDependencies: locationText only depends on t.
-  }, [jobAds, listings, listingById, t]);
+  }, [jobAds, listings, listingById, samples, t]);
 
   // A featured job opens in the details panel: filters are cleared so it's
   // in the results, then the results scroll into view.
@@ -425,7 +433,7 @@ export function JobPostingHighlights({
         {/* Block wrapper so the pill and the inline-block heading never share a line. */}
         <div>
           <span className="inline-flex items-center rounded-full bg-brand-gold-soft px-[14px] py-[7px] text-xs text-brand-gold-dark">
-            {t(`${K}.eyebrow`)}
+            {eyebrow ?? t(`${K}.eyebrow`)}
           </span>
         </div>
         <h2
@@ -442,7 +450,7 @@ export function JobPostingHighlights({
             paddingBottom: "0.08em",
           }}
         >
-          {t(`${K}.title`)}
+          {title ?? t(`${K}.title`)}
         </h2>
       </div>
 

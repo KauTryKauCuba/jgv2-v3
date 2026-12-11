@@ -388,6 +388,8 @@ export function postingFromRow(
 		updatedAt: toIso(row.updatedAt),
 		applicantCount: extra.applicantCount ?? 0,
 		viewCount: (row.views as number) ?? 0,
+		// v1's Job Bonanza campaign (routers/bonanza.ts).
+		isBonanza: Boolean(row.isBonanza),
 	};
 }
 

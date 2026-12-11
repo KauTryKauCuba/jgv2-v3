@@ -5,13 +5,22 @@ import { useTranslation } from "react-i18next";
 import { NavLinkIcon } from "@/components/dashboard/nav-link-icon";
 import { AnimatedRibbon } from "@/components/landing/animated-ribbon";
 import {
+  BellIcon,
+  BoltIcon,
   BriefcaseIcon,
+  CheckCircleIcon,
   ConnectionsIcon,
+  FlagIcon,
   GiftIcon,
+  GridIcon,
   HomeIcon,
   ImageIcon,
+  MailIcon,
   MegaphoneIcon,
   PaletteIcon,
+  ChatIcon,
+  PlusIcon,
+  StackIcon,
   StarIcon,
   TrendUpIcon,
   UserCheckIcon,
@@ -40,6 +49,15 @@ export type SuperadminNavKey =
   | "themes"
   | "campaigns"
   | "ai-usage"
+  | "referrals"
+  | "leads"
+  | "pre-register"
+  | "promos"
+  | "push"
+  | "mobile"
+  | "gigalearn"
+  | "forum"
+  | "bonanza"
   | "admins"
   | "audit-logs";
 
@@ -62,6 +80,18 @@ const NAV_ITEMS = [
   { key: "themes", href: "/superadmin/themes", icon: PaletteIcon, ready: true },
   { key: "campaigns", href: "/superadmin/campaigns", icon: GiftIcon, ready: true },
   { key: "ai-usage", href: "/superadmin/ai-usage", icon: TrendUpIcon, ready: true },
+  // v1's admin/referrals, admin/leads, admin/pre-register, admin/promos,
+  // admin/push-notifications, admin/mobile-config, admin/learn and
+  // admin/forum-check-in, and the Job Bonanza campaign.
+  { key: "referrals", href: "/superadmin/referrals", icon: PlusIcon, ready: true },
+  { key: "leads", href: "/superadmin/leads", icon: ChatIcon, ready: true },
+  { key: "pre-register", href: "/superadmin/pre-register", icon: MailIcon, ready: true },
+  { key: "promos", href: "/superadmin/promos", icon: BoltIcon, ready: true },
+  { key: "push", href: "/superadmin/push", icon: BellIcon, ready: true },
+  { key: "mobile", href: "/superadmin/mobile", icon: GridIcon, ready: true },
+  { key: "gigalearn", href: "/superadmin/gigalearn", icon: StackIcon, ready: true },
+  { key: "forum", href: "/superadmin/forum", icon: CheckCircleIcon, ready: true },
+  { key: "bonanza", href: "/superadmin/bonanza", icon: FlagIcon, ready: true },
   { key: "admins", href: "/superadmin/admins", icon: UserCheckIcon, ready: true },
   // v1's admin/audit-logs.
   { key: "audit-logs", href: "/superadmin/audit-logs", icon: FileIcon, ready: true },
@@ -74,7 +104,8 @@ const NAV_ITEMS = [
  * mistaken for the employer side.
  *
  * Beside "Campaigns": how many rewards are waiting for a superadmin
- * (campaigns.pendingCount — the redesign's /api/superadmin/campaigns/pending-count).
+ * (campaigns.pendingCount — the redesign's /api/superadmin/campaigns/pending-count);
+ * beside "Leads": the ones nobody has looked at.
  */
 export function SuperadminDashboardShell({
   active,
@@ -96,6 +127,8 @@ export function SuperadminDashboardShell({
   const [clickedKey, setClickedKey] = useState<SuperadminNavKey | null>(null);
   const pendingQuery = useQuery({ ...orpc.campaigns.pendingCount.queryOptions(), meta: { suppressErrorToast: true } });
   const pendingRewards = pendingQuery.data?.count ?? 0;
+  const newLeadsQuery = useQuery({ ...orpc.salesInquiry.countNew.queryOptions(), meta: { suppressErrorToast: true } });
+  const newLeads = newLeadsQuery.data?.count ?? 0;
   useEffect(() => {
     if (clickedKey === null) return;
     const timer = setTimeout(() => setClickedKey(null), NAV_PENDING_TIMEOUT_MS);
@@ -112,7 +145,7 @@ export function SuperadminDashboardShell({
         <div className="flex flex-col gap-[24px] xl:flex-row xl:items-start">
           <aside
             ref={barRef}
-            className="scrollbar-hide flex shrink-0 flex-row gap-[4px] overflow-x-auto rounded-full bg-[#F1F4F8] p-[4px] xl:sticky xl:top-[85px] xl:w-[220px] xl:flex-col xl:gap-[2px] xl:rounded-[14px] xl:border xl:border-[#EAEDF2] xl:bg-white xl:p-[10px]"
+            className="scrollbar-hide flex shrink-0 flex-row gap-[4px] overflow-x-auto rounded-full bg-[#F1F4F8] p-[4px] xl:sticky xl:top-[85px] xl:max-h-[calc(100svh-105px)] xl:w-[220px] xl:flex-col xl:gap-[2px] xl:rounded-[14px] xl:border xl:border-[#EAEDF2] xl:bg-white xl:p-[10px] xl:overflow-y-auto"
           >
             {NAV_ITEMS.map((item) => (
               <a
@@ -141,6 +174,14 @@ export function SuperadminDashboardShell({
                     aria-label={t("campaigns.waitingBadge", { count: pendingRewards })}
                   >
                     {pendingRewards}
+                  </span>
+                )}
+                {item.key === "leads" && newLeads > 0 && (
+                  <span
+                    className="ml-auto rounded-full bg-brand-teal-dark px-[7px] py-[1px] text-[11px] text-white"
+                    aria-label={t("superadmin.leads.newBadge", { count: newLeads })}
+                  >
+                    {newLeads}
                   </span>
                 )}
               </a>

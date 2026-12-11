@@ -62,7 +62,7 @@ function toJson(value: unknown): string | null {
 	}
 }
 
-function clientIp(headers: Headers | undefined): string | null {
+export function clientIp(headers: Headers | undefined): string | null {
 	if (!headers) return null;
 	return (
 		headers.get("cf-connecting-ip") ||
